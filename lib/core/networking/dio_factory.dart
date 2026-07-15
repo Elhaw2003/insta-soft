@@ -6,7 +6,8 @@ import 'package:pretty_dio_logger/pretty_dio_logger.dart';
 
 class DioFactory {
   DioFactory._();
-  static Dio createDio() {
+
+  static Dio createDio(ApiInterceptor apiInterceptor) {
     final dio = Dio(
       BaseOptions(
         baseUrl: EndPoints.baseUrl,
@@ -14,12 +15,14 @@ class DioFactory {
         receiveTimeout: const Duration(seconds: 30),
         sendTimeout: const Duration(seconds: 30),
         headers: {
-          'Content-Type': "application/json",
-          "Accept": "application/json",
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
         },
       ),
     );
-    dio.interceptors.add(ApiInterceptor());
+
+    dio.interceptors.add(apiInterceptor);
+
     if (kDebugMode) {
       dio.interceptors.add(
         PrettyDioLogger(
@@ -33,6 +36,7 @@ class DioFactory {
         ),
       );
     }
+
     return dio;
   }
 }

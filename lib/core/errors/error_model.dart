@@ -51,7 +51,7 @@ class ErrorModel {
     }
 
     return ErrorModel(
-      statusCode: json["statusCode"] ?? json['statusCode'] ?? 0,
+      statusCode: json['statusCode'] as int? ?? json['status'] as int? ?? 0,
       message: mainMessage,
       code: json['code']?.toString(),
       generalErrors: extractedErrors,

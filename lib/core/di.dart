@@ -1,30 +1,32 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
+import 'package:insta_soft_app/core/helper/cache/secure_storage_caching.dart';
 import 'package:insta_soft_app/core/networking/api_consumer.dart';
+import 'package:insta_soft_app/core/networking/api_interceptor.dart';
 import 'package:insta_soft_app/core/networking/dio_consumer.dart';
 import 'package:insta_soft_app/core/networking/dio_factory.dart';
 import 'package:insta_soft_app/core/networking/internet_checker/network_info.dart';
 import 'package:insta_soft_app/core/networking/internet_checker/network_info_impl.dart';
-import 'package:insta_soft_app/core/helper/cash/secure_storage_caching.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
 final sl = GetIt.instance;
 
 Future<void> initiateGetIt() async {
-  sl.registerLazySingleton<FlutterSecureStorage>(() => FlutterSecureStorage());
-
+  // Storage
+  sl.registerLazySingleton<FlutterSecureStorage>(() => const FlutterSecureStorage());
   sl.registerLazySingleton<SecureStorageCaching>(
-    () => SecureStorageCaching(sl<FlutterSecureStorage>()),
+    () => SecureStorageCaching(sl()),
   );
 
-  sl.registerLazySingleton<ApiConsumer>(
-    () => DioConsumer(dio: sl<Dio>(), networkInfo: sl<NetworkInfo>()),
-  );
-  sl.registerLazySingleton<Dio>(() => DioFactory.createDio());
-  // sl.registerLazySingleton<ApiInterceptor>(() => ApiInterceptor());
+  // Network check
   sl.registerLazySingleton<InternetConnection>(() => InternetConnection());
-  sl.registerLazySingleton<NetworkInfo>(
-    () => NetworkInfoImpl(sl<InternetConnection>()),
+  sl.registerLazySingleton<NetworkInfo>(() => NetworkInfoImpl(sl()));
+
+  // Dio
+  sl.registerLazySingleton<ApiInterceptor>(() => ApiInterceptor(sl()));
+  sl.registerLazySingleton<Dio>(() => DioFactory.createDio(sl()));
+  sl.registerLazySingleton<ApiConsumer>(
+    () => DioConsumer(dio: sl(), networkInfo: sl()),
   );
 }
