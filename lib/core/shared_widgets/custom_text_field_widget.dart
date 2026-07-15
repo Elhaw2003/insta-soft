@@ -107,8 +107,7 @@ class CustomTextFieldWidget extends StatelessWidget {
         data: Theme.of(context).copyWith(
           textSelectionTheme: TextSelectionThemeData(
             selectionColor:
-                selectionColor ??
-                AppColors.primary.withValues(alpha: 0.5),
+                selectionColor ?? AppColors.primary.withValues(alpha: 0.5),
             selectionHandleColor: selectionHandleColor ?? AppColors.primary,
           ),
         ),
@@ -207,10 +206,7 @@ class CustomTextFieldWidget extends StatelessWidget {
     final iconWidget = Icon(icon, color: color, size: size);
 
     if (onPressed == null) {
-      return Padding(
-        padding: EdgeInsets.all(AppSpacing.sm),
-        child: iconWidget,
-      );
+      return Padding(padding: EdgeInsets.all(AppSpacing.sm), child: iconWidget);
     }
 
     return IconButton(
