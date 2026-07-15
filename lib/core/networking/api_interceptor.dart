@@ -1,6 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:insta_soft_app/core/di.dart';
-import 'package:insta_soft_app/helper/cash/secure_storage_caching.dart';
+import 'package:insta_soft_app/core/helper/cash/secure_storage_caching.dart';
 
 class ApiInterceptor extends Interceptor {
   final SecureStorageCaching secureStorage = sl<SecureStorageCaching>();

@@ -1,5 +1,5 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:insta_soft_app/helper/cash/secure_storage_keys.dart';
+import 'package:insta_soft_app/core/helper/cash/secure_storage_keys.dart';
 
 class SecureStorageCaching {
   final FlutterSecureStorage _storage;

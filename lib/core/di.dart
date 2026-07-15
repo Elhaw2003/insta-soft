@@ -6,7 +6,7 @@ import 'package:insta_soft_app/core/networking/dio_consumer.dart';
 import 'package:insta_soft_app/core/networking/dio_factory.dart';
 import 'package:insta_soft_app/core/networking/internet_checker/network_info.dart';
 import 'package:insta_soft_app/core/networking/internet_checker/network_info_impl.dart';
-import 'package:insta_soft_app/helper/cash/secure_storage_caching.dart';
+import 'package:insta_soft_app/core/helper/cash/secure_storage_caching.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
 final sl = GetIt.instance;
