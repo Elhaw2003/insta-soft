@@ -85,7 +85,7 @@ class DioExceptionHandler {
 
       case 422:
         throw ValidationException(
-          errorModel.message,
+          _validationErrorMessage(errorModel),
           errorModel.code,
           errorModel.fieldErrors,
         );
@@ -143,9 +143,18 @@ String _authErrorMessage(ErrorModel errorModel) {
   switch (errorModel.code) {
     case 'INVALID_CREDENTIALS':
       return AppStrings.invalidCredentials;
+    case 'UNAUTHENTICATED':
+      return AppStrings.unauthorized;
     default:
       return AppStrings.unauthorized;
   }
+}
+
+String _validationErrorMessage(ErrorModel errorModel) {
+  if (errorModel.fieldErrors.containsKey('q')) {
+    return AppStrings.searchQueryTooLong;
+  }
+  return errorModel.errorMessage;
 }
 
 /// Default Messages

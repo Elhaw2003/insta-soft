@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:insta_soft_app/core/di.dart';
 import 'package:insta_soft_app/core/routing/app_routes.dart';
 import 'package:insta_soft_app/core/routing/error_route_screen.dart';
+import 'package:insta_soft_app/features/home/data/repo/home_repo.dart';
+import 'package:insta_soft_app/features/home/presentation/cubit/home_cubit.dart';
 import 'package:insta_soft_app/features/home/presentation/view/home_screen.dart';
 import 'package:insta_soft_app/features/login/data/repo/login_repo.dart';
 import 'package:insta_soft_app/features/login/presentation/cubit/login_cubit.dart';
@@ -26,7 +28,10 @@ class RouterGenerationConfig {
         GoRoute(
           path: AppRoutes.home,
           name: AppRoutes.home,
-          builder: (context, state) => const HomeScreen(),
+          builder: (context, state) => BlocProvider(
+            create: (_) => HomeCubit(sl<HomeRepo>()),
+            child: const HomeScreen(),
+          ),
         ),
         GoRoute(
           path: AppRoutes.error,
