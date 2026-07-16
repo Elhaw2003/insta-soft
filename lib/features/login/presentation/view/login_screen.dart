@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:insta_soft_app/core/routing/app_routes.dart';
 import 'package:insta_soft_app/core/theme/app_text_styles.dart';
 import 'package:insta_soft_app/core/theme/sizes/app_radius.dart';
 import 'package:insta_soft_app/core/theme/sizes/app_spacing.dart';
@@ -74,15 +76,7 @@ class _LoginScreenState extends State<LoginScreen> {
           if (mounted) setState(() => _loginErrorMessage = state.message);
         }
         if (state is LoginSuccess) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(
-                "تم تسجيل الدخول بنجاح",
-                style: AppTextStyles.subtitle.copyWith(color: AppColors.white),
-              ),
-              backgroundColor: AppColors.success,
-            ),
-          );
+          context.go(AppRoutes.home);
         }
       },
       builder: (context, state) {

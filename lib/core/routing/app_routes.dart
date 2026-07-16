@@ -3,4 +3,5 @@ class AppRoutes {
 
   static const String login = '/login';
   static const String error = '/error';
+  static const String home = '/home';
 }
