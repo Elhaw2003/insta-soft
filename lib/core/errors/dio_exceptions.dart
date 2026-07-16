@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:dio/dio.dart';
 import 'package:insta_soft_app/core/errors/error_model.dart';
 import 'package:insta_soft_app/core/errors/exceptions.dart';
+import 'package:insta_soft_app/core/utilities/app_strings.dart';
 
 class DioExceptionHandler {
   DioExceptionHandler._();
@@ -56,7 +57,7 @@ class DioExceptionHandler {
 
       case 401:
         throw AuthException(
-          errorModel.message,
+          _authErrorMessage(errorModel),
           errorModel.code,
           errorModel.fieldErrors,
         );
@@ -138,6 +139,15 @@ ErrorModel parseErrorResponse(dynamic data, int statusCode) {
   );
 }
 
+String _authErrorMessage(ErrorModel errorModel) {
+  switch (errorModel.code) {
+    case 'INVALID_CREDENTIALS':
+      return AppStrings.invalidCredentials;
+    default:
+      return AppStrings.unauthorized;
+  }
+}
+
 /// Default Messages
 String getDefaultErrorMessage(int statusCode) {
   switch (statusCode) {
@@ -145,7 +155,7 @@ String getDefaultErrorMessage(int statusCode) {
       return 'Bad request.';
 
     case 401:
-      return 'Unauthorized.';
+      return AppStrings.unauthorized;
 
     case 403:
       return 'Access forbidden.';

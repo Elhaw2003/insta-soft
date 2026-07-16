@@ -48,6 +48,8 @@ class CustomTextFieldWidget extends StatelessWidget {
     this.onChanged,
     this.focusNode,
     this.autoFocus = false,
+    this.textInputAction,
+    this.onFieldSubmitted,
   });
 
   final TextEditingController? controller;
@@ -88,6 +90,8 @@ class CustomTextFieldWidget extends StatelessWidget {
   final ValueChanged<String>? onChanged;
   final FocusNode? focusNode;
   final bool autoFocus;
+  final TextInputAction? textInputAction;
+  final ValueChanged<String>? onFieldSubmitted;
 
   @override
   Widget build(BuildContext context) {
@@ -130,6 +134,8 @@ class CustomTextFieldWidget extends StatelessWidget {
           obscuringCharacter: obscuringCharacter,
           textDirection: textDirection,
           inputFormatters: inputFormatters,
+          textInputAction: textInputAction,
+          onFieldSubmitted: onFieldSubmitted,
           style: AppTextStyles.subtitle.copyWith(color: AppColors.primaryText),
           textAlign: isRTL ? TextAlign.right : TextAlign.left,
           decoration: InputDecoration(

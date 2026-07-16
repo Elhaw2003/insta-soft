@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:insta_soft_app/core/theme/sizes/app_font_siza.dart';
-import 'package:insta_soft_app/core/utilities/app_colors.dart';
 
 /// =======================================================
 /// AppTextStyles
