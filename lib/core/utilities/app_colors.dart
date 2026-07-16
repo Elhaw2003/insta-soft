@@ -23,4 +23,16 @@ class AppColors {
 
   /// Error
   static const Color error = Color(0xFFE53935);
+
+  /// Screen background
+  static const Color background = Color(0xFFF5FAFD);
+
+  /// Soft primary tint
+  static const Color primaryLight = Color(0xFFE6F6FC);
+
+  /// Dark navy from logo text
+  static const Color primaryDark = Color(0xFF003B7A);
+
+  /// Success
+  static const Color success = Color(0xFF008000);
 }

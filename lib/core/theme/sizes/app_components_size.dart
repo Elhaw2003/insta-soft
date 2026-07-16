@@ -81,4 +81,7 @@ class AppComponentSize {
   static double get imageMd => 120.w;
 
   static double get imageLg => 180.w;
+
+  /// Login logo height
+  static double get loginLogo => 90.h;
 }
