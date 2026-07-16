@@ -10,6 +10,8 @@ import 'package:insta_soft_app/core/networking/internet_checker/network_info.dar
 import 'package:insta_soft_app/core/networking/internet_checker/network_info_impl.dart';
 import 'package:insta_soft_app/features/login/data/repo/login_repo.dart';
 import 'package:insta_soft_app/features/login/data/repo/login_repo_implementation.dart';
+import 'package:insta_soft_app/features/home/data/repo/home_repo.dart';
+import 'package:insta_soft_app/features/home/data/repo/home_repo_implementation.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
 
 final sl = GetIt.instance;
@@ -38,5 +40,8 @@ Future<void> initiateGetIt() async {
   sl.registerLazySingleton<LoginRepo>(
     () =>
         LoginRepoImplementation(apiConsumer: sl(), secureStorageCaching: sl()),
+  );
+  sl.registerLazySingleton<HomeRepo>(
+    () => HomeRepoImplementation(apiConsumer: sl()),
   );
 }

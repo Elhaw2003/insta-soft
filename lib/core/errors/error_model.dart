@@ -23,13 +23,17 @@ class ErrorModel {
     final List<String> extractedErrors = [];
     final Map<String, List<String>> extractedFieldErrors = {};
 
-    final errors = json['data'];
+    final errors = json['errors'] ?? json['data'];
 
     if (errors != null) {
-      if (errors is Map<String, dynamic>) {
-        for (final entry in errors.entries) {
+      if (errors is Map) {
+        final errorsMap = Map<String, dynamic>.from(errors);
+        for (final entry in errorsMap.entries) {
           if (entry.value is List) {
-            final values = List<String>.from(entry.value);
+            final values = (entry.value as List)
+                .map((e) => e?.toString() ?? '')
+                .where((e) => e.isNotEmpty)
+                .toList();
 
             extractedErrors.addAll(values);
             extractedFieldErrors[entry.key] = values;

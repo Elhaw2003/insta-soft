@@ -50,4 +50,15 @@ class AppStrings {
   // Validation - Confirm Password
   static const String confirmPasswordRequired = 'من فضلك أكد كلمة المرور';
   static const String confirmPasswordNotMatch = 'كلمتا المرور غير متطابقتين';
+
+  // Home
+  static const String reportsTitle = 'التقارير';
+  static const String reportsSubtitle = 'اختر مجموعة التقارير للمتابعة';
+  static const String searchReportsHint = 'ابحث في مجموعات التقارير...';
+  static const String noSearchResults = 'لا توجد نتائج مطابقة للبحث';
+  static const String searchQueryTooLong =
+      'نص البحث يجب ألا يزيد عن 100 حرف';
+  static const String retry = 'إعادة المحاولة';
+  static const String invalidCatalogResponse = 'استجابة التقارير غير صحيحة';
+  static const String incompleteCatalogData = 'بيانات التقارير غير مكتملة';
 }

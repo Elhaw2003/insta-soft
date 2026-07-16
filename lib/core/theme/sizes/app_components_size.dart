@@ -84,4 +84,10 @@ class AppComponentSize {
 
   /// Login logo height
   static double get loginLogo => 90.h;
+
+  // =========================
+  // Home
+  // =========================
+
+  static double get homeGroupIconContainer => 56.w;
 }
