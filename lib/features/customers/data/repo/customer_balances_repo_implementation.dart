@@ -7,7 +7,9 @@ import 'package:insta_soft_app/core/networking/end_points.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_balances_response_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_earnings_response_model.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_stagnant_response_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_statistics_model.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_trial_balance_response_model.dart';
 import 'package:insta_soft_app/features/customers/data/repo/customer_balances_repo.dart';
 
 class CustomerBalancesRepoImplementation implements CustomerBalancesRepo {
@@ -107,6 +109,95 @@ class CustomerBalancesRepoImplementation implements CustomerBalancesRepo {
 
       return Right(
         CustomerEarningsResponseModel.fromJson(
+          Map<String, dynamic>.from(response),
+        ),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, CustomerStagnantResponseModel>> getCustomerStagnant({
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
+  }) async {
+    try {
+      final hasCustomDates =
+          dateFrom != null &&
+          dateFrom.isNotEmpty &&
+          dateTo != null &&
+          dateTo.isNotEmpty;
+
+      final response = await apiConsumer.get(
+        EndPoints.customerStagnant,
+        queryParameters: {
+          if (hasCustomDates) ...{
+            'date_from': dateFrom,
+            'date_to': dateTo,
+          } else
+            'period': period,
+          'page': page,
+          'per_page': perPage,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidCustomerStagnantResponse);
+      }
+
+      return Right(
+        CustomerStagnantResponseModel.fromJson(
+          Map<String, dynamic>.from(response),
+        ),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, CustomerTrialBalanceResponseModel>>
+  getCustomerTrialBalance({
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
+  }) async {
+    try {
+      final hasCustomDates =
+          dateFrom != null &&
+          dateFrom.isNotEmpty &&
+          dateTo != null &&
+          dateTo.isNotEmpty;
+
+      final response = await apiConsumer.get(
+        EndPoints.customerTrialBalance,
+        queryParameters: {
+          if (hasCustomDates) ...{
+            'date_from': dateFrom,
+            'date_to': dateTo,
+          } else
+            'period': period,
+          'page': page,
+          'per_page': perPage,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidCustomerTrialBalanceResponse);
+      }
+
+      return Right(
+        CustomerTrialBalanceResponseModel.fromJson(
           Map<String, dynamic>.from(response),
         ),
       );

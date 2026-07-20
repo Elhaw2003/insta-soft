@@ -9,6 +9,8 @@ import 'package:insta_soft_app/features/customers/presentation/cubit/customer_ba
 import 'package:insta_soft_app/features/customers/presentation/view/customer_balances_screen.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/customer_details_screen.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/customer_earnings_screen.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/customer_stagnant_screen.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/customer_trial_balance_screen.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/customers_menu_screen.dart';
 import 'package:insta_soft_app/features/home/data/repo/home_repo.dart';
 import 'package:insta_soft_app/features/home/presentation/cubit/home_cubit.dart';
@@ -95,6 +97,22 @@ class RouterGenerationConfig {
           builder: (context, state) => BlocProvider(
             create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
             child: const CustomerEarningsScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.customerStagnant,
+          name: AppRoutes.customerStagnant,
+          builder: (context, state) => BlocProvider(
+            create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+            child: const CustomerStagnantScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.customerTrialBalance,
+          name: AppRoutes.customerTrialBalance,
+          builder: (context, state) => BlocProvider(
+            create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+            child: const CustomerTrialBalanceScreen(),
           ),
         ),
         GoRoute(

@@ -185,3 +185,151 @@ class CustomerEarningsFailure extends CustomerBalancesState {
   @override
   List<Object?> get props => [message];
 }
+
+class CustomerStagnantLoading extends CustomerBalancesState {
+  const CustomerStagnantLoading();
+}
+
+class CustomerStagnantSuccess extends CustomerBalancesState {
+  const CustomerStagnantSuccess({
+    required this.customers,
+    required this.hasReachedMax,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+    this.isLoadingMore = false,
+  });
+
+  final List<CustomerBasicModel> customers;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  CustomerStagnantSuccess copyWith({
+    List<CustomerBasicModel>? customers,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+  }) {
+    return CustomerStagnantSuccess(
+      customers: customers ?? this.customers,
+      period: period ?? this.period,
+      dateFrom: dateFrom ?? this.dateFrom,
+      dateTo: dateTo ?? this.dateTo,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    customers,
+    period,
+    dateFrom,
+    dateTo,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class CustomerStagnantEmpty extends CustomerBalancesState {
+  const CustomerStagnantEmpty({
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [period, dateFrom, dateTo];
+}
+
+class CustomerStagnantFailure extends CustomerBalancesState {
+  const CustomerStagnantFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}
+
+class CustomerTrialBalanceLoading extends CustomerBalancesState {
+  const CustomerTrialBalanceLoading();
+}
+
+class CustomerTrialBalanceSuccess extends CustomerBalancesState {
+  const CustomerTrialBalanceSuccess({
+    required this.items,
+    required this.hasReachedMax,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+    this.isLoadingMore = false,
+  });
+
+  final List<CustomerTrialBalanceModel> items;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  CustomerTrialBalanceSuccess copyWith({
+    List<CustomerTrialBalanceModel>? items,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+  }) {
+    return CustomerTrialBalanceSuccess(
+      items: items ?? this.items,
+      period: period ?? this.period,
+      dateFrom: dateFrom ?? this.dateFrom,
+      dateTo: dateTo ?? this.dateTo,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    items,
+    period,
+    dateFrom,
+    dateTo,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class CustomerTrialBalanceEmpty extends CustomerBalancesState {
+  const CustomerTrialBalanceEmpty({
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [period, dateFrom, dateTo];
+}
+
+class CustomerTrialBalanceFailure extends CustomerBalancesState {
+  const CustomerTrialBalanceFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}

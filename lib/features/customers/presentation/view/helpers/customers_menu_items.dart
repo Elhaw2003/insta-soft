@@ -50,4 +50,16 @@ const List<CustomersMenuItem> customersMenuItems = [
     icon: Icons.trending_up_rounded,
     color: AppColors.success,
   ),
+  CustomersMenuItem(
+    title: AppStrings.customerStagnantTitle,
+    route: AppRoutes.customerStagnant,
+    icon: Icons.hourglass_empty_rounded,
+    color: AppColors.secondaryText,
+  ),
+  CustomersMenuItem(
+    title: AppStrings.customerTrialBalanceTitle,
+    route: AppRoutes.customerTrialBalance,
+    icon: Icons.table_chart_outlined,
+    color: AppColors.primaryDark,
+  ),
 ];

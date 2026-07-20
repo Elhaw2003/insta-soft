@@ -7,8 +7,10 @@ import 'package:insta_soft_app/core/errors/failure.dart';
 import 'package:insta_soft_app/core/theme/sizes/app_durations.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_balance_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_balances_response_model.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_basic_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_earning_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_statistics_model.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_trial_balance_model.dart';
 import 'package:insta_soft_app/features/customers/data/repo/customer_balances_repo.dart';
 
 part 'customer_balances_state.dart';
@@ -50,6 +52,22 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
   int _earningsLastPage = 1;
   bool _isLoadingMoreEarnings = false;
   final List<CustomerEarningModel> _earnings = [];
+
+  int _stagnantPeriod = defaultPeriod;
+  String? _stagnantDateFrom;
+  String? _stagnantDateTo;
+  int _stagnantCurrentPage = 1;
+  int _stagnantLastPage = 1;
+  bool _isLoadingMoreStagnant = false;
+  final List<CustomerBasicModel> _stagnantCustomers = [];
+
+  int _trialBalancePeriod = defaultPeriod;
+  String? _trialBalanceDateFrom;
+  String? _trialBalanceDateTo;
+  int _trialBalanceCurrentPage = 1;
+  int _trialBalanceLastPage = 1;
+  bool _isLoadingMoreTrialBalance = false;
+  final List<CustomerTrialBalanceModel> _trialBalances = [];
 
   Future<void> loadCustomerBalances() {
     _activeListRequest = _repo.getCustomerBalances;
@@ -114,6 +132,85 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
 
     await _fetchEarningsPage(page: _earningsCurrentPage + 1, append: true);
     _isLoadingMoreEarnings = false;
+  }
+
+  Future<void> loadCustomerStagnant() async {
+    _stagnantPeriod = defaultPeriod;
+    _stagnantDateFrom = null;
+    _stagnantDateTo = null;
+    await _loadStagnantInitial();
+  }
+
+  Future<void> changeStagnantPeriod(int period) async {
+    _stagnantPeriod = period;
+    _stagnantDateFrom = null;
+    _stagnantDateTo = null;
+    await _loadStagnantInitial();
+  }
+
+  Future<void> changeStagnantDateRange({
+    required String dateFrom,
+    required String dateTo,
+  }) async {
+    _stagnantDateFrom = dateFrom;
+    _stagnantDateTo = dateTo;
+    await _loadStagnantInitial();
+  }
+
+  Future<void> retryCustomerStagnant() => _loadStagnantInitial();
+
+  Future<void> loadMoreStagnant() async {
+    if (_isLoadingMoreStagnant) return;
+    if (_stagnantCurrentPage >= _stagnantLastPage) return;
+    if (state is! CustomerStagnantSuccess) return;
+
+    _isLoadingMoreStagnant = true;
+    final currentState = state as CustomerStagnantSuccess;
+    emit(currentState.copyWith(isLoadingMore: true));
+
+    await _fetchStagnantPage(page: _stagnantCurrentPage + 1, append: true);
+    _isLoadingMoreStagnant = false;
+  }
+
+  Future<void> loadCustomerTrialBalance() async {
+    _trialBalancePeriod = defaultPeriod;
+    _trialBalanceDateFrom = null;
+    _trialBalanceDateTo = null;
+    await _loadTrialBalanceInitial();
+  }
+
+  Future<void> changeTrialBalancePeriod(int period) async {
+    _trialBalancePeriod = period;
+    _trialBalanceDateFrom = null;
+    _trialBalanceDateTo = null;
+    await _loadTrialBalanceInitial();
+  }
+
+  Future<void> changeTrialBalanceDateRange({
+    required String dateFrom,
+    required String dateTo,
+  }) async {
+    _trialBalanceDateFrom = dateFrom;
+    _trialBalanceDateTo = dateTo;
+    await _loadTrialBalanceInitial();
+  }
+
+  Future<void> retryCustomerTrialBalance() => _loadTrialBalanceInitial();
+
+  Future<void> loadMoreTrialBalance() async {
+    if (_isLoadingMoreTrialBalance) return;
+    if (_trialBalanceCurrentPage >= _trialBalanceLastPage) return;
+    if (state is! CustomerTrialBalanceSuccess) return;
+
+    _isLoadingMoreTrialBalance = true;
+    final currentState = state as CustomerTrialBalanceSuccess;
+    emit(currentState.copyWith(isLoadingMore: true));
+
+    await _fetchTrialBalancePage(
+      page: _trialBalanceCurrentPage + 1,
+      append: true,
+    );
+    _isLoadingMoreTrialBalance = false;
   }
 
   void onSearchChanged(String value) {
@@ -181,6 +278,20 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
     _earnings.clear();
     emit(const CustomerEarningsLoading());
     await _fetchEarningsPage(page: 1, append: false);
+  }
+
+  Future<void> _loadStagnantInitial() async {
+    _stagnantCurrentPage = 1;
+    _stagnantCustomers.clear();
+    emit(const CustomerStagnantLoading());
+    await _fetchStagnantPage(page: 1, append: false);
+  }
+
+  Future<void> _loadTrialBalanceInitial() async {
+    _trialBalanceCurrentPage = 1;
+    _trialBalances.clear();
+    emit(const CustomerTrialBalanceLoading());
+    await _fetchTrialBalancePage(page: 1, append: false);
   }
 
   Future<void> _fetchStatistics() async {
@@ -284,6 +395,151 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
             dateTo: hasCustomDates ? _earningsDateTo : null,
             sort: _earningsSort,
             hasReachedMax: _earningsCurrentPage >= _earningsLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _fetchStagnantPage({
+    required int page,
+    required bool append,
+  }) async {
+    final hasCustomDates =
+        _stagnantDateFrom != null &&
+        _stagnantDateFrom!.isNotEmpty &&
+        _stagnantDateTo != null &&
+        _stagnantDateTo!.isNotEmpty;
+
+    final result = await _repo.getCustomerStagnant(
+      period: _stagnantPeriod,
+      dateFrom: hasCustomDates ? _stagnantDateFrom : null,
+      dateTo: hasCustomDates ? _stagnantDateTo : null,
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _stagnantCustomers.isNotEmpty) {
+          emit(
+            CustomerStagnantSuccess(
+              customers: List.unmodifiable(_stagnantCustomers),
+              period: hasCustomDates ? null : _stagnantPeriod,
+              dateFrom: hasCustomDates ? _stagnantDateFrom : null,
+              dateTo: hasCustomDates ? _stagnantDateTo : null,
+              hasReachedMax: _stagnantCurrentPage >= _stagnantLastPage,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(CustomerStagnantFailure(failure.message));
+      },
+      (response) {
+        _stagnantCurrentPage = response.meta.currentPage;
+        _stagnantLastPage = response.meta.lastPage;
+
+        if (append) {
+          _stagnantCustomers.addAll(response.data);
+        } else {
+          _stagnantCustomers
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_stagnantCustomers.isEmpty) {
+          emit(
+            CustomerStagnantEmpty(
+              period: hasCustomDates ? null : _stagnantPeriod,
+              dateFrom: hasCustomDates ? _stagnantDateFrom : null,
+              dateTo: hasCustomDates ? _stagnantDateTo : null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          CustomerStagnantSuccess(
+            customers: List.unmodifiable(_stagnantCustomers),
+            period: hasCustomDates ? null : _stagnantPeriod,
+            dateFrom: hasCustomDates ? _stagnantDateFrom : null,
+            dateTo: hasCustomDates ? _stagnantDateTo : null,
+            hasReachedMax: _stagnantCurrentPage >= _stagnantLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _fetchTrialBalancePage({
+    required int page,
+    required bool append,
+  }) async {
+    final hasCustomDates =
+        _trialBalanceDateFrom != null &&
+        _trialBalanceDateFrom!.isNotEmpty &&
+        _trialBalanceDateTo != null &&
+        _trialBalanceDateTo!.isNotEmpty;
+
+    final result = await _repo.getCustomerTrialBalance(
+      period: _trialBalancePeriod,
+      dateFrom: hasCustomDates ? _trialBalanceDateFrom : null,
+      dateTo: hasCustomDates ? _trialBalanceDateTo : null,
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _trialBalances.isNotEmpty) {
+          emit(
+            CustomerTrialBalanceSuccess(
+              items: List.unmodifiable(_trialBalances),
+              period: hasCustomDates ? null : _trialBalancePeriod,
+              dateFrom: hasCustomDates ? _trialBalanceDateFrom : null,
+              dateTo: hasCustomDates ? _trialBalanceDateTo : null,
+              hasReachedMax:
+                  _trialBalanceCurrentPage >= _trialBalanceLastPage,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(CustomerTrialBalanceFailure(failure.message));
+      },
+      (response) {
+        _trialBalanceCurrentPage = response.meta.currentPage;
+        _trialBalanceLastPage = response.meta.lastPage;
+
+        if (append) {
+          _trialBalances.addAll(response.data);
+        } else {
+          _trialBalances
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_trialBalances.isEmpty) {
+          emit(
+            CustomerTrialBalanceEmpty(
+              period: hasCustomDates ? null : _trialBalancePeriod,
+              dateFrom: hasCustomDates ? _trialBalanceDateFrom : null,
+              dateTo: hasCustomDates ? _trialBalanceDateTo : null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          CustomerTrialBalanceSuccess(
+            items: List.unmodifiable(_trialBalances),
+            period: hasCustomDates ? null : _trialBalancePeriod,
+            dateFrom: hasCustomDates ? _trialBalanceDateFrom : null,
+            dateTo: hasCustomDates ? _trialBalanceDateTo : null,
+            hasReachedMax: _trialBalanceCurrentPage >= _trialBalanceLastPage,
             isLoadingMore: false,
           ),
         );

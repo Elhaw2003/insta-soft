@@ -4,8 +4,8 @@ import 'package:insta_soft_app/core/theme/sizes/app_radius.dart';
 import 'package:insta_soft_app/core/theme/sizes/app_spacing.dart';
 
 class CustomerBalancesListShimmer extends StatelessWidget {
-  const CustomerBalancesListShimmer({super.key});
-
+  const CustomerBalancesListShimmer({super.key, this.height});
+  final double? height;
   @override
   Widget build(BuildContext context) {
     return ListView.separated(
@@ -14,7 +14,7 @@ class CustomerBalancesListShimmer extends StatelessWidget {
       separatorBuilder: (_, _) => SizedBox(height: AppSpacing.md),
       itemBuilder: (_, _) => ShimmerBoxWidget(
         width: double.infinity,
-        height: AppSpacing.massive * 1.3,
+        height: AppSpacing.massive * (height ?? 1.3),
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
     );

@@ -10,5 +10,7 @@ class AppRoutes {
   static const String customerCreditors = '/customers/creditors';
   static const String customerOverCredit = '/customers/over-credit';
   static const String customerEarnings = '/customers/earnings';
+  static const String customerStagnant = '/customers/stagnant';
+  static const String customerTrialBalance = '/customers/trial-balance';
   static const String customerDetails = '/customers/details';
 }
