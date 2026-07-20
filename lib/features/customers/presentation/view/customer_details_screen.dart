@@ -55,7 +55,9 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
         builder: (context, state) {
           if (state is CustomerStatisticsLoading ||
               state is CustomerBalancesInitial) {
-            return const _StatisticsShimmer();
+            return Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            );
           }
 
           if (state is CustomerStatisticsFailure) {
