@@ -38,9 +38,7 @@ class HomeSearchFieldWidget extends StatelessWidget {
       borderRadius: AppRadius.md,
       fillColor: AppColors.white,
       textInputAction: TextInputAction.search,
-      inputFormatters: [
-        LengthLimitingTextInputFormatter(maxQueryLength),
-      ],
+      inputFormatters: [LengthLimitingTextInputFormatter(maxQueryLength)],
       onChanged: onChanged,
     );
   }

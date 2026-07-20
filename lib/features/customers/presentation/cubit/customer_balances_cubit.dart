@@ -1,0 +1,182 @@
+import 'dart:async';
+
+import 'package:equatable/equatable.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:insta_soft_app/core/theme/sizes/app_durations.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_balance_model.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_balances_response_model.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_statistics_model.dart';
+import 'package:insta_soft_app/features/customers/data/repo/customer_balances_repo.dart';
+
+part 'customer_balances_state.dart';
+
+class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
+  CustomerBalancesCubit(this._repo) : super(const CustomerBalancesInitial());
+
+  final CustomerBalancesRepo _repo;
+
+  static const int _perPage = 25;
+  static const int defaultPeriod = 4;
+
+  Timer? _searchDebounce;
+  String _query = '';
+  int _currentPage = 1;
+  int _lastPage = 1;
+  bool _isLoadingMore = false;
+  final List<CustomerBalanceModel> _customers = [];
+  CustomerBalancesTotalsModel? _totals;
+  String? _statisticsCode;
+  int _statisticsPeriod = defaultPeriod;
+  String? _statisticsDateFrom;
+  String? _statisticsDateTo;
+
+  Future<void> loadInitial() async {
+    _currentPage = 1;
+    _customers.clear();
+    emit(const CustomerBalancesLoading());
+    await _fetchPage(page: 1, append: false);
+  }
+
+  void onSearchChanged(String value) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(AppDurations.searchDebounce, () {
+      _query = value.trim();
+      loadInitial();
+    });
+  }
+
+  void clearSearch() {
+    _searchDebounce?.cancel();
+    _query = '';
+    loadInitial();
+  }
+
+  Future<void> loadMore() async {
+    if (_isLoadingMore) return;
+    if (_currentPage >= _lastPage) return;
+    if (state is! CustomerBalancesSuccess) return;
+
+    _isLoadingMore = true;
+    final currentState = state as CustomerBalancesSuccess;
+    emit(currentState.copyWith(isLoadingMore: true));
+
+    await _fetchPage(page: _currentPage + 1, append: true);
+    _isLoadingMore = false;
+  }
+
+  Future<void> loadCustomerStatistics({required String code}) async {
+    _statisticsCode = code;
+    _statisticsPeriod = defaultPeriod;
+    _statisticsDateFrom = null;
+    _statisticsDateTo = null;
+    await _fetchStatistics();
+  }
+
+  Future<void> changeStatisticsPeriod(int period) async {
+    _statisticsPeriod = period;
+    _statisticsDateFrom = null;
+    _statisticsDateTo = null;
+    await _fetchStatistics();
+  }
+
+  Future<void> changeStatisticsDateRange({
+    required String dateFrom,
+    required String dateTo,
+  }) async {
+    _statisticsDateFrom = dateFrom;
+    _statisticsDateTo = dateTo;
+    await _fetchStatistics();
+  }
+
+  Future<void> retryCustomerStatistics() => _fetchStatistics();
+
+  Future<void> _fetchStatistics() async {
+    final code = _statisticsCode;
+    if (code == null || code.isEmpty) return;
+
+    emit(const CustomerStatisticsLoading());
+
+    final hasCustomDates =
+        _statisticsDateFrom != null &&
+        _statisticsDateFrom!.isNotEmpty &&
+        _statisticsDateTo != null &&
+        _statisticsDateTo!.isNotEmpty;
+
+    final result = await _repo.getCustomerStatistics(
+      code: code,
+      period: _statisticsPeriod,
+      dateFrom: hasCustomDates ? _statisticsDateFrom : null,
+      dateTo: hasCustomDates ? _statisticsDateTo : null,
+    );
+
+    result.fold(
+      (failure) => emit(CustomerStatisticsFailure(failure.message)),
+      (statistics) => emit(
+        CustomerStatisticsSuccess(
+          statistics: statistics,
+          period: hasCustomDates ? null : _statisticsPeriod,
+          dateFrom: hasCustomDates ? _statisticsDateFrom : null,
+          dateTo: hasCustomDates ? _statisticsDateTo : null,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _fetchPage({required int page, required bool append}) async {
+    final result = await _repo.getCustomerBalances(
+      query: _query.isEmpty ? null : _query,
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _customers.isNotEmpty) {
+          emit(
+            CustomerBalancesSuccess(
+              customers: List.unmodifiable(_customers),
+              totals: _totals,
+              hasReachedMax: _currentPage >= _lastPage,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(CustomerBalancesFailure(failure.message));
+      },
+      (response) {
+        _currentPage = response.meta.currentPage;
+        _lastPage = response.meta.lastPage;
+        _totals = response.totals;
+
+        if (append) {
+          _customers.addAll(response.data);
+        } else {
+          _customers
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_customers.isEmpty) {
+          emit(const CustomerBalancesEmpty());
+          return;
+        }
+
+        emit(
+          CustomerBalancesSuccess(
+            customers: List.unmodifiable(_customers),
+            totals: _totals,
+            hasReachedMax: _currentPage >= _lastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  @override
+  Future<void> close() {
+    _searchDebounce?.cancel();
+    return super.close();
+  }
+}

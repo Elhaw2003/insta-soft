@@ -1,0 +1,19 @@
+import 'package:dartz/dartz.dart';
+import 'package:insta_soft_app/core/errors/failure.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_balances_response_model.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_statistics_model.dart';
+
+abstract class CustomerBalancesRepo {
+  Future<Either<Failure, CustomerBalancesResponseModel>> getCustomerBalances({
+    String? query,
+    int page = 1,
+    int perPage = 25,
+  });
+
+  Future<Either<Failure, CustomerStatisticsModel>> getCustomerStatistics({
+    required String code,
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+  });
+}

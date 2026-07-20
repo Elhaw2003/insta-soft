@@ -3,6 +3,10 @@ import 'package:go_router/go_router.dart';
 import 'package:insta_soft_app/core/di.dart';
 import 'package:insta_soft_app/core/routing/app_routes.dart';
 import 'package:insta_soft_app/core/routing/error_route_screen.dart';
+import 'package:insta_soft_app/features/customers/data/repo/customer_balances_repo.dart';
+import 'package:insta_soft_app/features/customers/presentation/cubit/customer_balances_cubit.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/customer_balances_screen.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/customer_details_screen.dart';
 import 'package:insta_soft_app/features/home/data/repo/home_repo.dart';
 import 'package:insta_soft_app/features/home/presentation/cubit/home_cubit.dart';
 import 'package:insta_soft_app/features/home/presentation/view/home_screen.dart';
@@ -32,6 +36,25 @@ class RouterGenerationConfig {
             create: (_) => HomeCubit(sl<HomeRepo>()),
             child: const HomeScreen(),
           ),
+        ),
+        GoRoute(
+          path: AppRoutes.customerBalances,
+          name: AppRoutes.customerBalances,
+          builder: (context, state) => BlocProvider(
+            create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+            child: const CustomerBalancesScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.customerDetails,
+          name: AppRoutes.customerDetails,
+          builder: (context, state) {
+            final customerCode = state.extra as String? ?? '';
+            return BlocProvider(
+              create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+              child: CustomerDetailsScreen(customerCode: customerCode),
+            );
+          },
         ),
         GoRoute(
           path: AppRoutes.error,

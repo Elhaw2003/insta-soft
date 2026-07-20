@@ -61,4 +61,38 @@ class AppStrings {
   static const String retry = 'إعادة المحاولة';
   static const String invalidCatalogResponse = 'استجابة التقارير غير صحيحة';
   static const String incompleteCatalogData = 'بيانات التقارير غير مكتملة';
+
+  // Customer Balances
+  static const String customerBalancesTitle = 'أرصدة العملاء';
+  static const String customerDetailsTitle = 'تفاصيل العميل';
+  static const String searchCustomersHint = 'ابحث باسم أو كود العميل...';
+  static const String noCustomersFound = 'لا توجد عملاء';
+  static const String invalidCustomerBalancesResponse =
+      'استجابة أرصدة العملاء غير صحيحة';
+  static const String balance = 'الرصيد';
+  static const String creditLimit = 'حد الائتمان';
+  static const String phone = 'الهاتف';
+  static const String address = 'العنوان';
+  static const String customersCount = 'عدد العملاء';
+  static const String balanceSum = 'إجمالي الأرصدة';
+  static const String customerCodeHint = 'كود العميل';
+  static const String customerNotFound = 'العميل غير موجود';
+  static const String customerProfile = 'ملف العميل';
+  static const String customerName = 'اسم العميل';
+  static const String customerInfo = 'بيانات العميل';
+  static const String currentPeriod = 'الفترة الحالية';
+  static const String previousPeriod = 'الفترة السابقة';
+  static const String sales = 'المبيعات';
+  static const String profit = 'الأرباح';
+  static const String returns = 'المرتجعات';
+  static const String qtySold = 'الكمية المباعة';
+  static const String purchases = 'المشتريات';
+  static const String purchaseReturns = 'مرتجع المشتريات';
+  static const String trends = 'الاتجاهات';
+  static const String monthlyChart = 'الأداء الشهري';
+  static const String customDateRange = 'فترة مخصصة';
+  static const String selectPeriod = 'اختر الفترة';
+  static const String noCustomerStatistics = 'لا توجد إحصائيات لهذا العميل';
+  static const String invalidCustomerStatisticsResponse =
+      'استجابة إحصائيات العميل غير صحيحة';
 }

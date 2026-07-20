@@ -1,0 +1,95 @@
+import 'package:dartz/dartz.dart';
+import 'package:insta_soft_app/core/errors/exceptions.dart';
+import 'package:insta_soft_app/core/errors/failure.dart';
+import 'package:insta_soft_app/core/errors/failure_mapper.dart';
+import 'package:insta_soft_app/core/networking/api_consumer.dart';
+import 'package:insta_soft_app/core/networking/end_points.dart';
+import 'package:insta_soft_app/core/utilities/app_strings.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_balances_response_model.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_statistics_model.dart';
+import 'package:insta_soft_app/features/customers/data/repo/customer_balances_repo.dart';
+
+class CustomerBalancesRepoImplementation implements CustomerBalancesRepo {
+  CustomerBalancesRepoImplementation({required this.apiConsumer});
+
+  final ApiConsumer apiConsumer;
+
+  @override
+  Future<Either<Failure, CustomerBalancesResponseModel>> getCustomerBalances({
+    String? query,
+    int page = 1,
+    int perPage = 25,
+  }) async {
+    try {
+      final trimmedQuery = query?.trim();
+      final response = await apiConsumer.get(
+        EndPoints.customerBalances,
+        queryParameters: {
+          'page': page,
+          'per_page': perPage,
+          if (trimmedQuery != null && trimmedQuery.isNotEmpty)
+            'q': trimmedQuery,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidCustomerBalancesResponse);
+      }
+
+      return Right(
+        CustomerBalancesResponseModel.fromJson(
+          Map<String, dynamic>.from(response),
+        ),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, CustomerStatisticsModel>> getCustomerStatistics({
+    required String code,
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+  }) async {
+    try {
+      final hasCustomDates =
+          dateFrom != null &&
+          dateFrom.isNotEmpty &&
+          dateTo != null &&
+          dateTo.isNotEmpty;
+
+      final response = await apiConsumer.get(
+        EndPoints.customerStatistics(code),
+        queryParameters: {
+          if (hasCustomDates) ...{
+            'date_from': dateFrom,
+            'date_to': dateTo,
+          } else
+            'period': period,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidCustomerStatisticsResponse);
+      }
+
+      final responseMap = Map<String, dynamic>.from(response);
+      final data = responseMap['data'];
+      if (data is! Map) {
+        throw ServerException(AppStrings.invalidCustomerStatisticsResponse);
+      }
+
+      return Right(
+        CustomerStatisticsModel.fromJson(Map<String, dynamic>.from(data)),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+}
