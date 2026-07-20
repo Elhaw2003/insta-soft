@@ -6,6 +6,12 @@ class EndPoints {
   static const String login = 'login';
   static const String reportsCatalog = 'reports/catalog';
   static const String customerBalances = 'reports/customers/balances';
+  static const String customerDebtors =
+      'reports/customers/balances/debtors';
+  static const String customerCreditors =
+      'reports/customers/balances/creditors';
+  static const String customerOverCredit =
+      'reports/customers/balances/over-credit';
 
   static String customerStatistics(String code) =>
       'reports/customers/$code/statistics';

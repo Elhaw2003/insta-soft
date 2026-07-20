@@ -63,7 +63,11 @@ class AppStrings {
   static const String incompleteCatalogData = 'بيانات التقارير غير مكتملة';
 
   // Customer Balances
+  static const String customersMenuTitle = 'العملاء';
   static const String customerBalancesTitle = 'أرصدة العملاء';
+  static const String customerDebtorsTitle = 'المدينون';
+  static const String customerCreditorsTitle = 'الدائنين';
+  static const String customerOverCreditTitle = 'تعدت الحد الائتماني';
   static const String customerDetailsTitle = 'تفاصيل العميل';
   static const String searchCustomersHint = 'ابحث باسم أو كود العميل...';
   static const String noCustomersFound = 'لا توجد عملاء';

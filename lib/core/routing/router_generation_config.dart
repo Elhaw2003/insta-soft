@@ -3,10 +3,12 @@ import 'package:go_router/go_router.dart';
 import 'package:insta_soft_app/core/di.dart';
 import 'package:insta_soft_app/core/routing/app_routes.dart';
 import 'package:insta_soft_app/core/routing/error_route_screen.dart';
+import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/customers/data/repo/customer_balances_repo.dart';
 import 'package:insta_soft_app/features/customers/presentation/cubit/customer_balances_cubit.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/customer_balances_screen.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/customer_details_screen.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/customers_menu_screen.dart';
 import 'package:insta_soft_app/features/home/data/repo/home_repo.dart';
 import 'package:insta_soft_app/features/home/presentation/cubit/home_cubit.dart';
 import 'package:insta_soft_app/features/home/presentation/view/home_screen.dart';
@@ -38,11 +40,52 @@ class RouterGenerationConfig {
           ),
         ),
         GoRoute(
+          path: AppRoutes.customersMenu,
+          name: AppRoutes.customersMenu,
+          builder: (context, state) => const CustomersMenuScreen(),
+        ),
+        GoRoute(
           path: AppRoutes.customerBalances,
           name: AppRoutes.customerBalances,
           builder: (context, state) => BlocProvider(
             create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
-            child: const CustomerBalancesScreen(),
+            child: CustomerBalancesScreen(
+              title: AppStrings.customerBalancesTitle,
+              onLoad: (cubit) => cubit.loadCustomerBalances(),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.customerDebtors,
+          name: AppRoutes.customerDebtors,
+          builder: (context, state) => BlocProvider(
+            create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+            child: CustomerBalancesScreen(
+              title: AppStrings.customerDebtorsTitle,
+              onLoad: (cubit) => cubit.loadCustomerDebtors(),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.customerCreditors,
+          name: AppRoutes.customerCreditors,
+          builder: (context, state) => BlocProvider(
+            create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+            child: CustomerBalancesScreen(
+              title: AppStrings.customerCreditorsTitle,
+              onLoad: (cubit) => cubit.loadCustomerCreditors(),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.customerOverCredit,
+          name: AppRoutes.customerOverCredit,
+          builder: (context, state) => BlocProvider(
+            create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+            child: CustomerBalancesScreen(
+              title: AppStrings.customerOverCreditTitle,
+              onLoad: (cubit) => cubit.loadCustomerOverCredit(),
+            ),
           ),
         ),
         GoRoute(

@@ -1,7 +1,9 @@
 import 'dart:async';
 
+import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:insta_soft_app/core/errors/failure.dart';
 import 'package:insta_soft_app/core/theme/sizes/app_durations.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_balance_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_balances_response_model.dart';
@@ -9,6 +11,13 @@ import 'package:insta_soft_app/features/customers/data/models/customer_statistic
 import 'package:insta_soft_app/features/customers/data/repo/customer_balances_repo.dart';
 
 part 'customer_balances_state.dart';
+
+typedef _CustomerListRequest =
+    Future<Either<Failure, CustomerBalancesResponseModel>> Function({
+      String? query,
+      int page,
+      int perPage,
+    });
 
 class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
   CustomerBalancesCubit(this._repo) : super(const CustomerBalancesInitial());
@@ -25,30 +34,44 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
   bool _isLoadingMore = false;
   final List<CustomerBalanceModel> _customers = [];
   CustomerBalancesTotalsModel? _totals;
+  _CustomerListRequest? _activeListRequest;
   String? _statisticsCode;
   int _statisticsPeriod = defaultPeriod;
   String? _statisticsDateFrom;
   String? _statisticsDateTo;
 
-  Future<void> loadInitial() async {
-    _currentPage = 1;
-    _customers.clear();
-    emit(const CustomerBalancesLoading());
-    await _fetchPage(page: 1, append: false);
+  Future<void> loadCustomerBalances() {
+    _activeListRequest = _repo.getCustomerBalances;
+    return _loadInitial();
+  }
+
+  Future<void> loadCustomerDebtors() {
+    _activeListRequest = _repo.getCustomerDebtors;
+    return _loadInitial();
+  }
+
+  Future<void> loadCustomerCreditors() {
+    _activeListRequest = _repo.getCustomerCreditors;
+    return _loadInitial();
+  }
+
+  Future<void> loadCustomerOverCredit() {
+    _activeListRequest = _repo.getCustomerOverCredit;
+    return _loadInitial();
   }
 
   void onSearchChanged(String value) {
     _searchDebounce?.cancel();
     _searchDebounce = Timer(AppDurations.searchDebounce, () {
       _query = value.trim();
-      loadInitial();
+      _loadInitial();
     });
   }
 
   void clearSearch() {
     _searchDebounce?.cancel();
     _query = '';
-    loadInitial();
+    _loadInitial();
   }
 
   Future<void> loadMore() async {
@@ -90,6 +113,13 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
 
   Future<void> retryCustomerStatistics() => _fetchStatistics();
 
+  Future<void> _loadInitial() async {
+    _currentPage = 1;
+    _customers.clear();
+    emit(const CustomerBalancesLoading());
+    await _fetchPage(page: 1, append: false);
+  }
+
   Future<void> _fetchStatistics() async {
     final code = _statisticsCode;
     if (code == null || code.isEmpty) return;
@@ -123,7 +153,10 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
   }
 
   Future<void> _fetchPage({required int page, required bool append}) async {
-    final result = await _repo.getCustomerBalances(
+    final request = _activeListRequest;
+    if (request == null) return;
+
+    final result = await request(
       query: _query.isEmpty ? null : _query,
       page: page,
       perPage: _perPage,

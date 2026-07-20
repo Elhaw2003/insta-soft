@@ -4,6 +4,10 @@ class AppRoutes {
   static const String login = '/login';
   static const String error = '/error';
   static const String home = '/home';
+  static const String customersMenu = '/customers';
   static const String customerBalances = '/customers/balances';
+  static const String customerDebtors = '/customers/debtors';
+  static const String customerCreditors = '/customers/creditors';
+  static const String customerOverCredit = '/customers/over-credit';
   static const String customerDetails = '/customers/details';
 }

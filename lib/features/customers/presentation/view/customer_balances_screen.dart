@@ -15,7 +15,14 @@ import 'package:insta_soft_app/features/customers/presentation/view/widgets/cust
 import 'package:insta_soft_app/features/customers/presentation/view/widgets/shimmer/customer_balances_list_shimmer.dart';
 
 class CustomerBalancesScreen extends StatefulWidget {
-  const CustomerBalancesScreen({super.key});
+  const CustomerBalancesScreen({
+    super.key,
+    required this.title,
+    required this.onLoad,
+  });
+
+  final String title;
+  final Future<void> Function(CustomerBalancesCubit cubit) onLoad;
 
   @override
   State<CustomerBalancesScreen> createState() => _CustomerBalancesScreenState();
@@ -28,7 +35,7 @@ class _CustomerBalancesScreenState extends State<CustomerBalancesScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<CustomerBalancesCubit>().loadInitial();
+    widget.onLoad(context.read<CustomerBalancesCubit>());
     _scrollController.addListener(_onScroll);
   }
 
@@ -60,7 +67,7 @@ class _CustomerBalancesScreenState extends State<CustomerBalancesScreen> {
         elevation: 0,
         centerTitle: true,
         title: Text(
-          AppStrings.customerBalancesTitle,
+          widget.title,
           style: AppTextStyles.title.copyWith(
             color: AppColors.primaryDark,
             fontSize: AppFontSize.xl,
@@ -106,7 +113,7 @@ class _CustomerBalancesScreenState extends State<CustomerBalancesScreen> {
                   return _ErrorView(
                     message: state.message,
                     onRetry: () =>
-                        context.read<CustomerBalancesCubit>().loadInitial(),
+                        widget.onLoad(context.read<CustomerBalancesCubit>()),
                   );
                 }
 
@@ -125,7 +132,7 @@ class _CustomerBalancesScreenState extends State<CustomerBalancesScreen> {
                   return RefreshIndicator(
                     color: AppColors.primary,
                     onRefresh: () =>
-                        context.read<CustomerBalancesCubit>().loadInitial(),
+                        widget.onLoad(context.read<CustomerBalancesCubit>()),
                     child: ListView.separated(
                       controller: _scrollController,
                       physics: const AlwaysScrollableScrollPhysics(),

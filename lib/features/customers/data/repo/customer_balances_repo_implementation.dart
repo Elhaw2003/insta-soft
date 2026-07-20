@@ -19,33 +19,55 @@ class CustomerBalancesRepoImplementation implements CustomerBalancesRepo {
     String? query,
     int page = 1,
     int perPage = 25,
-  }) async {
-    try {
-      final trimmedQuery = query?.trim();
-      final response = await apiConsumer.get(
-        EndPoints.customerBalances,
-        queryParameters: {
-          'page': page,
-          'per_page': perPage,
-          if (trimmedQuery != null && trimmedQuery.isNotEmpty)
-            'q': trimmedQuery,
-        },
-      );
+  }) {
+    return _getCustomerList(
+      endpoint: EndPoints.customerBalances,
+      query: query,
+      page: page,
+      perPage: perPage,
+    );
+  }
 
-      if (response is! Map) {
-        throw ServerException(AppStrings.invalidCustomerBalancesResponse);
-      }
+  @override
+  Future<Either<Failure, CustomerBalancesResponseModel>> getCustomerDebtors({
+    String? query,
+    int page = 1,
+    int perPage = 25,
+  }) {
+    return _getCustomerList(
+      endpoint: EndPoints.customerDebtors,
+      query: query,
+      page: page,
+      perPage: perPage,
+    );
+  }
 
-      return Right(
-        CustomerBalancesResponseModel.fromJson(
-          Map<String, dynamic>.from(response),
-        ),
-      );
-    } on AppException catch (exception) {
-      return Left(mapExceptionToFailure(exception));
-    } catch (error) {
-      return Left(UnexpectedFailure(error.toString()));
-    }
+  @override
+  Future<Either<Failure, CustomerBalancesResponseModel>> getCustomerCreditors({
+    String? query,
+    int page = 1,
+    int perPage = 25,
+  }) {
+    return _getCustomerList(
+      endpoint: EndPoints.customerCreditors,
+      query: query,
+      page: page,
+      perPage: perPage,
+    );
+  }
+
+  @override
+  Future<Either<Failure, CustomerBalancesResponseModel>> getCustomerOverCredit({
+    String? query,
+    int page = 1,
+    int perPage = 25,
+  }) {
+    return _getCustomerList(
+      endpoint: EndPoints.customerOverCredit,
+      query: query,
+      page: page,
+      perPage: perPage,
+    );
   }
 
   @override
@@ -85,6 +107,40 @@ class CustomerBalancesRepoImplementation implements CustomerBalancesRepo {
 
       return Right(
         CustomerStatisticsModel.fromJson(Map<String, dynamic>.from(data)),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  Future<Either<Failure, CustomerBalancesResponseModel>> _getCustomerList({
+    required String endpoint,
+    String? query,
+    int page = 1,
+    int perPage = 25,
+  }) async {
+    try {
+      final trimmedQuery = query?.trim();
+      final response = await apiConsumer.get(
+        endpoint,
+        queryParameters: {
+          'page': page,
+          'per_page': perPage,
+          if (trimmedQuery != null && trimmedQuery.isNotEmpty)
+            'q': trimmedQuery,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidCustomerBalancesResponse);
+      }
+
+      return Right(
+        CustomerBalancesResponseModel.fromJson(
+          Map<String, dynamic>.from(response),
+        ),
       );
     } on AppException catch (exception) {
       return Left(mapExceptionToFailure(exception));

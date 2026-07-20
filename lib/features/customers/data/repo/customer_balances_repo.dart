@@ -10,6 +10,24 @@ abstract class CustomerBalancesRepo {
     int perPage = 25,
   });
 
+  Future<Either<Failure, CustomerBalancesResponseModel>> getCustomerDebtors({
+    String? query,
+    int page = 1,
+    int perPage = 25,
+  });
+
+  Future<Either<Failure, CustomerBalancesResponseModel>> getCustomerCreditors({
+    String? query,
+    int page = 1,
+    int perPage = 25,
+  });
+
+  Future<Either<Failure, CustomerBalancesResponseModel>> getCustomerOverCredit({
+    String? query,
+    int page = 1,
+    int perPage = 25,
+  });
+
   Future<Either<Failure, CustomerStatisticsModel>> getCustomerStatistics({
     required String code,
     int period = 4,
