@@ -44,4 +44,10 @@ const List<CustomersMenuItem> customersMenuItems = [
     icon: Icons.warning_amber_outlined,
     color: Color(0xFFE65100),
   ),
+  CustomersMenuItem(
+    title: AppStrings.customerEarningsTitle,
+    route: AppRoutes.customerEarnings,
+    icon: Icons.trending_up_rounded,
+    color: AppColors.success,
+  ),
 ];

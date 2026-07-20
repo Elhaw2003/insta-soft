@@ -7,6 +7,7 @@ import 'package:insta_soft_app/core/errors/failure.dart';
 import 'package:insta_soft_app/core/theme/sizes/app_durations.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_balance_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_balances_response_model.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_earning_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_statistics_model.dart';
 import 'package:insta_soft_app/features/customers/data/repo/customer_balances_repo.dart';
 
@@ -26,6 +27,7 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
 
   static const int _perPage = 25;
   static const int defaultPeriod = 4;
+  static const String defaultEarningsSort = 'desc';
 
   Timer? _searchDebounce;
   String _query = '';
@@ -39,6 +41,15 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
   int _statisticsPeriod = defaultPeriod;
   String? _statisticsDateFrom;
   String? _statisticsDateTo;
+
+  int _earningsPeriod = defaultPeriod;
+  String? _earningsDateFrom;
+  String? _earningsDateTo;
+  String _earningsSort = defaultEarningsSort;
+  int _earningsCurrentPage = 1;
+  int _earningsLastPage = 1;
+  bool _isLoadingMoreEarnings = false;
+  final List<CustomerEarningModel> _earnings = [];
 
   Future<void> loadCustomerBalances() {
     _activeListRequest = _repo.getCustomerBalances;
@@ -58,6 +69,51 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
   Future<void> loadCustomerOverCredit() {
     _activeListRequest = _repo.getCustomerOverCredit;
     return _loadInitial();
+  }
+
+  Future<void> loadCustomerEarnings() async {
+    _earningsPeriod = defaultPeriod;
+    _earningsDateFrom = null;
+    _earningsDateTo = null;
+    _earningsSort = defaultEarningsSort;
+    await _loadEarningsInitial();
+  }
+
+  Future<void> changeEarningsPeriod(int period) async {
+    _earningsPeriod = period;
+    _earningsDateFrom = null;
+    _earningsDateTo = null;
+    await _loadEarningsInitial();
+  }
+
+  Future<void> changeEarningsDateRange({
+    required String dateFrom,
+    required String dateTo,
+  }) async {
+    _earningsDateFrom = dateFrom;
+    _earningsDateTo = dateTo;
+    await _loadEarningsInitial();
+  }
+
+  Future<void> changeEarningsSort(String sort) async {
+    if (_earningsSort == sort) return;
+    _earningsSort = sort;
+    await _loadEarningsInitial();
+  }
+
+  Future<void> retryCustomerEarnings() => _loadEarningsInitial();
+
+  Future<void> loadMoreEarnings() async {
+    if (_isLoadingMoreEarnings) return;
+    if (_earningsCurrentPage >= _earningsLastPage) return;
+    if (state is! CustomerEarningsSuccess) return;
+
+    _isLoadingMoreEarnings = true;
+    final currentState = state as CustomerEarningsSuccess;
+    emit(currentState.copyWith(isLoadingMore: true));
+
+    await _fetchEarningsPage(page: _earningsCurrentPage + 1, append: true);
+    _isLoadingMoreEarnings = false;
   }
 
   void onSearchChanged(String value) {
@@ -120,6 +176,13 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
     await _fetchPage(page: 1, append: false);
   }
 
+  Future<void> _loadEarningsInitial() async {
+    _earningsCurrentPage = 1;
+    _earnings.clear();
+    emit(const CustomerEarningsLoading());
+    await _fetchEarningsPage(page: 1, append: false);
+  }
+
   Future<void> _fetchStatistics() async {
     final code = _statisticsCode;
     if (code == null || code.isEmpty) return;
@@ -149,6 +212,82 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
           dateTo: hasCustomDates ? _statisticsDateTo : null,
         ),
       ),
+    );
+  }
+
+  Future<void> _fetchEarningsPage({
+    required int page,
+    required bool append,
+  }) async {
+    final hasCustomDates =
+        _earningsDateFrom != null &&
+        _earningsDateFrom!.isNotEmpty &&
+        _earningsDateTo != null &&
+        _earningsDateTo!.isNotEmpty;
+
+    final result = await _repo.getCustomerEarnings(
+      period: _earningsPeriod,
+      dateFrom: hasCustomDates ? _earningsDateFrom : null,
+      dateTo: hasCustomDates ? _earningsDateTo : null,
+      sort: _earningsSort,
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _earnings.isNotEmpty) {
+          emit(
+            CustomerEarningsSuccess(
+              earnings: List.unmodifiable(_earnings),
+              period: hasCustomDates ? null : _earningsPeriod,
+              dateFrom: hasCustomDates ? _earningsDateFrom : null,
+              dateTo: hasCustomDates ? _earningsDateTo : null,
+              sort: _earningsSort,
+              hasReachedMax: _earningsCurrentPage >= _earningsLastPage,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(CustomerEarningsFailure(failure.message));
+      },
+      (response) {
+        _earningsCurrentPage = response.meta.currentPage;
+        _earningsLastPage = response.meta.lastPage;
+
+        if (append) {
+          _earnings.addAll(response.data);
+        } else {
+          _earnings
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_earnings.isEmpty) {
+          emit(
+            CustomerEarningsEmpty(
+              period: hasCustomDates ? null : _earningsPeriod,
+              dateFrom: hasCustomDates ? _earningsDateFrom : null,
+              dateTo: hasCustomDates ? _earningsDateTo : null,
+              sort: _earningsSort,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          CustomerEarningsSuccess(
+            earnings: List.unmodifiable(_earnings),
+            period: hasCustomDates ? null : _earningsPeriod,
+            dateFrom: hasCustomDates ? _earningsDateFrom : null,
+            dateTo: hasCustomDates ? _earningsDateTo : null,
+            sort: _earningsSort,
+            hasReachedMax: _earningsCurrentPage >= _earningsLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
     );
   }
 

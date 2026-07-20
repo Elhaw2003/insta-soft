@@ -68,6 +68,11 @@ class AppStrings {
   static const String customerDebtorsTitle = 'المدينون';
   static const String customerCreditorsTitle = 'الدائنين';
   static const String customerOverCreditTitle = 'تعدت الحد الائتماني';
+  static const String customerEarningsTitle = 'أرباح العملاء';
+  static const String sortProfitDesc = 'الأعلى ربحًا أولًا';
+  static const String sortProfitAsc = 'الأقل ربحًا أولًا';
+  static const String invalidCustomerEarningsResponse =
+      'استجابة أرباح العملاء غير صحيحة';
   static const String customerDetailsTitle = 'تفاصيل العميل';
   static const String searchCustomersHint = 'ابحث باسم أو كود العميل...';
   static const String noCustomersFound = 'لا توجد عملاء';

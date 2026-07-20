@@ -98,3 +98,90 @@ class CustomerStatisticsFailure extends CustomerBalancesState {
 class CustomerStatisticsEmpty extends CustomerBalancesState {
   const CustomerStatisticsEmpty();
 }
+
+class CustomerEarningsLoading extends CustomerBalancesState {
+  const CustomerEarningsLoading();
+}
+
+class CustomerEarningsSuccess extends CustomerBalancesState {
+  const CustomerEarningsSuccess({
+    required this.earnings,
+    required this.sort,
+    required this.hasReachedMax,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+    this.isLoadingMore = false,
+  });
+
+  final List<CustomerEarningModel> earnings;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+  final String sort;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  bool get isCustomRange =>
+      dateFrom != null &&
+      dateFrom!.isNotEmpty &&
+      dateTo != null &&
+      dateTo!.isNotEmpty;
+
+  CustomerEarningsSuccess copyWith({
+    List<CustomerEarningModel>? earnings,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    String? sort,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+  }) {
+    return CustomerEarningsSuccess(
+      earnings: earnings ?? this.earnings,
+      period: period ?? this.period,
+      dateFrom: dateFrom ?? this.dateFrom,
+      dateTo: dateTo ?? this.dateTo,
+      sort: sort ?? this.sort,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    earnings,
+    period,
+    dateFrom,
+    dateTo,
+    sort,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class CustomerEarningsEmpty extends CustomerBalancesState {
+  const CustomerEarningsEmpty({
+    required this.sort,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+  final String sort;
+
+  @override
+  List<Object?> get props => [period, dateFrom, dateTo, sort];
+}
+
+class CustomerEarningsFailure extends CustomerBalancesState {
+  const CustomerEarningsFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}

@@ -8,6 +8,7 @@ import 'package:insta_soft_app/features/customers/data/repo/customer_balances_re
 import 'package:insta_soft_app/features/customers/presentation/cubit/customer_balances_cubit.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/customer_balances_screen.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/customer_details_screen.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/customer_earnings_screen.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/customers_menu_screen.dart';
 import 'package:insta_soft_app/features/home/data/repo/home_repo.dart';
 import 'package:insta_soft_app/features/home/presentation/cubit/home_cubit.dart';
@@ -86,6 +87,14 @@ class RouterGenerationConfig {
               title: AppStrings.customerOverCreditTitle,
               onLoad: (cubit) => cubit.loadCustomerOverCredit(),
             ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.customerEarnings,
+          name: AppRoutes.customerEarnings,
+          builder: (context, state) => BlocProvider(
+            create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+            child: const CustomerEarningsScreen(),
           ),
         ),
         GoRoute(

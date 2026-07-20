@@ -12,6 +12,7 @@ class EndPoints {
       'reports/customers/balances/creditors';
   static const String customerOverCredit =
       'reports/customers/balances/over-credit';
+  static const String customerEarnings = 'reports/customers/earnings';
 
   static String customerStatistics(String code) =>
       'reports/customers/$code/statistics';

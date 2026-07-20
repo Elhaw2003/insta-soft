@@ -6,6 +6,7 @@ import 'package:insta_soft_app/core/networking/api_consumer.dart';
 import 'package:insta_soft_app/core/networking/end_points.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_balances_response_model.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_earnings_response_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_statistics_model.dart';
 import 'package:insta_soft_app/features/customers/data/repo/customer_balances_repo.dart';
 
@@ -68,6 +69,52 @@ class CustomerBalancesRepoImplementation implements CustomerBalancesRepo {
       page: page,
       perPage: perPage,
     );
+  }
+
+  @override
+  Future<Either<Failure, CustomerEarningsResponseModel>> getCustomerEarnings({
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+    String sort = 'desc',
+    int page = 1,
+    int perPage = 25,
+  }) async {
+    try {
+      final hasCustomDates =
+          dateFrom != null &&
+          dateFrom.isNotEmpty &&
+          dateTo != null &&
+          dateTo.isNotEmpty;
+
+      final response = await apiConsumer.get(
+        EndPoints.customerEarnings,
+        queryParameters: {
+          if (hasCustomDates) ...{
+            'date_from': dateFrom,
+            'date_to': dateTo,
+          } else
+            'period': period,
+          'sort': sort,
+          'page': page,
+          'per_page': perPage,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidCustomerEarningsResponse);
+      }
+
+      return Right(
+        CustomerEarningsResponseModel.fromJson(
+          Map<String, dynamic>.from(response),
+        ),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
   }
 
   @override

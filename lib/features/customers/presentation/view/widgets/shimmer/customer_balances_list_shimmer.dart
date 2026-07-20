@@ -14,7 +14,7 @@ class CustomerBalancesListShimmer extends StatelessWidget {
       separatorBuilder: (_, _) => SizedBox(height: AppSpacing.md),
       itemBuilder: (_, _) => ShimmerBoxWidget(
         width: double.infinity,
-        height: AppSpacing.massive * 2.2,
+        height: AppSpacing.massive * 1.3,
         borderRadius: BorderRadius.circular(AppRadius.lg),
       ),
     );
