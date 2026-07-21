@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:insta_soft_app/core/shared_widgets/custom_button_widget.dart';
-import 'package:insta_soft_app/core/shared_widgets/shimmer_box_widget.dart';
 import 'package:insta_soft_app/core/theme/app_text_styles.dart';
 import 'package:insta_soft_app/core/theme/sizes/app_durations.dart';
 import 'package:insta_soft_app/core/theme/sizes/app_font_siza.dart';
@@ -11,6 +10,7 @@ import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_statistics_model.dart';
 import 'package:insta_soft_app/features/customers/presentation/cubit/customer_balances_cubit.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/widgets/customer_account_movement_entry_widget.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/widgets/customer_kpi_grid_widget.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/widgets/customer_period_selector_widget.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/widgets/customer_summary_card_widget.dart';
@@ -82,6 +82,7 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
                   '${state.period}_${state.dateFrom}_${state.dateTo}',
                 ),
                 state: state,
+                customerCode: widget.customerCode,
               ),
             );
           }
@@ -94,9 +95,14 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
 }
 
 class _StatisticsDashboard extends StatelessWidget {
-  const _StatisticsDashboard({super.key, required this.state});
+  const _StatisticsDashboard({
+    super.key,
+    required this.state,
+    required this.customerCode,
+  });
 
   final CustomerStatisticsSuccess state;
+  final String customerCode;
 
   @override
   Widget build(BuildContext context) {
@@ -191,6 +197,8 @@ class _StatisticsDashboard extends StatelessWidget {
         SizedBox(height: AppSpacing.xl),
         _TrendsSection(trends: trends),
         SizedBox(height: AppSpacing.xl),
+        CustomerAccountMovementEntryWidget(customerCode: customerCode),
+        SizedBox(height: AppSpacing.xl),
         // CustomerMonthlyChartWidget(monthly: statistics.monthly),
         // SizedBox(height: AppSpacing.lg),
       ],
@@ -279,50 +287,6 @@ class _TrendsSection extends StatelessWidget {
       default:
         return AppColors.secondaryText;
     }
-  }
-}
-
-class _StatisticsShimmer extends StatelessWidget {
-  const _StatisticsShimmer();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: EdgeInsets.all(AppSpacing.lg),
-      children: [
-        ShimmerBoxWidget(
-          width: double.infinity,
-          height: AppSpacing.massive * 2,
-          borderRadius: BorderRadius.circular(AppRadius.xl),
-        ),
-        SizedBox(height: AppSpacing.lg),
-        ShimmerBoxWidget(
-          width: double.infinity,
-          height: AppSpacing.giant,
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-        ),
-        SizedBox(height: AppSpacing.lg),
-        Row(
-          children: [
-            Expanded(
-              child: ShimmerBoxWidget(
-                width: double.infinity,
-                height: AppSpacing.massive * 1.5,
-                borderRadius: BorderRadius.circular(AppRadius.lg),
-              ),
-            ),
-            SizedBox(width: AppSpacing.md),
-            Expanded(
-              child: ShimmerBoxWidget(
-                width: double.infinity,
-                height: AppSpacing.massive * 1.5,
-                borderRadius: BorderRadius.circular(AppRadius.lg),
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
   }
 }
 

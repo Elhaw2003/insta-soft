@@ -6,6 +6,7 @@ import 'package:insta_soft_app/core/routing/error_route_screen.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/customers/data/repo/customer_balances_repo.dart';
 import 'package:insta_soft_app/features/customers/presentation/cubit/customer_balances_cubit.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/customer_account_movement_screen.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/customer_balances_screen.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/customer_details_screen.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/customer_earnings_screen.dart';
@@ -123,6 +124,17 @@ class RouterGenerationConfig {
             return BlocProvider(
               create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
               child: CustomerDetailsScreen(customerCode: customerCode),
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.customerAccountMovement,
+          name: AppRoutes.customerAccountMovement,
+          builder: (context, state) {
+            final customerCode = state.extra as String? ?? '';
+            return BlocProvider(
+              create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+              child: CustomerAccountMovementScreen(customerCode: customerCode),
             );
           },
         ),

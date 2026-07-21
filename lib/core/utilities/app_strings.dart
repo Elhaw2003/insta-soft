@@ -71,10 +71,14 @@ class AppStrings {
   static const String customerEarningsTitle = 'أرباح العملاء';
   static const String customerStagnantTitle = 'العملاء الراكدون';
   static const String customerTrialBalanceTitle = 'ميزان المراجعة';
+  static const String customerAccountMovementTitle = 'حركة العميل';
   static const String debit = 'مدين';
   static const String credit = 'دائن';
   static const String statement = 'البيان';
+  static const String date = 'التاريخ';
+  static const String runningBalance = 'الرصيد الجاري';
   static const String openingBalance = 'افتتاحي';
+  static const String openingBalanceAmount = 'الرصيد الافتتاحي';
   static const String periodMovement = 'حركة الفترة';
   static const String closingTotal = 'الإجمالي';
   static const String sortProfitDesc = 'الأعلى ربحًا أولًا';
@@ -85,6 +89,8 @@ class AppStrings {
       'استجابة العملاء الراكدين غير صحيحة';
   static const String invalidCustomerTrialBalanceResponse =
       'استجابة ميزان المراجعة غير صحيحة';
+  static const String invalidCustomerAccountMovementResponse =
+      'استجابة حركة العميل غير صحيحة';
   static const String customerDetailsTitle = 'تفاصيل العميل';
   static const String searchCustomersHint = 'ابحث باسم أو كود العميل...';
   static const String noCustomersFound = 'لا توجد عملاء';
@@ -114,6 +120,9 @@ class AppStrings {
   static const String customDateRange = 'فترة مخصصة';
   static const String selectPeriod = 'اختر الفترة';
   static const String noCustomerStatistics = 'لا توجد إحصائيات لهذا العميل';
+  static const String noCustomerAccountMovement = 'لا توجد حركة لهذا العميل';
+  static const String loadMore = 'تحميل المزيد';
+  static const String loadingMore = 'جاري التحميل...';
   static const String invalidCustomerStatisticsResponse =
       'استجابة إحصائيات العميل غير صحيحة';
 }

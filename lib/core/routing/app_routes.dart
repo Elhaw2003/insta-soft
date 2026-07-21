@@ -13,4 +13,5 @@ class AppRoutes {
   static const String customerStagnant = '/customers/stagnant';
   static const String customerTrialBalance = '/customers/trial-balance';
   static const String customerDetails = '/customers/details';
+  static const String customerAccountMovement = '/customers/account-movement';
 }

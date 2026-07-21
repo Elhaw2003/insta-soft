@@ -1,7 +1,7 @@
 class EndPoints {
   EndPoints._();
 
-  static String get baseUrl => "http://192.168.1.3:8000//api/";
+  static String get baseUrl => "http://192.168.1.40:8000//api/";
 
   static const String login = 'login';
   static const String reportsCatalog = 'reports/catalog';
@@ -13,8 +13,9 @@ class EndPoints {
       'reports/customers/balances/over-credit';
   static const String customerEarnings = 'reports/customers/earnings';
   static const String customerStagnant = 'reports/customers/stagnant';
-  static const String customerTrialBalance =
-      'reports/customers/trial-balance';
+  static const String customerTrialBalance = 'reports/customers/trial-balance';
+  static String customerAccountMovement(String code) =>
+      'reports/customers/$code/account-movement';
 
   static String customerStatistics(String code) =>
       'reports/customers/$code/statistics';

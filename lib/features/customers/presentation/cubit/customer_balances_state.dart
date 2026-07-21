@@ -333,3 +333,84 @@ class CustomerTrialBalanceFailure extends CustomerBalancesState {
   @override
   List<Object?> get props => [message];
 }
+
+class CustomerAccountMovementLoading extends CustomerBalancesState {
+  const CustomerAccountMovementLoading();
+}
+
+class CustomerAccountMovementSuccess extends CustomerBalancesState {
+  const CustomerAccountMovementSuccess({
+    required this.movements,
+    required this.openingBalance,
+    required this.hasReachedMax,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+    this.isLoadingMore = false,
+  });
+
+  final List<CustomerAccountMovementModel> movements;
+  final num openingBalance;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  CustomerAccountMovementSuccess copyWith({
+    List<CustomerAccountMovementModel>? movements,
+    num? openingBalance,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+  }) {
+    return CustomerAccountMovementSuccess(
+      movements: movements ?? this.movements,
+      openingBalance: openingBalance ?? this.openingBalance,
+      period: period ?? this.period,
+      dateFrom: dateFrom ?? this.dateFrom,
+      dateTo: dateTo ?? this.dateTo,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    movements,
+    openingBalance,
+    period,
+    dateFrom,
+    dateTo,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class CustomerAccountMovementEmpty extends CustomerBalancesState {
+  const CustomerAccountMovementEmpty({
+    required this.openingBalance,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final num openingBalance;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [openingBalance, period, dateFrom, dateTo];
+}
+
+class CustomerAccountMovementFailure extends CustomerBalancesState {
+  const CustomerAccountMovementFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}
