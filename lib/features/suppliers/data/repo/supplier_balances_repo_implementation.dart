@@ -18,11 +18,53 @@ class SupplierBalancesRepoImplementation implements SupplierBalancesRepo {
     String? query,
     int page = 1,
     int perPage = 25,
+  }) {
+    return _getSupplierList(
+      endpoint: EndPoints.supplierBalances,
+      query: query,
+      page: page,
+      perPage: perPage,
+    );
+  }
+
+  @override
+  Future<Either<Failure, SupplierBalancesResponseModel>> getSupplierDebtors({
+    String? query,
+    int page = 1,
+    int perPage = 25,
+  }) {
+    return _getSupplierList(
+      endpoint: EndPoints.supplierDebtors,
+      query: query,
+      page: page,
+      perPage: perPage,
+    );
+  }
+
+  @override
+  Future<Either<Failure, SupplierBalancesResponseModel>> getSupplierCreditors({
+    String? query,
+    int page = 1,
+    int perPage = 25,
+  }) {
+    return _getSupplierList(
+      endpoint: EndPoints.supplierCreditors,
+      query: query,
+      page: page,
+      perPage: perPage,
+    );
+  }
+
+  Future<Either<Failure, SupplierBalancesResponseModel>> _getSupplierList({
+    required String endpoint,
+    String? query,
+    int page = 1,
+    int perPage = 25,
   }) async {
     try {
       final trimmedQuery = query?.trim();
       final response = await apiConsumer.get(
-        EndPoints.supplierBalances,
+        endpoint,
         queryParameters: {
           'page': page,
           'per_page': perPage,

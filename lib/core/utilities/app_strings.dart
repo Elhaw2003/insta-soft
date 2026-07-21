@@ -66,6 +66,8 @@ class AppStrings {
   static const String suppliersMenuTitle = 'الموردين';
   static const String noSupplierReportsYet = 'لا توجد تقارير موردين بعد';
   static const String supplierBalancesTitle = 'أرصدة الموردين';
+  static const String supplierDebtorsTitle = 'المدينون';
+  static const String supplierCreditorsTitle = 'الدائنين';
   static const String searchSuppliersHint = 'ابحث باسم أو كود المورد...';
   static const String noSuppliersFound = 'لا توجد موردين';
   static const String invalidSupplierBalancesResponse =

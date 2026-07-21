@@ -66,7 +66,32 @@ class RouterGenerationConfig {
           name: AppRoutes.supplierBalances,
           builder: (context, state) => BlocProvider(
             create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
-            child: const SupplierBalancesScreen(),
+            child: SupplierBalancesScreen(
+              title: AppStrings.supplierBalancesTitle,
+              onLoad: (cubit) => cubit.loadSupplierBalances(),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.supplierDebtors,
+          name: AppRoutes.supplierDebtors,
+          builder: (context, state) => BlocProvider(
+            create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+            child: SupplierBalancesScreen(
+              title: AppStrings.supplierDebtorsTitle,
+              onLoad: (cubit) => cubit.loadSupplierDebtors(),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.supplierCreditors,
+          name: AppRoutes.supplierCreditors,
+          builder: (context, state) => BlocProvider(
+            create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+            child: SupplierBalancesScreen(
+              title: AppStrings.supplierCreditorsTitle,
+              onLoad: (cubit) => cubit.loadSupplierCreditors(),
+            ),
           ),
         ),
         GoRoute(

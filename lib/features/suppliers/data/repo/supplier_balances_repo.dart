@@ -8,4 +8,16 @@ abstract class SupplierBalancesRepo {
     int page = 1,
     int perPage = 25,
   });
+
+  Future<Either<Failure, SupplierBalancesResponseModel>> getSupplierDebtors({
+    String? query,
+    int page = 1,
+    int perPage = 25,
+  });
+
+  Future<Either<Failure, SupplierBalancesResponseModel>> getSupplierCreditors({
+    String? query,
+    int page = 1,
+    int perPage = 25,
+  });
 }

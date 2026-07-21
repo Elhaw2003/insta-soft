@@ -1,13 +1,22 @@
 import 'dart:async';
 
+import 'package:dartz/dartz.dart';
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:insta_soft_app/core/errors/failure.dart';
 import 'package:insta_soft_app/core/theme/sizes/app_durations.dart';
 import 'package:insta_soft_app/features/suppliers/data/models/supplier_balance_model.dart';
 import 'package:insta_soft_app/features/suppliers/data/models/supplier_balances_response_model.dart';
 import 'package:insta_soft_app/features/suppliers/data/repo/supplier_balances_repo.dart';
 
 part 'supplier_balances_state.dart';
+
+typedef _SupplierListRequest =
+    Future<Either<Failure, SupplierBalancesResponseModel>> Function({
+      String? query,
+      int page,
+      int perPage,
+    });
 
 class SupplierBalancesCubit extends Cubit<SupplierBalancesState> {
   SupplierBalancesCubit(this._repo) : super(const SupplierBalancesInitial());
@@ -23,8 +32,22 @@ class SupplierBalancesCubit extends Cubit<SupplierBalancesState> {
   bool _isLoadingMore = false;
   final List<SupplierBalanceModel> _suppliers = [];
   SupplierBalancesTotalsModel? _totals;
+  _SupplierListRequest? _activeListRequest;
 
-  Future<void> loadSupplierBalances() => _loadInitial();
+  Future<void> loadSupplierBalances() {
+    _activeListRequest = _repo.getSupplierBalances;
+    return _loadInitial();
+  }
+
+  Future<void> loadSupplierDebtors() {
+    _activeListRequest = _repo.getSupplierDebtors;
+    return _loadInitial();
+  }
+
+  Future<void> loadSupplierCreditors() {
+    _activeListRequest = _repo.getSupplierCreditors;
+    return _loadInitial();
+  }
 
   void onSearchChanged(String value) {
     _searchDebounce?.cancel();
@@ -61,7 +84,10 @@ class SupplierBalancesCubit extends Cubit<SupplierBalancesState> {
   }
 
   Future<void> _fetchPage({required int page, required bool append}) async {
-    final result = await _repo.getSupplierBalances(
+    final request = _activeListRequest;
+    if (request == null) return;
+
+    final result = await request(
       query: _query.isEmpty ? null : _query,
       page: page,
       perPage: _perPage,

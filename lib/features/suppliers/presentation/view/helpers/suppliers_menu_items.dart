@@ -26,4 +26,16 @@ const List<SuppliersMenuItem> suppliersMenuItems = [
     icon: Icons.account_balance_wallet_outlined,
     color: AppColors.primary,
   ),
+  SuppliersMenuItem(
+    title: AppStrings.supplierDebtorsTitle,
+    route: AppRoutes.supplierDebtors,
+    icon: Icons.person_off_outlined,
+    color: AppColors.error,
+  ),
+  SuppliersMenuItem(
+    title: AppStrings.supplierCreditorsTitle,
+    route: AppRoutes.supplierCreditors,
+    icon: Icons.person_outline,
+    color: AppColors.success,
+  ),
 ];

@@ -13,7 +13,14 @@ import 'package:insta_soft_app/features/suppliers/presentation/view/widgets/supp
 import 'package:insta_soft_app/features/suppliers/presentation/view/widgets/supplier_balances_search_field_widget.dart';
 
 class SupplierBalancesScreen extends StatefulWidget {
-  const SupplierBalancesScreen({super.key});
+  const SupplierBalancesScreen({
+    super.key,
+    required this.title,
+    required this.onLoad,
+  });
+
+  final String title;
+  final Future<void> Function(SupplierBalancesCubit cubit) onLoad;
 
   @override
   State<SupplierBalancesScreen> createState() => _SupplierBalancesScreenState();
@@ -26,7 +33,7 @@ class _SupplierBalancesScreenState extends State<SupplierBalancesScreen> {
   @override
   void initState() {
     super.initState();
-    context.read<SupplierBalancesCubit>().loadSupplierBalances();
+    widget.onLoad(context.read<SupplierBalancesCubit>());
     _scrollController.addListener(_onScroll);
   }
 
@@ -58,7 +65,7 @@ class _SupplierBalancesScreenState extends State<SupplierBalancesScreen> {
         elevation: 0,
         centerTitle: true,
         title: Text(
-          AppStrings.supplierBalancesTitle,
+          widget.title,
           style: AppTextStyles.title.copyWith(
             color: AppColors.primaryDark,
             fontSize: AppFontSize.xl,
@@ -97,9 +104,8 @@ class _SupplierBalancesScreenState extends State<SupplierBalancesScreen> {
                 if (state is SupplierBalancesFailure) {
                   return _ErrorView(
                     message: state.message,
-                    onRetry: () => context
-                        .read<SupplierBalancesCubit>()
-                        .loadSupplierBalances(),
+                    onRetry: () =>
+                        widget.onLoad(context.read<SupplierBalancesCubit>()),
                   );
                 }
 
@@ -117,9 +123,8 @@ class _SupplierBalancesScreenState extends State<SupplierBalancesScreen> {
                 if (state is SupplierBalancesSuccess) {
                   return RefreshIndicator(
                     color: AppColors.primary,
-                    onRefresh: () => context
-                        .read<SupplierBalancesCubit>()
-                        .loadSupplierBalances(),
+                    onRefresh: () =>
+                        widget.onLoad(context.read<SupplierBalancesCubit>()),
                     child: ListView.separated(
                       controller: _scrollController,
                       physics: const AlwaysScrollableScrollPhysics(),
