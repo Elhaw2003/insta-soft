@@ -6,6 +6,9 @@ import 'package:insta_soft_app/core/networking/api_consumer.dart';
 import 'package:insta_soft_app/core/networking/end_points.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/suppliers/data/models/supplier_balances_response_model.dart';
+import 'package:insta_soft_app/features/suppliers/data/models/supplier_item_movement_response_model.dart';
+import 'package:insta_soft_app/features/suppliers/data/models/supplier_lifecycle_mode.dart';
+import 'package:insta_soft_app/features/suppliers/data/models/supplier_lifecycle_response_model.dart';
 import 'package:insta_soft_app/features/suppliers/data/models/supplier_trial_balance_response_model.dart';
 import 'package:insta_soft_app/features/suppliers/data/repo/supplier_balances_repo.dart';
 
@@ -106,6 +109,151 @@ class SupplierBalancesRepoImplementation implements SupplierBalancesRepo {
       return Right(
         SupplierTrialBalanceResponseModel.fromJson(
           Map<String, dynamic>.from(response),
+        ),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, SupplierItemMovementResponseModel>>
+  getSupplierItemMovement({
+    required String code,
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
+  }) async {
+    try {
+      final hasCustomDates =
+          dateFrom != null &&
+          dateFrom.isNotEmpty &&
+          dateTo != null &&
+          dateTo.isNotEmpty;
+
+      final response = await apiConsumer.get(
+        EndPoints.supplierItemMovement(code),
+        queryParameters: {
+          if (hasCustomDates) ...{
+            'date_from': dateFrom,
+            'date_to': dateTo,
+          } else
+            'period': period,
+          'page': page,
+          'per_page': perPage,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidSupplierItemMovementResponse);
+      }
+
+      return Right(
+        SupplierItemMovementResponseModel.fromJson(
+          Map<String, dynamic>.from(response),
+        ),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, SupplierItemMovementResponseModel>>
+  getSupplierItemMovementByItem({
+    required String code,
+    required String itemCode,
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
+  }) async {
+    try {
+      final hasCustomDates =
+          dateFrom != null &&
+          dateFrom.isNotEmpty &&
+          dateTo != null &&
+          dateTo.isNotEmpty;
+
+      final response = await apiConsumer.get(
+        EndPoints.supplierItemMovementByItem(code, itemCode),
+        queryParameters: {
+          if (hasCustomDates) ...{
+            'date_from': dateFrom,
+            'date_to': dateTo,
+          } else
+            'period': period,
+          'page': page,
+          'per_page': perPage,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidSupplierItemMovementResponse);
+      }
+
+      return Right(
+        SupplierItemMovementResponseModel.fromJson(
+          Map<String, dynamic>.from(response),
+        ),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, SupplierLifecycleResponseModel>>
+  getSupplierLifecycle({
+    required String supplierCode,
+    required String itemCode,
+    required SupplierLifecycleMode mode,
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
+  }) async {
+    try {
+      final hasCustomDates =
+          dateFrom != null &&
+          dateFrom.isNotEmpty &&
+          dateTo != null &&
+          dateTo.isNotEmpty;
+
+      final response = await apiConsumer.get(
+        EndPoints.supplierLifecycle,
+        queryParameters: {
+          'mode': mode.apiValue,
+          'supplier_code': supplierCode,
+          'item_code': itemCode,
+          if (hasCustomDates) ...{
+            'date_from': dateFrom,
+            'date_to': dateTo,
+          } else
+            'period': period,
+          'page': page,
+          'per_page': perPage,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidSupplierLifecycleResponse);
+      }
+
+      return Right(
+        SupplierLifecycleResponseModel.fromJson(
+          mode: mode,
+          json: Map<String, dynamic>.from(response),
         ),
       );
     } on AppException catch (exception) {

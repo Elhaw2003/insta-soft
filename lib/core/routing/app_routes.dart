@@ -11,6 +11,10 @@ class AppRoutes {
   static const String supplierCreditors = '/suppliers/creditors';
   static const String supplierOverCredit = '/suppliers/over-credit';
   static const String supplierTrialBalance = '/suppliers/trial-balance';
+  static const String supplierItemMovement = '/suppliers/item-movement';
+  static const String supplierSingleItemMovement =
+      '/suppliers/item-movement/single';
+  static const String supplierLifecycle = '/suppliers/lifecycle';
   static const String customerBalances = '/customers/balances';
   static const String customerDebtors = '/customers/debtors';
   static const String customerCreditors = '/customers/creditors';

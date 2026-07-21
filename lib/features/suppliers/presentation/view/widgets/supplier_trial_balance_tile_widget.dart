@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:insta_soft_app/core/routing/app_routes.dart';
+import 'package:insta_soft_app/core/shared_widgets/custom_button_widget.dart';
 import 'package:insta_soft_app/core/theme/app_text_styles.dart';
 import 'package:insta_soft_app/core/theme/sizes/app_radius.dart';
 import 'package:insta_soft_app/core/theme/sizes/app_spacing.dart';
 import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/suppliers/data/models/supplier_trial_balance_model.dart';
+import 'package:insta_soft_app/features/suppliers/presentation/view/helpers/supplier_item_movement_args.dart';
 
 class SupplierTrialBalanceTileWidget extends StatelessWidget {
   const SupplierTrialBalanceTileWidget({super.key, required this.item});
@@ -65,6 +69,19 @@ class SupplierTrialBalanceTileWidget extends StatelessWidget {
                   ),
                 ],
               ),
+            ),
+            SizedBox(height: AppSpacing.lg),
+            CustomButtonWidget(
+              title: AppStrings.supplierItemMovementTitle,
+              onPressed: () {
+                context.push(
+                  AppRoutes.supplierItemMovement,
+                  extra: SupplierItemMovementArgs(
+                    supplierCode: item.code,
+                    supplierName: item.name,
+                  ),
+                );
+              },
             ),
           ],
         ),

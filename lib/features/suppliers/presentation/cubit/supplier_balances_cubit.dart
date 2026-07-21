@@ -8,6 +8,10 @@ import 'package:insta_soft_app/core/theme/sizes/app_durations.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_period_helper.dart';
 import 'package:insta_soft_app/features/suppliers/data/models/supplier_balance_model.dart';
 import 'package:insta_soft_app/features/suppliers/data/models/supplier_balances_response_model.dart';
+import 'package:insta_soft_app/features/suppliers/data/models/supplier_item_movement_model.dart';
+import 'package:insta_soft_app/features/suppliers/data/models/supplier_lifecycle_detailed_row.dart';
+import 'package:insta_soft_app/features/suppliers/data/models/supplier_lifecycle_mode.dart';
+import 'package:insta_soft_app/features/suppliers/data/models/supplier_lifecycle_summary_row.dart';
 import 'package:insta_soft_app/features/suppliers/data/models/supplier_trial_balance_model.dart';
 import 'package:insta_soft_app/features/suppliers/data/repo/supplier_balances_repo.dart';
 
@@ -44,6 +48,28 @@ class SupplierBalancesCubit extends Cubit<SupplierBalancesState> {
   int _trialBalanceLastPage = 1;
   bool _isLoadingMoreTrialBalance = false;
   final List<SupplierTrialBalanceModel> _trialBalances = [];
+
+  String? _itemMovementCode;
+  String? _itemMovementItemCode;
+  int _itemMovementPeriod = defaultPeriod;
+  String? _itemMovementDateFrom;
+  String? _itemMovementDateTo;
+  int _itemMovementCurrentPage = 1;
+  int _itemMovementLastPage = 1;
+  bool _isLoadingMoreItemMovement = false;
+  final List<SupplierItemMovementModel> _itemMovements = [];
+
+  String? _lifecycleSupplierCode;
+  String? _lifecycleItemCode;
+  SupplierLifecycleMode _lifecycleMode = SupplierLifecycleMode.summary;
+  int _lifecyclePeriod = defaultPeriod;
+  String? _lifecycleDateFrom;
+  String? _lifecycleDateTo;
+  int _lifecycleCurrentPage = 1;
+  int _lifecycleLastPage = 1;
+  bool _isLoadingMoreLifecycle = false;
+  final List<SupplierLifecycleSummaryRow> _lifecycleSummaryRows = [];
+  final List<SupplierLifecycleDetailedRow> _lifecycleDetailedRows = [];
 
   Future<void> loadSupplierBalances() {
     _activeListRequest = _repo.getSupplierBalances;
@@ -106,6 +132,106 @@ class SupplierBalancesCubit extends Cubit<SupplierBalancesState> {
     _isLoadingMoreTrialBalance = false;
   }
 
+  Future<void> loadSupplierItemMovement({
+    required String code,
+    String? itemCode,
+  }) async {
+    _itemMovementCode = code;
+    _itemMovementItemCode = itemCode;
+    _itemMovementPeriod = defaultPeriod;
+    _itemMovementDateFrom = null;
+    _itemMovementDateTo = null;
+    await _loadItemMovementInitial();
+  }
+
+  Future<void> changeItemMovementPeriod(int period) async {
+    _itemMovementPeriod = period;
+    _itemMovementDateFrom = null;
+    _itemMovementDateTo = null;
+    await _loadItemMovementInitial();
+  }
+
+  Future<void> changeItemMovementDateRange({
+    required String dateFrom,
+    required String dateTo,
+  }) async {
+    _itemMovementDateFrom = dateFrom;
+    _itemMovementDateTo = dateTo;
+    await _loadItemMovementInitial();
+  }
+
+  Future<void> retrySupplierItemMovement() => _loadItemMovementInitial();
+
+  Future<void> loadMoreItemMovement() async {
+    if (_isLoadingMoreItemMovement) return;
+    if (_itemMovementCurrentPage >= _itemMovementLastPage) return;
+    if (state is! SupplierItemMovementSuccess) return;
+
+    _isLoadingMoreItemMovement = true;
+    final currentState = state as SupplierItemMovementSuccess;
+    emit(currentState.copyWith(isLoadingMore: true));
+
+    await _fetchItemMovementPage(
+      page: _itemMovementCurrentPage + 1,
+      append: true,
+    );
+    _isLoadingMoreItemMovement = false;
+  }
+
+  Future<void> loadSupplierLifecycle({
+    required String supplierCode,
+    required String itemCode,
+    SupplierLifecycleMode mode = SupplierLifecycleMode.summary,
+  }) async {
+    _lifecycleSupplierCode = supplierCode;
+    _lifecycleItemCode = itemCode;
+    _lifecycleMode = mode;
+    _lifecyclePeriod = defaultPeriod;
+    _lifecycleDateFrom = null;
+    _lifecycleDateTo = null;
+    await _loadLifecycleInitial();
+  }
+
+  Future<void> changeLifecycleMode(SupplierLifecycleMode mode) async {
+    if (_lifecycleMode == mode) return;
+    _lifecycleMode = mode;
+    await _loadLifecycleInitial();
+  }
+
+  Future<void> changeLifecyclePeriod(int period) async {
+    _lifecyclePeriod = period;
+    _lifecycleDateFrom = null;
+    _lifecycleDateTo = null;
+    await _loadLifecycleInitial();
+  }
+
+  Future<void> changeLifecycleDateRange({
+    required String dateFrom,
+    required String dateTo,
+  }) async {
+    _lifecycleDateFrom = dateFrom;
+    _lifecycleDateTo = dateTo;
+    await _loadLifecycleInitial();
+  }
+
+  Future<void> retrySupplierLifecycle() => _loadLifecycleInitial();
+
+  Future<void> loadMoreLifecycle() async {
+    if (_isLoadingMoreLifecycle) return;
+    if (_lifecycleCurrentPage >= _lifecycleLastPage) return;
+    if (state is! SupplierLifecycleSuccess) return;
+
+    _isLoadingMoreLifecycle = true;
+    final currentState = state as SupplierLifecycleSuccess;
+    emit(currentState.copyWith(isLoadingMore: true));
+
+    await _fetchLifecyclePage(
+      page: _lifecycleCurrentPage + 1,
+      append: true,
+    );
+    _isLoadingMoreLifecycle = false;
+  }
+
   void onSearchChanged(String value) {
     _searchDebounce?.cancel();
     _searchDebounce = Timer(AppDurations.searchDebounce, () {
@@ -145,6 +271,21 @@ class SupplierBalancesCubit extends Cubit<SupplierBalancesState> {
     _trialBalances.clear();
     emit(const SupplierTrialBalanceLoading());
     await _fetchTrialBalancePage(page: 1, append: false);
+  }
+
+  Future<void> _loadItemMovementInitial() async {
+    _itemMovementCurrentPage = 1;
+    _itemMovements.clear();
+    emit(const SupplierItemMovementLoading());
+    await _fetchItemMovementPage(page: 1, append: false);
+  }
+
+  Future<void> _loadLifecycleInitial() async {
+    _lifecycleCurrentPage = 1;
+    _lifecycleSummaryRows.clear();
+    _lifecycleDetailedRows.clear();
+    emit(const SupplierLifecycleLoading());
+    await _fetchLifecyclePage(page: 1, append: false);
   }
 
   Future<void> _fetchPage({required int page, required bool append}) async {
@@ -268,6 +409,191 @@ class SupplierBalancesCubit extends Cubit<SupplierBalancesState> {
             dateFrom: hasCustomDates ? _trialBalanceDateFrom : null,
             dateTo: hasCustomDates ? _trialBalanceDateTo : null,
             hasReachedMax: _trialBalanceCurrentPage >= _trialBalanceLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _fetchItemMovementPage({
+    required int page,
+    required bool append,
+  }) async {
+    final code = _itemMovementCode;
+    if (code == null || code.isEmpty) return;
+
+    final hasCustomDates =
+        _itemMovementDateFrom != null &&
+        _itemMovementDateFrom!.isNotEmpty &&
+        _itemMovementDateTo != null &&
+        _itemMovementDateTo!.isNotEmpty;
+
+    final result =
+        _itemMovementItemCode == null || _itemMovementItemCode!.isEmpty
+        ? await _repo.getSupplierItemMovement(
+            code: code,
+            period: _itemMovementPeriod,
+            dateFrom: hasCustomDates ? _itemMovementDateFrom : null,
+            dateTo: hasCustomDates ? _itemMovementDateTo : null,
+            page: page,
+            perPage: _perPage,
+          )
+        : await _repo.getSupplierItemMovementByItem(
+            code: code,
+            itemCode: _itemMovementItemCode!,
+            period: _itemMovementPeriod,
+            dateFrom: hasCustomDates ? _itemMovementDateFrom : null,
+            dateTo: hasCustomDates ? _itemMovementDateTo : null,
+            page: page,
+            perPage: _perPage,
+          );
+
+    result.fold(
+      (failure) {
+        if (append && _itemMovements.isNotEmpty) {
+          emit(
+            SupplierItemMovementSuccess(
+              movements: List.unmodifiable(_itemMovements),
+              period: hasCustomDates ? null : _itemMovementPeriod,
+              dateFrom: hasCustomDates ? _itemMovementDateFrom : null,
+              dateTo: hasCustomDates ? _itemMovementDateTo : null,
+              hasReachedMax: _itemMovementCurrentPage >= _itemMovementLastPage,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(SupplierItemMovementFailure(failure.message));
+      },
+      (response) {
+        _itemMovementCurrentPage = response.meta.currentPage;
+        _itemMovementLastPage = response.meta.lastPage;
+
+        if (append) {
+          _itemMovements.addAll(response.data);
+        } else {
+          _itemMovements
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_itemMovements.isEmpty) {
+          emit(
+            SupplierItemMovementEmpty(
+              period: hasCustomDates ? null : _itemMovementPeriod,
+              dateFrom: hasCustomDates ? _itemMovementDateFrom : null,
+              dateTo: hasCustomDates ? _itemMovementDateTo : null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          SupplierItemMovementSuccess(
+            movements: List.unmodifiable(_itemMovements),
+            period: hasCustomDates ? null : _itemMovementPeriod,
+            dateFrom: hasCustomDates ? _itemMovementDateFrom : null,
+            dateTo: hasCustomDates ? _itemMovementDateTo : null,
+            hasReachedMax: _itemMovementCurrentPage >= _itemMovementLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _fetchLifecyclePage({
+    required int page,
+    required bool append,
+  }) async {
+    final supplierCode = _lifecycleSupplierCode;
+    final itemCode = _lifecycleItemCode;
+    if (supplierCode == null ||
+        supplierCode.isEmpty ||
+        itemCode == null ||
+        itemCode.isEmpty) {
+      return;
+    }
+
+    final hasCustomDates =
+        _lifecycleDateFrom != null &&
+        _lifecycleDateFrom!.isNotEmpty &&
+        _lifecycleDateTo != null &&
+        _lifecycleDateTo!.isNotEmpty;
+
+    final result = await _repo.getSupplierLifecycle(
+      supplierCode: supplierCode,
+      itemCode: itemCode,
+      mode: _lifecycleMode,
+      period: _lifecyclePeriod,
+      dateFrom: hasCustomDates ? _lifecycleDateFrom : null,
+      dateTo: hasCustomDates ? _lifecycleDateTo : null,
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append &&
+            (_lifecycleSummaryRows.isNotEmpty ||
+                _lifecycleDetailedRows.isNotEmpty)) {
+          emit(
+            SupplierLifecycleSuccess(
+              mode: _lifecycleMode,
+              summaryRows: List.unmodifiable(_lifecycleSummaryRows),
+              detailedRows: List.unmodifiable(_lifecycleDetailedRows),
+              period: hasCustomDates ? null : _lifecyclePeriod,
+              dateFrom: hasCustomDates ? _lifecycleDateFrom : null,
+              dateTo: hasCustomDates ? _lifecycleDateTo : null,
+              hasReachedMax: _lifecycleCurrentPage >= _lifecycleLastPage,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(SupplierLifecycleFailure(failure.message));
+      },
+      (response) {
+        _lifecycleCurrentPage = response.meta.currentPage;
+        _lifecycleLastPage = response.meta.lastPage;
+
+        if (append) {
+          _lifecycleSummaryRows.addAll(response.summaryRows);
+          _lifecycleDetailedRows.addAll(response.detailedRows);
+        } else {
+          _lifecycleSummaryRows
+            ..clear()
+            ..addAll(response.summaryRows);
+          _lifecycleDetailedRows
+            ..clear()
+            ..addAll(response.detailedRows);
+        }
+
+        final isEmpty =
+            _lifecycleSummaryRows.isEmpty && _lifecycleDetailedRows.isEmpty;
+
+        if (isEmpty) {
+          emit(
+            SupplierLifecycleEmpty(
+              mode: _lifecycleMode,
+              period: hasCustomDates ? null : _lifecyclePeriod,
+              dateFrom: hasCustomDates ? _lifecycleDateFrom : null,
+              dateTo: hasCustomDates ? _lifecycleDateTo : null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          SupplierLifecycleSuccess(
+            mode: _lifecycleMode,
+            summaryRows: List.unmodifiable(_lifecycleSummaryRows),
+            detailedRows: List.unmodifiable(_lifecycleDetailedRows),
+            period: hasCustomDates ? null : _lifecyclePeriod,
+            dateFrom: hasCustomDates ? _lifecycleDateFrom : null,
+            dateTo: hasCustomDates ? _lifecycleDateTo : null,
+            hasReachedMax: _lifecycleCurrentPage >= _lifecycleLastPage,
             isLoadingMore: false,
           ),
         );

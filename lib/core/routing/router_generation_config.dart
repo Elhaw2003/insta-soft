@@ -25,7 +25,11 @@ import 'package:insta_soft_app/features/login/presentation/cubit/login_cubit.dar
 import 'package:insta_soft_app/features/login/presentation/view/login_screen.dart';
 import 'package:insta_soft_app/features/suppliers/data/repo/supplier_balances_repo.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/cubit/supplier_balances_cubit.dart';
+import 'package:insta_soft_app/features/suppliers/presentation/view/helpers/supplier_item_movement_args.dart';
+import 'package:insta_soft_app/features/suppliers/presentation/view/helpers/supplier_lifecycle_args.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/view/supplier_balances_screen.dart';
+import 'package:insta_soft_app/features/suppliers/presentation/view/supplier_item_movement_screen.dart';
+import 'package:insta_soft_app/features/suppliers/presentation/view/supplier_lifecycle_screen.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/view/supplier_trial_balance_screen.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/view/suppliers_menu_screen.dart';
 
@@ -113,6 +117,48 @@ class RouterGenerationConfig {
             create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
             child: const SupplierTrialBalanceScreen(),
           ),
+        ),
+        GoRoute(
+          path: AppRoutes.supplierItemMovement,
+          name: AppRoutes.supplierItemMovement,
+          builder: (context, state) {
+            final args = state.extra is SupplierItemMovementArgs
+                ? state.extra as SupplierItemMovementArgs
+                : const SupplierItemMovementArgs(supplierCode: '');
+            return BlocProvider(
+              create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+              child: SupplierItemMovementScreen(args: args),
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.supplierSingleItemMovement,
+          name: AppRoutes.supplierSingleItemMovement,
+          builder: (context, state) {
+            final args = state.extra is SupplierItemMovementArgs
+                ? state.extra as SupplierItemMovementArgs
+                : const SupplierItemMovementArgs(supplierCode: '');
+            return BlocProvider(
+              create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+              child: SupplierItemMovementScreen(args: args),
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.supplierLifecycle,
+          name: AppRoutes.supplierLifecycle,
+          builder: (context, state) {
+            final args = state.extra is SupplierLifecycleArgs
+                ? state.extra as SupplierLifecycleArgs
+                : const SupplierLifecycleArgs(
+                    supplierCode: '',
+                    itemCode: '',
+                  );
+            return BlocProvider(
+              create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+              child: SupplierLifecycleScreen(args: args),
+            );
+          },
         ),
         GoRoute(
           path: AppRoutes.customerBalances,

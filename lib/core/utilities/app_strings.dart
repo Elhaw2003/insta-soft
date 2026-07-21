@@ -70,12 +70,31 @@ class AppStrings {
   static const String supplierCreditorsTitle = 'الدائنين';
   static const String supplierOverCreditTitle = 'تعدت الحد الائتماني';
   static const String supplierTrialBalanceTitle = 'ميزان المراجعة';
+  static const String supplierItemMovementTitle = 'حركة الأصناف';
+  static const String supplierSingleItemMovementTitle = 'حركة حساب مع صنف';
+  static const String supplierLifecycleTitle = 'دورة حياة الصنف';
+  static const String purchaseQty = 'كمية المشتريات';
+  static const String purchaseReturnQty = 'كمية مرتجع المشتريات';
+  static const String netPurchases = 'صافي المشتريات';
+  static const String saleQty = 'كمية المبيعات';
+  static const String saleReturnQty = 'كمية مرتجع المبيعات';
+  static const String netSales = 'صافي المبيعات';
+  static const String remainingQty = 'المتبقي';
+  static const String purchaseTotal = 'إجمالي المشتريات';
+  static const String saleTotal = 'إجمالي المبيعات';
+  static const String accountName = 'الحساب';
   static const String searchSuppliersHint = 'ابحث باسم أو كود المورد...';
   static const String noSuppliersFound = 'لا توجد موردين';
+  static const String noSupplierItemMovement = 'لا توجد حركة أصناف لهذا المورد';
+  static const String noSupplierLifecycle = 'لا توجد بيانات لدورة حياة الصنف';
   static const String invalidSupplierBalancesResponse =
       'استجابة أرصدة الموردين غير صحيحة';
   static const String invalidSupplierTrialBalanceResponse =
       'استجابة ميزان مراجعة الموردين غير صحيحة';
+  static const String invalidSupplierItemMovementResponse =
+      'استجابة حركة أصناف المورد غير صحيحة';
+  static const String invalidSupplierLifecycleResponse =
+      'استجابة دورة حياة الصنف غير صحيحة';
   static const String suppliersCount = 'عدد الموردين';
   static const String supplierCodeHint = 'كود المورد';
 
