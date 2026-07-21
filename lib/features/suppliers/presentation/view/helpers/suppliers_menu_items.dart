@@ -38,4 +38,16 @@ const List<SuppliersMenuItem> suppliersMenuItems = [
     icon: Icons.person_outline,
     color: AppColors.success,
   ),
+  SuppliersMenuItem(
+    title: AppStrings.supplierOverCreditTitle,
+    route: AppRoutes.supplierOverCredit,
+    icon: Icons.warning_amber_outlined,
+    color: Color(0xFFE65100),
+  ),
+  SuppliersMenuItem(
+    title: AppStrings.supplierTrialBalanceTitle,
+    route: AppRoutes.supplierTrialBalance,
+    icon: Icons.table_chart_outlined,
+    color: AppColors.primaryDark,
+  ),
 ];

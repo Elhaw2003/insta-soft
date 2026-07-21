@@ -58,3 +58,77 @@ class SupplierBalancesFailure extends SupplierBalancesState {
   @override
   List<Object?> get props => [message];
 }
+
+class SupplierTrialBalanceLoading extends SupplierBalancesState {
+  const SupplierTrialBalanceLoading();
+}
+
+class SupplierTrialBalanceSuccess extends SupplierBalancesState {
+  const SupplierTrialBalanceSuccess({
+    required this.items,
+    required this.hasReachedMax,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+    this.isLoadingMore = false,
+  });
+
+  final List<SupplierTrialBalanceModel> items;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  SupplierTrialBalanceSuccess copyWith({
+    List<SupplierTrialBalanceModel>? items,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+  }) {
+    return SupplierTrialBalanceSuccess(
+      items: items ?? this.items,
+      period: period ?? this.period,
+      dateFrom: dateFrom ?? this.dateFrom,
+      dateTo: dateTo ?? this.dateTo,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    items,
+    period,
+    dateFrom,
+    dateTo,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class SupplierTrialBalanceEmpty extends SupplierBalancesState {
+  const SupplierTrialBalanceEmpty({
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [period, dateFrom, dateTo];
+}
+
+class SupplierTrialBalanceFailure extends SupplierBalancesState {
+  const SupplierTrialBalanceFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}

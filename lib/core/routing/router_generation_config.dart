@@ -26,6 +26,7 @@ import 'package:insta_soft_app/features/login/presentation/view/login_screen.dar
 import 'package:insta_soft_app/features/suppliers/data/repo/supplier_balances_repo.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/cubit/supplier_balances_cubit.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/view/supplier_balances_screen.dart';
+import 'package:insta_soft_app/features/suppliers/presentation/view/supplier_trial_balance_screen.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/view/suppliers_menu_screen.dart';
 
 class RouterGenerationConfig {
@@ -92,6 +93,25 @@ class RouterGenerationConfig {
               title: AppStrings.supplierCreditorsTitle,
               onLoad: (cubit) => cubit.loadSupplierCreditors(),
             ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.supplierOverCredit,
+          name: AppRoutes.supplierOverCredit,
+          builder: (context, state) => BlocProvider(
+            create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+            child: SupplierBalancesScreen(
+              title: AppStrings.supplierOverCreditTitle,
+              onLoad: (cubit) => cubit.loadSupplierOverCredit(),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.supplierTrialBalance,
+          name: AppRoutes.supplierTrialBalance,
+          builder: (context, state) => BlocProvider(
+            create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+            child: const SupplierTrialBalanceScreen(),
           ),
         ),
         GoRoute(

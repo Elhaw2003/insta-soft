@@ -68,10 +68,14 @@ class AppStrings {
   static const String supplierBalancesTitle = 'أرصدة الموردين';
   static const String supplierDebtorsTitle = 'المدينون';
   static const String supplierCreditorsTitle = 'الدائنين';
+  static const String supplierOverCreditTitle = 'تعدت الحد الائتماني';
+  static const String supplierTrialBalanceTitle = 'ميزان المراجعة';
   static const String searchSuppliersHint = 'ابحث باسم أو كود المورد...';
   static const String noSuppliersFound = 'لا توجد موردين';
   static const String invalidSupplierBalancesResponse =
       'استجابة أرصدة الموردين غير صحيحة';
+  static const String invalidSupplierTrialBalanceResponse =
+      'استجابة ميزان مراجعة الموردين غير صحيحة';
   static const String suppliersCount = 'عدد الموردين';
   static const String supplierCodeHint = 'كود المورد';
 
