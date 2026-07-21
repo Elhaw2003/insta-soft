@@ -6,6 +6,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:insta_soft_app/core/errors/failure.dart';
 import 'package:insta_soft_app/core/theme/sizes/app_durations.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_period_helper.dart';
+import 'package:insta_soft_app/features/suppliers/data/models/supplier_account_movement_model.dart';
 import 'package:insta_soft_app/features/suppliers/data/models/supplier_balance_model.dart';
 import 'package:insta_soft_app/features/suppliers/data/models/supplier_balances_response_model.dart';
 import 'package:insta_soft_app/features/suppliers/data/models/supplier_item_movement_model.dart';
@@ -48,6 +49,16 @@ class SupplierBalancesCubit extends Cubit<SupplierBalancesState> {
   int _trialBalanceLastPage = 1;
   bool _isLoadingMoreTrialBalance = false;
   final List<SupplierTrialBalanceModel> _trialBalances = [];
+
+  String? _accountMovementCode;
+  int _accountMovementPeriod = defaultPeriod;
+  String? _accountMovementDateFrom;
+  String? _accountMovementDateTo;
+  int _accountMovementCurrentPage = 1;
+  int _accountMovementLastPage = 1;
+  bool _isLoadingMoreAccountMovement = false;
+  num _accountMovementOpeningBalance = 0;
+  final List<SupplierAccountMovementModel> _accountMovements = [];
 
   String? _itemMovementCode;
   String? _itemMovementItemCode;
@@ -130,6 +141,48 @@ class SupplierBalancesCubit extends Cubit<SupplierBalancesState> {
       append: true,
     );
     _isLoadingMoreTrialBalance = false;
+  }
+
+  Future<void> loadSupplierAccountMovement({required String code}) async {
+    _accountMovementCode = code;
+    _accountMovementPeriod = defaultPeriod;
+    _accountMovementDateFrom = null;
+    _accountMovementDateTo = null;
+    await _loadAccountMovementInitial();
+  }
+
+  Future<void> changeAccountMovementPeriod(int period) async {
+    _accountMovementPeriod = period;
+    _accountMovementDateFrom = null;
+    _accountMovementDateTo = null;
+    await _loadAccountMovementInitial();
+  }
+
+  Future<void> changeAccountMovementDateRange({
+    required String dateFrom,
+    required String dateTo,
+  }) async {
+    _accountMovementDateFrom = dateFrom;
+    _accountMovementDateTo = dateTo;
+    await _loadAccountMovementInitial();
+  }
+
+  Future<void> retrySupplierAccountMovement() => _loadAccountMovementInitial();
+
+  Future<void> loadMoreAccountMovement() async {
+    if (_isLoadingMoreAccountMovement) return;
+    if (_accountMovementCurrentPage >= _accountMovementLastPage) return;
+    if (state is! SupplierAccountMovementSuccess) return;
+
+    _isLoadingMoreAccountMovement = true;
+    final currentState = state as SupplierAccountMovementSuccess;
+    emit(currentState.copyWith(isLoadingMore: true));
+
+    await _fetchAccountMovementPage(
+      page: _accountMovementCurrentPage + 1,
+      append: true,
+    );
+    _isLoadingMoreAccountMovement = false;
   }
 
   Future<void> loadSupplierItemMovement({
@@ -273,6 +326,14 @@ class SupplierBalancesCubit extends Cubit<SupplierBalancesState> {
     await _fetchTrialBalancePage(page: 1, append: false);
   }
 
+  Future<void> _loadAccountMovementInitial() async {
+    _accountMovementCurrentPage = 1;
+    _accountMovementOpeningBalance = 0;
+    _accountMovements.clear();
+    emit(const SupplierAccountMovementLoading());
+    await _fetchAccountMovementPage(page: 1, append: false);
+  }
+
   Future<void> _loadItemMovementInitial() async {
     _itemMovementCurrentPage = 1;
     _itemMovements.clear();
@@ -409,6 +470,88 @@ class SupplierBalancesCubit extends Cubit<SupplierBalancesState> {
             dateFrom: hasCustomDates ? _trialBalanceDateFrom : null,
             dateTo: hasCustomDates ? _trialBalanceDateTo : null,
             hasReachedMax: _trialBalanceCurrentPage >= _trialBalanceLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _fetchAccountMovementPage({
+    required int page,
+    required bool append,
+  }) async {
+    final code = _accountMovementCode;
+    if (code == null || code.isEmpty) return;
+
+    final hasCustomDates =
+        _accountMovementDateFrom != null &&
+        _accountMovementDateFrom!.isNotEmpty &&
+        _accountMovementDateTo != null &&
+        _accountMovementDateTo!.isNotEmpty;
+
+    final result = await _repo.getSupplierAccountMovement(
+      code: code,
+      period: _accountMovementPeriod,
+      dateFrom: hasCustomDates ? _accountMovementDateFrom : null,
+      dateTo: hasCustomDates ? _accountMovementDateTo : null,
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _accountMovements.isNotEmpty) {
+          emit(
+            SupplierAccountMovementSuccess(
+              movements: List.unmodifiable(_accountMovements),
+              openingBalance: _accountMovementOpeningBalance,
+              period: hasCustomDates ? null : _accountMovementPeriod,
+              dateFrom: hasCustomDates ? _accountMovementDateFrom : null,
+              dateTo: hasCustomDates ? _accountMovementDateTo : null,
+              hasReachedMax:
+                  _accountMovementCurrentPage >= _accountMovementLastPage,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(SupplierAccountMovementFailure(failure.message));
+      },
+      (response) {
+        _accountMovementCurrentPage = response.meta.currentPage;
+        _accountMovementLastPage = response.meta.lastPage;
+        _accountMovementOpeningBalance = response.openingBalance;
+
+        if (append) {
+          _accountMovements.addAll(response.data);
+        } else {
+          _accountMovements
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_accountMovements.isEmpty) {
+          emit(
+            SupplierAccountMovementEmpty(
+              openingBalance: _accountMovementOpeningBalance,
+              period: hasCustomDates ? null : _accountMovementPeriod,
+              dateFrom: hasCustomDates ? _accountMovementDateFrom : null,
+              dateTo: hasCustomDates ? _accountMovementDateTo : null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          SupplierAccountMovementSuccess(
+            movements: List.unmodifiable(_accountMovements),
+            openingBalance: _accountMovementOpeningBalance,
+            period: hasCustomDates ? null : _accountMovementPeriod,
+            dateFrom: hasCustomDates ? _accountMovementDateFrom : null,
+            dateTo: hasCustomDates ? _accountMovementDateTo : null,
+            hasReachedMax:
+                _accountMovementCurrentPage >= _accountMovementLastPage,
             isLoadingMore: false,
           ),
         );

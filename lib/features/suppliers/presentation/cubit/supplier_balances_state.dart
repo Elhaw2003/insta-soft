@@ -133,6 +133,87 @@ class SupplierTrialBalanceFailure extends SupplierBalancesState {
   List<Object?> get props => [message];
 }
 
+class SupplierAccountMovementLoading extends SupplierBalancesState {
+  const SupplierAccountMovementLoading();
+}
+
+class SupplierAccountMovementSuccess extends SupplierBalancesState {
+  const SupplierAccountMovementSuccess({
+    required this.movements,
+    required this.openingBalance,
+    required this.hasReachedMax,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+    this.isLoadingMore = false,
+  });
+
+  final List<SupplierAccountMovementModel> movements;
+  final num openingBalance;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  SupplierAccountMovementSuccess copyWith({
+    List<SupplierAccountMovementModel>? movements,
+    num? openingBalance,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+  }) {
+    return SupplierAccountMovementSuccess(
+      movements: movements ?? this.movements,
+      openingBalance: openingBalance ?? this.openingBalance,
+      period: period ?? this.period,
+      dateFrom: dateFrom ?? this.dateFrom,
+      dateTo: dateTo ?? this.dateTo,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    movements,
+    openingBalance,
+    period,
+    dateFrom,
+    dateTo,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class SupplierAccountMovementEmpty extends SupplierBalancesState {
+  const SupplierAccountMovementEmpty({
+    required this.openingBalance,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final num openingBalance;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [openingBalance, period, dateFrom, dateTo];
+}
+
+class SupplierAccountMovementFailure extends SupplierBalancesState {
+  const SupplierAccountMovementFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}
+
 class SupplierItemMovementLoading extends SupplierBalancesState {
   const SupplierItemMovementLoading();
 }

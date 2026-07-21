@@ -76,6 +76,16 @@ class SupplierBalanceTileWidget extends StatelessWidget {
             _InfoRow(label: AppStrings.address, value: supplier.address ?? '-'),
             SizedBox(height: AppSpacing.lg),
             CustomButtonWidget(
+              title: AppStrings.supplierAccountMovementTitle,
+              onPressed: () {
+                context.push(
+                  AppRoutes.supplierAccountMovement,
+                  extra: supplier.code,
+                );
+              },
+            ),
+            SizedBox(height: AppSpacing.sm),
+            CustomButtonWidget(
               title: AppStrings.supplierItemMovementTitle,
               onPressed: () {
                 context.push(

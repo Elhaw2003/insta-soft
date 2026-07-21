@@ -70,6 +70,7 @@ class AppStrings {
   static const String supplierCreditorsTitle = 'الدائنين';
   static const String supplierOverCreditTitle = 'تعدت الحد الائتماني';
   static const String supplierTrialBalanceTitle = 'ميزان المراجعة';
+  static const String supplierAccountMovementTitle = 'حركة مورد';
   static const String supplierItemMovementTitle = 'حركة الأصناف';
   static const String supplierSingleItemMovementTitle = 'حركة حساب مع صنف';
   static const String supplierLifecycleTitle = 'دورة حياة الصنف';
@@ -86,11 +87,14 @@ class AppStrings {
   static const String searchSuppliersHint = 'ابحث باسم أو كود المورد...';
   static const String noSuppliersFound = 'لا توجد موردين';
   static const String noSupplierItemMovement = 'لا توجد حركة أصناف لهذا المورد';
+  static const String noSupplierAccountMovement = 'لا توجد حركة لهذا المورد';
   static const String noSupplierLifecycle = 'لا توجد بيانات لدورة حياة الصنف';
   static const String invalidSupplierBalancesResponse =
       'استجابة أرصدة الموردين غير صحيحة';
   static const String invalidSupplierTrialBalanceResponse =
       'استجابة ميزان مراجعة الموردين غير صحيحة';
+  static const String invalidSupplierAccountMovementResponse =
+      'استجابة حركة المورد غير صحيحة';
   static const String invalidSupplierItemMovementResponse =
       'استجابة حركة أصناف المورد غير صحيحة';
   static const String invalidSupplierLifecycleResponse =

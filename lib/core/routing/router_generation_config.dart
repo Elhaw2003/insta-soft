@@ -27,6 +27,7 @@ import 'package:insta_soft_app/features/suppliers/data/repo/supplier_balances_re
 import 'package:insta_soft_app/features/suppliers/presentation/cubit/supplier_balances_cubit.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/view/helpers/supplier_item_movement_args.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/view/helpers/supplier_lifecycle_args.dart';
+import 'package:insta_soft_app/features/suppliers/presentation/view/supplier_account_movement_screen.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/view/supplier_balances_screen.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/view/supplier_item_movement_screen.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/view/supplier_lifecycle_screen.dart';
@@ -117,6 +118,17 @@ class RouterGenerationConfig {
             create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
             child: const SupplierTrialBalanceScreen(),
           ),
+        ),
+        GoRoute(
+          path: AppRoutes.supplierAccountMovement,
+          name: AppRoutes.supplierAccountMovement,
+          builder: (context, state) {
+            final supplierCode = state.extra as String? ?? '';
+            return BlocProvider(
+              create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+              child: SupplierAccountMovementScreen(supplierCode: supplierCode),
+            );
+          },
         ),
         GoRoute(
           path: AppRoutes.supplierItemMovement,

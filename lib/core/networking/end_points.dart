@@ -28,6 +28,8 @@ class EndPoints {
   static const String supplierOverCredit =
       'reports/suppliers/balances/over-credit';
   static const String supplierTrialBalance = 'reports/suppliers/trial-balance';
+  static String supplierAccountMovement(String code) =>
+      'reports/suppliers/$code/account-movement';
   static String supplierItemMovement(String code) =>
       'reports/suppliers/$code/item-movement';
   static String supplierItemMovementByItem(String code, String itemCode) =>

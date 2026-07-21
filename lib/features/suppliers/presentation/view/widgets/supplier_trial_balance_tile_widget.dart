@@ -72,6 +72,16 @@ class SupplierTrialBalanceTileWidget extends StatelessWidget {
             ),
             SizedBox(height: AppSpacing.lg),
             CustomButtonWidget(
+              title: AppStrings.supplierAccountMovementTitle,
+              onPressed: () {
+                context.push(
+                  AppRoutes.supplierAccountMovement,
+                  extra: item.code,
+                );
+              },
+            ),
+            SizedBox(height: AppSpacing.sm),
+            CustomButtonWidget(
               title: AppStrings.supplierItemMovementTitle,
               onPressed: () {
                 context.push(
