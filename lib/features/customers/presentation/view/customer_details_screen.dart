@@ -11,6 +11,7 @@ import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_statistics_model.dart';
 import 'package:insta_soft_app/features/customers/presentation/cubit/customer_balances_cubit.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/widgets/customer_account_movement_entry_widget.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/widgets/customer_item_movement_entry_widget.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/widgets/customer_kpi_grid_widget.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/widgets/customer_period_selector_widget.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/widgets/customer_summary_card_widget.dart';
@@ -198,6 +199,8 @@ class _StatisticsDashboard extends StatelessWidget {
         _TrendsSection(trends: trends),
         SizedBox(height: AppSpacing.xl),
         CustomerAccountMovementEntryWidget(customerCode: customerCode),
+        SizedBox(height: AppSpacing.md),
+        CustomerItemMovementEntryWidget(customerCode: customerCode),
         SizedBox(height: AppSpacing.xl),
         // CustomerMonthlyChartWidget(monthly: statistics.monthly),
         // SizedBox(height: AppSpacing.lg),

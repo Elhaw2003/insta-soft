@@ -14,4 +14,8 @@ class AppRoutes {
   static const String customerTrialBalance = '/customers/trial-balance';
   static const String customerDetails = '/customers/details';
   static const String customerAccountMovement = '/customers/account-movement';
+  static const String customerItemMovement = '/customers/item-movement';
+  static const String customerSingleItemMovement =
+      '/customers/item-movement/single';
+  static const String customerLifecycle = '/customers/lifecycle';
 }

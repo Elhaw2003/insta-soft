@@ -8,6 +8,9 @@ import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_account_movement_response_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_balances_response_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_earnings_response_model.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_item_movement_response_model.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_lifecycle_mode.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_lifecycle_response_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_stagnant_response_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_statistics_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_trial_balance_response_model.dart';
@@ -291,6 +294,153 @@ class CustomerBalancesRepoImplementation implements CustomerBalancesRepo {
       return Right(
         CustomerAccountMovementResponseModel.fromJson(
           Map<String, dynamic>.from(response),
+        ),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, CustomerItemMovementResponseModel>>
+  getCustomerItemMovement({
+    required String code,
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
+  }) async {
+    try {
+      final hasCustomDates =
+          dateFrom != null &&
+          dateFrom.isNotEmpty &&
+          dateTo != null &&
+          dateTo.isNotEmpty;
+
+      final response = await apiConsumer.get(
+        EndPoints.customerItemMovement(code),
+        queryParameters: {
+          if (hasCustomDates) ...{
+            'date_from': dateFrom,
+            'date_to': dateTo,
+          } else
+            'period': period,
+          'page': page,
+          'per_page': perPage,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidCustomerItemMovementResponse);
+      }
+
+      return Right(
+        CustomerItemMovementResponseModel.fromJson(
+          Map<String, dynamic>.from(response),
+        ),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, CustomerItemMovementResponseModel>>
+  getCustomerItemMovementByItem({
+    required String code,
+    required String itemCode,
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
+  }) async {
+    try {
+      final hasCustomDates =
+          dateFrom != null &&
+          dateFrom.isNotEmpty &&
+          dateTo != null &&
+          dateTo.isNotEmpty;
+
+      final response = await apiConsumer.get(
+        EndPoints.customerItemMovementByItem(code, itemCode),
+        queryParameters: {
+          if (hasCustomDates) ...{
+            'date_from': dateFrom,
+            'date_to': dateTo,
+          } else
+            'period': period,
+          'page': page,
+          'per_page': perPage,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidCustomerItemMovementResponse);
+      }
+
+      return Right(
+        CustomerItemMovementResponseModel.fromJson(
+          Map<String, dynamic>.from(response),
+        ),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, CustomerLifecycleResponseModel>>
+  getCustomerLifecycle({
+    required String customerCode,
+    required String itemCode,
+    required CustomerLifecycleMode mode,
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+    bool withStockBalance = false,
+    int page = 1,
+    int perPage = 25,
+  }) async {
+    try {
+      final hasCustomDates =
+          dateFrom != null &&
+          dateFrom.isNotEmpty &&
+          dateTo != null &&
+          dateTo.isNotEmpty;
+
+      final response = await apiConsumer.get(
+        EndPoints.customerLifecycle,
+        queryParameters: {
+          'mode': mode.apiValue,
+          'customer_code': customerCode,
+          'item_code': itemCode,
+          'with_stock_balance': withStockBalance,
+          if (hasCustomDates) ...{
+            'date_from': dateFrom,
+            'date_to': dateTo,
+          } else
+            'period': period,
+          'page': page,
+          'per_page': perPage,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidCustomerLifecycleResponse);
+      }
+
+      return Right(
+        CustomerLifecycleResponseModel.fromJson(
+          mode: mode,
+          json: Map<String, dynamic>.from(response),
         ),
       );
     } on AppException catch (exception) {

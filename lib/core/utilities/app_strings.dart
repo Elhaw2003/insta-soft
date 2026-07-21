@@ -72,6 +72,11 @@ class AppStrings {
   static const String customerStagnantTitle = 'العملاء الراكدون';
   static const String customerTrialBalanceTitle = 'ميزان المراجعة';
   static const String customerAccountMovementTitle = 'حركة العميل';
+  static const String customerItemMovementTitle = 'حركة الأصناف';
+  static const String customerSingleItemMovementTitle = 'حركة حساب مع صنف';
+  static const String customerLifecycleTitle = 'دورة حياة العميل والصنف';
+  static const String lifecycleSummary = 'ملخص';
+  static const String lifecycleDetailed = 'تفصيلي';
   static const String debit = 'مدين';
   static const String credit = 'دائن';
   static const String statement = 'البيان';
@@ -81,6 +86,24 @@ class AppStrings {
   static const String openingBalanceAmount = 'الرصيد الافتتاحي';
   static const String periodMovement = 'حركة الفترة';
   static const String closingTotal = 'الإجمالي';
+  static const String docNumber = 'رقم المستند';
+  static const String itemCode = 'كود الصنف';
+  static const String itemName = 'اسم الصنف';
+  static const String inQty = 'كمية وارد';
+  static const String outQty = 'كمية صادر';
+  static const String returnedQty = 'الكمية المرتجعة';
+  static const String netQty = 'صافي الكمية';
+  static const String soldTotal = 'إجمالي المبيعات';
+  static const String invoiceNumber = 'رقم الفاتورة';
+  static const String unit = 'الوحدة';
+  static const String qty = 'الكمية';
+  static const String invoiceTotal = 'إجمالي الفاتورة';
+  static const String invoicePaid = 'المدفوع';
+  static const String invoiceResidual = 'المتبقي';
+  static const String paymentType = 'نوع الدفع';
+  static const String stockBalanceAfter = 'رصيد المخزون بعد الحركة';
+  static const String price = 'السعر';
+  static const String total = 'الإجمالي';
   static const String sortProfitDesc = 'الأعلى ربحًا أولًا';
   static const String sortProfitAsc = 'الأقل ربحًا أولًا';
   static const String invalidCustomerEarningsResponse =
@@ -91,6 +114,10 @@ class AppStrings {
       'استجابة ميزان المراجعة غير صحيحة';
   static const String invalidCustomerAccountMovementResponse =
       'استجابة حركة العميل غير صحيحة';
+  static const String invalidCustomerItemMovementResponse =
+      'استجابة حركة الأصناف غير صحيحة';
+  static const String invalidCustomerLifecycleResponse =
+      'استجابة دورة حياة العميل والصنف غير صحيحة';
   static const String customerDetailsTitle = 'تفاصيل العميل';
   static const String searchCustomersHint = 'ابحث باسم أو كود العميل...';
   static const String noCustomersFound = 'لا توجد عملاء';
@@ -121,6 +148,8 @@ class AppStrings {
   static const String selectPeriod = 'اختر الفترة';
   static const String noCustomerStatistics = 'لا توجد إحصائيات لهذا العميل';
   static const String noCustomerAccountMovement = 'لا توجد حركة لهذا العميل';
+  static const String noCustomerItemMovement = 'لا توجد حركة أصناف لهذا العميل';
+  static const String noCustomerLifecycle = 'لا توجد بيانات لدورة الحياة';
   static const String loadMore = 'تحميل المزيد';
   static const String loadingMore = 'جاري التحميل...';
   static const String invalidCustomerStatisticsResponse =

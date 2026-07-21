@@ -414,3 +414,163 @@ class CustomerAccountMovementFailure extends CustomerBalancesState {
   @override
   List<Object?> get props => [message];
 }
+
+class CustomerItemMovementLoading extends CustomerBalancesState {
+  const CustomerItemMovementLoading();
+}
+
+class CustomerItemMovementSuccess extends CustomerBalancesState {
+  const CustomerItemMovementSuccess({
+    required this.movements,
+    required this.hasReachedMax,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+    this.isLoadingMore = false,
+  });
+
+  final List<CustomerItemMovementModel> movements;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  CustomerItemMovementSuccess copyWith({
+    List<CustomerItemMovementModel>? movements,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+  }) {
+    return CustomerItemMovementSuccess(
+      movements: movements ?? this.movements,
+      period: period ?? this.period,
+      dateFrom: dateFrom ?? this.dateFrom,
+      dateTo: dateTo ?? this.dateTo,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    movements,
+    period,
+    dateFrom,
+    dateTo,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class CustomerItemMovementEmpty extends CustomerBalancesState {
+  const CustomerItemMovementEmpty({
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [period, dateFrom, dateTo];
+}
+
+class CustomerItemMovementFailure extends CustomerBalancesState {
+  const CustomerItemMovementFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}
+
+class CustomerLifecycleLoading extends CustomerBalancesState {
+  const CustomerLifecycleLoading();
+}
+
+class CustomerLifecycleSuccess extends CustomerBalancesState {
+  const CustomerLifecycleSuccess({
+    required this.mode,
+    required this.summaryRows,
+    required this.detailedRows,
+    required this.hasReachedMax,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+    this.isLoadingMore = false,
+  });
+
+  final CustomerLifecycleMode mode;
+  final List<CustomerLifecycleSummaryRow> summaryRows;
+  final List<CustomerLifecycleDetailedRow> detailedRows;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  CustomerLifecycleSuccess copyWith({
+    CustomerLifecycleMode? mode,
+    List<CustomerLifecycleSummaryRow>? summaryRows,
+    List<CustomerLifecycleDetailedRow>? detailedRows,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+  }) {
+    return CustomerLifecycleSuccess(
+      mode: mode ?? this.mode,
+      summaryRows: summaryRows ?? this.summaryRows,
+      detailedRows: detailedRows ?? this.detailedRows,
+      period: period ?? this.period,
+      dateFrom: dateFrom ?? this.dateFrom,
+      dateTo: dateTo ?? this.dateTo,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    mode,
+    summaryRows,
+    detailedRows,
+    period,
+    dateFrom,
+    dateTo,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class CustomerLifecycleEmpty extends CustomerBalancesState {
+  const CustomerLifecycleEmpty({
+    required this.mode,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final CustomerLifecycleMode mode;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [mode, period, dateFrom, dateTo];
+}
+
+class CustomerLifecycleFailure extends CustomerBalancesState {
+  const CustomerLifecycleFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}

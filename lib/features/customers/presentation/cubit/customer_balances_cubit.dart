@@ -10,6 +10,10 @@ import 'package:insta_soft_app/features/customers/data/models/customer_balance_m
 import 'package:insta_soft_app/features/customers/data/models/customer_balances_response_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_basic_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_earning_model.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_item_movement_model.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_lifecycle_detailed_row.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_lifecycle_mode.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_lifecycle_summary_row.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_statistics_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_trial_balance_model.dart';
 import 'package:insta_soft_app/features/customers/data/repo/customer_balances_repo.dart';
@@ -79,6 +83,28 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
   bool _isLoadingMoreAccountMovement = false;
   num _accountMovementOpeningBalance = 0;
   final List<CustomerAccountMovementModel> _accountMovements = [];
+
+  String? _itemMovementCode;
+  String? _itemMovementItemCode;
+  int _itemMovementPeriod = defaultPeriod;
+  String? _itemMovementDateFrom;
+  String? _itemMovementDateTo;
+  int _itemMovementCurrentPage = 1;
+  int _itemMovementLastPage = 1;
+  bool _isLoadingMoreItemMovement = false;
+  final List<CustomerItemMovementModel> _itemMovements = [];
+
+  String? _lifecycleCustomerCode;
+  String? _lifecycleItemCode;
+  CustomerLifecycleMode _lifecycleMode = CustomerLifecycleMode.summary;
+  int _lifecyclePeriod = defaultPeriod;
+  String? _lifecycleDateFrom;
+  String? _lifecycleDateTo;
+  int _lifecycleCurrentPage = 1;
+  int _lifecycleLastPage = 1;
+  bool _isLoadingMoreLifecycle = false;
+  final List<CustomerLifecycleSummaryRow> _lifecycleSummaryRows = [];
+  final List<CustomerLifecycleDetailedRow> _lifecycleDetailedRows = [];
 
   Future<void> loadCustomerBalances() {
     _activeListRequest = _repo.getCustomerBalances;
@@ -266,6 +292,106 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
     _isLoadingMoreAccountMovement = false;
   }
 
+  Future<void> loadCustomerItemMovement({
+    required String code,
+    String? itemCode,
+  }) async {
+    _itemMovementCode = code;
+    _itemMovementItemCode = itemCode;
+    _itemMovementPeriod = defaultPeriod;
+    _itemMovementDateFrom = null;
+    _itemMovementDateTo = null;
+    await _loadItemMovementInitial();
+  }
+
+  Future<void> changeItemMovementPeriod(int period) async {
+    _itemMovementPeriod = period;
+    _itemMovementDateFrom = null;
+    _itemMovementDateTo = null;
+    await _loadItemMovementInitial();
+  }
+
+  Future<void> changeItemMovementDateRange({
+    required String dateFrom,
+    required String dateTo,
+  }) async {
+    _itemMovementDateFrom = dateFrom;
+    _itemMovementDateTo = dateTo;
+    await _loadItemMovementInitial();
+  }
+
+  Future<void> retryCustomerItemMovement() => _loadItemMovementInitial();
+
+  Future<void> loadMoreItemMovement() async {
+    if (_isLoadingMoreItemMovement) return;
+    if (_itemMovementCurrentPage >= _itemMovementLastPage) return;
+    if (state is! CustomerItemMovementSuccess) return;
+
+    _isLoadingMoreItemMovement = true;
+    final currentState = state as CustomerItemMovementSuccess;
+    emit(currentState.copyWith(isLoadingMore: true));
+
+    await _fetchItemMovementPage(
+      page: _itemMovementCurrentPage + 1,
+      append: true,
+    );
+    _isLoadingMoreItemMovement = false;
+  }
+
+  Future<void> loadCustomerLifecycle({
+    required String customerCode,
+    required String itemCode,
+    CustomerLifecycleMode mode = CustomerLifecycleMode.summary,
+  }) async {
+    _lifecycleCustomerCode = customerCode;
+    _lifecycleItemCode = itemCode;
+    _lifecycleMode = mode;
+    _lifecyclePeriod = defaultPeriod;
+    _lifecycleDateFrom = null;
+    _lifecycleDateTo = null;
+    await _loadLifecycleInitial();
+  }
+
+  Future<void> changeLifecycleMode(CustomerLifecycleMode mode) async {
+    if (_lifecycleMode == mode) return;
+    _lifecycleMode = mode;
+    await _loadLifecycleInitial();
+  }
+
+  Future<void> changeLifecyclePeriod(int period) async {
+    _lifecyclePeriod = period;
+    _lifecycleDateFrom = null;
+    _lifecycleDateTo = null;
+    await _loadLifecycleInitial();
+  }
+
+  Future<void> changeLifecycleDateRange({
+    required String dateFrom,
+    required String dateTo,
+  }) async {
+    _lifecycleDateFrom = dateFrom;
+    _lifecycleDateTo = dateTo;
+    await _loadLifecycleInitial();
+  }
+
+  Future<void> retryCustomerLifecycle() => _loadLifecycleInitial();
+
+  Future<void> loadMoreLifecycle() async {
+    if (_isLoadingMoreLifecycle) return;
+    if (_lifecycleCurrentPage >= _lifecycleLastPage) return;
+    if (state is! CustomerLifecycleSuccess) return;
+
+    _isLoadingMoreLifecycle = true;
+    final currentState = state as CustomerLifecycleSuccess;
+    emit(currentState.copyWith(isLoadingMore: true));
+
+    await _fetchLifecyclePage(
+      page: _lifecycleCurrentPage + 1,
+      append: true,
+    );
+    _isLoadingMoreLifecycle = false;
+  }
+
   void onSearchChanged(String value) {
     _searchDebounce?.cancel();
     _searchDebounce = Timer(AppDurations.searchDebounce, () {
@@ -353,6 +479,21 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
     _accountMovements.clear();
     emit(const CustomerAccountMovementLoading());
     await _fetchAccountMovementPage(page: 1, append: false);
+  }
+
+  Future<void> _loadItemMovementInitial() async {
+    _itemMovementCurrentPage = 1;
+    _itemMovements.clear();
+    emit(const CustomerItemMovementLoading());
+    await _fetchItemMovementPage(page: 1, append: false);
+  }
+
+  Future<void> _loadLifecycleInitial() async {
+    _lifecycleCurrentPage = 1;
+    _lifecycleSummaryRows.clear();
+    _lifecycleDetailedRows.clear();
+    emit(const CustomerLifecycleLoading());
+    await _fetchLifecyclePage(page: 1, append: false);
   }
 
   Future<void> _fetchStatistics() async {
@@ -683,6 +824,191 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
             dateTo: hasCustomDates ? _accountMovementDateTo : null,
             hasReachedMax:
                 _accountMovementCurrentPage >= _accountMovementLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _fetchItemMovementPage({
+    required int page,
+    required bool append,
+  }) async {
+    final code = _itemMovementCode;
+    if (code == null || code.isEmpty) return;
+
+    final hasCustomDates =
+        _itemMovementDateFrom != null &&
+        _itemMovementDateFrom!.isNotEmpty &&
+        _itemMovementDateTo != null &&
+        _itemMovementDateTo!.isNotEmpty;
+
+    final result = _itemMovementItemCode == null ||
+            _itemMovementItemCode!.isEmpty
+        ? await _repo.getCustomerItemMovement(
+            code: code,
+            period: _itemMovementPeriod,
+            dateFrom: hasCustomDates ? _itemMovementDateFrom : null,
+            dateTo: hasCustomDates ? _itemMovementDateTo : null,
+            page: page,
+            perPage: _perPage,
+          )
+        : await _repo.getCustomerItemMovementByItem(
+            code: code,
+            itemCode: _itemMovementItemCode!,
+            period: _itemMovementPeriod,
+            dateFrom: hasCustomDates ? _itemMovementDateFrom : null,
+            dateTo: hasCustomDates ? _itemMovementDateTo : null,
+            page: page,
+            perPage: _perPage,
+          );
+
+    result.fold(
+      (failure) {
+        if (append && _itemMovements.isNotEmpty) {
+          emit(
+            CustomerItemMovementSuccess(
+              movements: List.unmodifiable(_itemMovements),
+              period: hasCustomDates ? null : _itemMovementPeriod,
+              dateFrom: hasCustomDates ? _itemMovementDateFrom : null,
+              dateTo: hasCustomDates ? _itemMovementDateTo : null,
+              hasReachedMax: _itemMovementCurrentPage >= _itemMovementLastPage,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(CustomerItemMovementFailure(failure.message));
+      },
+      (response) {
+        _itemMovementCurrentPage = response.meta.currentPage;
+        _itemMovementLastPage = response.meta.lastPage;
+
+        if (append) {
+          _itemMovements.addAll(response.data);
+        } else {
+          _itemMovements
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_itemMovements.isEmpty) {
+          emit(
+            CustomerItemMovementEmpty(
+              period: hasCustomDates ? null : _itemMovementPeriod,
+              dateFrom: hasCustomDates ? _itemMovementDateFrom : null,
+              dateTo: hasCustomDates ? _itemMovementDateTo : null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          CustomerItemMovementSuccess(
+            movements: List.unmodifiable(_itemMovements),
+            period: hasCustomDates ? null : _itemMovementPeriod,
+            dateFrom: hasCustomDates ? _itemMovementDateFrom : null,
+            dateTo: hasCustomDates ? _itemMovementDateTo : null,
+            hasReachedMax: _itemMovementCurrentPage >= _itemMovementLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _fetchLifecyclePage({
+    required int page,
+    required bool append,
+  }) async {
+    final customerCode = _lifecycleCustomerCode;
+    final itemCode = _lifecycleItemCode;
+    if (customerCode == null ||
+        customerCode.isEmpty ||
+        itemCode == null ||
+        itemCode.isEmpty) {
+      return;
+    }
+
+    final hasCustomDates =
+        _lifecycleDateFrom != null &&
+        _lifecycleDateFrom!.isNotEmpty &&
+        _lifecycleDateTo != null &&
+        _lifecycleDateTo!.isNotEmpty;
+
+    final result = await _repo.getCustomerLifecycle(
+      customerCode: customerCode,
+      itemCode: itemCode,
+      mode: _lifecycleMode,
+      period: _lifecyclePeriod,
+      dateFrom: hasCustomDates ? _lifecycleDateFrom : null,
+      dateTo: hasCustomDates ? _lifecycleDateTo : null,
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        final hasData =
+            _lifecycleSummaryRows.isNotEmpty ||
+            _lifecycleDetailedRows.isNotEmpty;
+        if (append && hasData) {
+          emit(
+            CustomerLifecycleSuccess(
+              mode: _lifecycleMode,
+              summaryRows: List.unmodifiable(_lifecycleSummaryRows),
+              detailedRows: List.unmodifiable(_lifecycleDetailedRows),
+              period: hasCustomDates ? null : _lifecyclePeriod,
+              dateFrom: hasCustomDates ? _lifecycleDateFrom : null,
+              dateTo: hasCustomDates ? _lifecycleDateTo : null,
+              hasReachedMax: _lifecycleCurrentPage >= _lifecycleLastPage,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(CustomerLifecycleFailure(failure.message));
+      },
+      (response) {
+        _lifecycleCurrentPage = response.meta.currentPage;
+        _lifecycleLastPage = response.meta.lastPage;
+
+        if (append) {
+          _lifecycleSummaryRows.addAll(response.summaryRows);
+          _lifecycleDetailedRows.addAll(response.detailedRows);
+        } else {
+          _lifecycleSummaryRows
+            ..clear()
+            ..addAll(response.summaryRows);
+          _lifecycleDetailedRows
+            ..clear()
+            ..addAll(response.detailedRows);
+        }
+
+        final isEmpty =
+            _lifecycleSummaryRows.isEmpty && _lifecycleDetailedRows.isEmpty;
+        if (isEmpty) {
+          emit(
+            CustomerLifecycleEmpty(
+              mode: _lifecycleMode,
+              period: hasCustomDates ? null : _lifecyclePeriod,
+              dateFrom: hasCustomDates ? _lifecycleDateFrom : null,
+              dateTo: hasCustomDates ? _lifecycleDateTo : null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          CustomerLifecycleSuccess(
+            mode: _lifecycleMode,
+            summaryRows: List.unmodifiable(_lifecycleSummaryRows),
+            detailedRows: List.unmodifiable(_lifecycleDetailedRows),
+            period: hasCustomDates ? null : _lifecyclePeriod,
+            dateFrom: hasCustomDates ? _lifecycleDateFrom : null,
+            dateTo: hasCustomDates ? _lifecycleDateTo : null,
+            hasReachedMax: _lifecycleCurrentPage >= _lifecycleLastPage,
             isLoadingMore: false,
           ),
         );

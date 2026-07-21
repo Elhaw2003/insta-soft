@@ -29,10 +29,7 @@ class CustomerAccountMovementEntryWidget extends StatelessWidget {
           AppRoutes.customerAccountMovement,
           extra: customerCode,
         ),
-        leading: Text(
-          '🧾',
-          style: TextStyle(fontSize: AppFontSize.xxl),
-        ),
+        leading: Text('🧾', style: TextStyle(fontSize: AppFontSize.xxl)),
         title: Text(
           AppStrings.customerAccountMovementTitle,
           style: AppTextStyles.subtitle.copyWith(
@@ -41,7 +38,7 @@ class CustomerAccountMovementEntryWidget extends StatelessWidget {
           ),
         ),
         trailing: Icon(
-          Icons.chevron_left_rounded,
+          Icons.chevron_right_rounded,
           color: AppColors.secondaryText,
           size: AppIconSize.xl,
         ),

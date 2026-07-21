@@ -16,6 +16,11 @@ class EndPoints {
   static const String customerTrialBalance = 'reports/customers/trial-balance';
   static String customerAccountMovement(String code) =>
       'reports/customers/$code/account-movement';
+  static String customerItemMovement(String code) =>
+      'reports/customers/$code/item-movement';
+  static String customerItemMovementByItem(String code, String itemCode) =>
+      'reports/customers/$code/items/$itemCode/movement';
+  static const String customerLifecycle = 'reports/customers/lifecycle';
 
   static String customerStatistics(String code) =>
       'reports/customers/$code/statistics';
