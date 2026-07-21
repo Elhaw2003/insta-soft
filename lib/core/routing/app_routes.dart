@@ -4,4 +4,18 @@ class AppRoutes {
   static const String login = '/login';
   static const String error = '/error';
   static const String home = '/home';
+  static const String customersMenu = '/customers';
+  static const String customerBalances = '/customers/balances';
+  static const String customerDebtors = '/customers/debtors';
+  static const String customerCreditors = '/customers/creditors';
+  static const String customerOverCredit = '/customers/over-credit';
+  static const String customerEarnings = '/customers/earnings';
+  static const String customerStagnant = '/customers/stagnant';
+  static const String customerTrialBalance = '/customers/trial-balance';
+  static const String customerDetails = '/customers/details';
+  static const String customerAccountMovement = '/customers/account-movement';
+  static const String customerItemMovement = '/customers/item-movement';
+  static const String customerSingleItemMovement =
+      '/customers/item-movement/single';
+  static const String customerLifecycle = '/customers/lifecycle';
 }

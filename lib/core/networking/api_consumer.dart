@@ -1,8 +1,11 @@
+import 'package:dio/dio.dart';
+
 abstract class ApiConsumer {
   Future<dynamic> get(
     String path, {
     Map<String, dynamic>? queryParameters,
     Object? data,
+    CancelToken? cancelToken,
   });
   Future<dynamic> post(
     String path, {

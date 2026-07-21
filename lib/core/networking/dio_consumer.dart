@@ -33,6 +33,7 @@ class DioConsumer implements ApiConsumer {
     String path, {
     Map<String, dynamic>? queryParameters,
     Object? data,
+    CancelToken? cancelToken,
   }) async {
     try {
       await _checkInternet();
@@ -40,9 +41,13 @@ class DioConsumer implements ApiConsumer {
         path,
         data: data,
         queryParameters: queryParameters,
+        cancelToken: cancelToken,
       );
       return response.data;
     } on DioException catch (e) {
+      if (e.type == DioExceptionType.cancel) {
+        rethrow;
+      }
       DioExceptionHandler.handle(e);
     }
   }

@@ -3,6 +3,20 @@ import 'package:go_router/go_router.dart';
 import 'package:insta_soft_app/core/di.dart';
 import 'package:insta_soft_app/core/routing/app_routes.dart';
 import 'package:insta_soft_app/core/routing/error_route_screen.dart';
+import 'package:insta_soft_app/core/utilities/app_strings.dart';
+import 'package:insta_soft_app/features/customers/data/repo/customer_balances_repo.dart';
+import 'package:insta_soft_app/features/customers/presentation/cubit/customer_balances_cubit.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/customer_account_movement_screen.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/customer_balances_screen.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/customer_details_screen.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/customer_earnings_screen.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/customer_item_movement_screen.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/customer_lifecycle_screen.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/customer_stagnant_screen.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/customer_trial_balance_screen.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/customers_menu_screen.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_item_movement_args.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_lifecycle_args.dart';
 import 'package:insta_soft_app/features/home/data/repo/home_repo.dart';
 import 'package:insta_soft_app/features/home/presentation/cubit/home_cubit.dart';
 import 'package:insta_soft_app/features/home/presentation/view/home_screen.dart';
@@ -32,6 +46,145 @@ class RouterGenerationConfig {
             create: (_) => HomeCubit(sl<HomeRepo>()),
             child: const HomeScreen(),
           ),
+        ),
+        GoRoute(
+          path: AppRoutes.customersMenu,
+          name: AppRoutes.customersMenu,
+          builder: (context, state) => const CustomersMenuScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.customerBalances,
+          name: AppRoutes.customerBalances,
+          builder: (context, state) => BlocProvider(
+            create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+            child: CustomerBalancesScreen(
+              title: AppStrings.customerBalancesTitle,
+              onLoad: (cubit) => cubit.loadCustomerBalances(),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.customerDebtors,
+          name: AppRoutes.customerDebtors,
+          builder: (context, state) => BlocProvider(
+            create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+            child: CustomerBalancesScreen(
+              title: AppStrings.customerDebtorsTitle,
+              onLoad: (cubit) => cubit.loadCustomerDebtors(),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.customerCreditors,
+          name: AppRoutes.customerCreditors,
+          builder: (context, state) => BlocProvider(
+            create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+            child: CustomerBalancesScreen(
+              title: AppStrings.customerCreditorsTitle,
+              onLoad: (cubit) => cubit.loadCustomerCreditors(),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.customerOverCredit,
+          name: AppRoutes.customerOverCredit,
+          builder: (context, state) => BlocProvider(
+            create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+            child: CustomerBalancesScreen(
+              title: AppStrings.customerOverCreditTitle,
+              onLoad: (cubit) => cubit.loadCustomerOverCredit(),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.customerEarnings,
+          name: AppRoutes.customerEarnings,
+          builder: (context, state) => BlocProvider(
+            create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+            child: const CustomerEarningsScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.customerStagnant,
+          name: AppRoutes.customerStagnant,
+          builder: (context, state) => BlocProvider(
+            create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+            child: const CustomerStagnantScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.customerTrialBalance,
+          name: AppRoutes.customerTrialBalance,
+          builder: (context, state) => BlocProvider(
+            create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+            child: const CustomerTrialBalanceScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.customerDetails,
+          name: AppRoutes.customerDetails,
+          builder: (context, state) {
+            final customerCode = state.extra as String? ?? '';
+            return BlocProvider(
+              create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+              child: CustomerDetailsScreen(customerCode: customerCode),
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.customerAccountMovement,
+          name: AppRoutes.customerAccountMovement,
+          builder: (context, state) {
+            final customerCode = state.extra as String? ?? '';
+            return BlocProvider(
+              create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+              child: CustomerAccountMovementScreen(customerCode: customerCode),
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.customerItemMovement,
+          name: AppRoutes.customerItemMovement,
+          builder: (context, state) {
+            final args = state.extra is CustomerItemMovementArgs
+                ? state.extra as CustomerItemMovementArgs
+                : CustomerItemMovementArgs(
+                    customerCode: state.extra as String? ?? '',
+                  );
+            return BlocProvider(
+              create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+              child: CustomerItemMovementScreen(args: args),
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.customerSingleItemMovement,
+          name: AppRoutes.customerSingleItemMovement,
+          builder: (context, state) {
+            final args = state.extra is CustomerItemMovementArgs
+                ? state.extra as CustomerItemMovementArgs
+                : const CustomerItemMovementArgs(customerCode: '');
+            return BlocProvider(
+              create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+              child: CustomerItemMovementScreen(args: args),
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.customerLifecycle,
+          name: AppRoutes.customerLifecycle,
+          builder: (context, state) {
+            final args = state.extra is CustomerLifecycleArgs
+                ? state.extra as CustomerLifecycleArgs
+                : const CustomerLifecycleArgs(
+                    customerCode: '',
+                    itemCode: '',
+                  );
+            return BlocProvider(
+              create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+              child: CustomerLifecycleScreen(args: args),
+            );
+          },
         ),
         GoRoute(
           path: AppRoutes.error,

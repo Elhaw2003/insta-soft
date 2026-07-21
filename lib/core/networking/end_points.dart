@@ -1,9 +1,27 @@
 class EndPoints {
   EndPoints._();
 
-  static String get baseUrl =>
-      "https://bacf-156-203-218-83.ngrok-free.app/api/";
+  static String get baseUrl => "http://192.168.1.40:8000//api/";
 
   static const String login = 'login';
   static const String reportsCatalog = 'reports/catalog';
+  static const String customerBalances = 'reports/customers/balances';
+  static const String customerDebtors = 'reports/customers/balances/debtors';
+  static const String customerCreditors =
+      'reports/customers/balances/creditors';
+  static const String customerOverCredit =
+      'reports/customers/balances/over-credit';
+  static const String customerEarnings = 'reports/customers/earnings';
+  static const String customerStagnant = 'reports/customers/stagnant';
+  static const String customerTrialBalance = 'reports/customers/trial-balance';
+  static String customerAccountMovement(String code) =>
+      'reports/customers/$code/account-movement';
+  static String customerItemMovement(String code) =>
+      'reports/customers/$code/item-movement';
+  static String customerItemMovementByItem(String code, String itemCode) =>
+      'reports/customers/$code/items/$itemCode/movement';
+  static const String customerLifecycle = 'reports/customers/lifecycle';
+
+  static String customerStatistics(String code) =>
+      'reports/customers/$code/statistics';
 }

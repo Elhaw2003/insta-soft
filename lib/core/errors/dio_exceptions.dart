@@ -70,8 +70,8 @@ class DioExceptionHandler {
         );
 
       case 404:
-        throw ServerException(
-          errorModel.message,
+        throw NotFoundException(
+          _notFoundErrorMessage(errorModel),
           errorModel.code,
           errorModel.fieldErrors,
         );
@@ -155,6 +155,16 @@ String _validationErrorMessage(ErrorModel errorModel) {
     return AppStrings.searchQueryTooLong;
   }
   return errorModel.errorMessage;
+}
+
+String _notFoundErrorMessage(ErrorModel errorModel) {
+  final message = errorModel.message.toLowerCase();
+  if (message.contains('customer') ||
+      message.contains('عميل') ||
+      errorModel.code == 'NOT_FOUND') {
+    return AppStrings.customerNotFound;
+  }
+  return AppStrings.customerNotFound;
 }
 
 /// Default Messages
