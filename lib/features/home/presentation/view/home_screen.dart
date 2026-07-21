@@ -40,8 +40,14 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   void _onGroupTap(ReportGroupModel group) {
-    if (group.key != 'customers') return;
-    context.push(AppRoutes.customersMenu);
+    switch (group.key) {
+      case 'customers':
+        context.push(AppRoutes.customersMenu);
+      case 'suppliers':
+        context.push(AppRoutes.suppliersMenu);
+      default:
+        return;
+    }
   }
 
   @override

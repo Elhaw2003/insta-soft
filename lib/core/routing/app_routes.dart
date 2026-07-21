@@ -5,6 +5,8 @@ class AppRoutes {
   static const String error = '/error';
   static const String home = '/home';
   static const String customersMenu = '/customers';
+  static const String suppliersMenu = '/suppliers';
+  static const String supplierBalances = '/suppliers/balances';
   static const String customerBalances = '/customers/balances';
   static const String customerDebtors = '/customers/debtors';
   static const String customerCreditors = '/customers/creditors';

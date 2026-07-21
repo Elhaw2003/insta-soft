@@ -62,6 +62,17 @@ class AppStrings {
   static const String invalidCatalogResponse = 'استجابة التقارير غير صحيحة';
   static const String incompleteCatalogData = 'بيانات التقارير غير مكتملة';
 
+  // Suppliers
+  static const String suppliersMenuTitle = 'الموردين';
+  static const String noSupplierReportsYet = 'لا توجد تقارير موردين بعد';
+  static const String supplierBalancesTitle = 'أرصدة الموردين';
+  static const String searchSuppliersHint = 'ابحث باسم أو كود المورد...';
+  static const String noSuppliersFound = 'لا توجد موردين';
+  static const String invalidSupplierBalancesResponse =
+      'استجابة أرصدة الموردين غير صحيحة';
+  static const String suppliersCount = 'عدد الموردين';
+  static const String supplierCodeHint = 'كود المورد';
+
   // Customer Balances
   static const String customersMenuTitle = 'العملاء';
   static const String customerBalancesTitle = 'أرصدة العملاء';
