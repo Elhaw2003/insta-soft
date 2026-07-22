@@ -23,6 +23,16 @@ import 'package:insta_soft_app/features/home/presentation/view/home_screen.dart'
 import 'package:insta_soft_app/features/login/data/repo/login_repo.dart';
 import 'package:insta_soft_app/features/login/presentation/cubit/login_cubit.dart';
 import 'package:insta_soft_app/features/login/presentation/view/login_screen.dart';
+import 'package:insta_soft_app/features/suppliers/data/repo/supplier_balances_repo.dart';
+import 'package:insta_soft_app/features/suppliers/presentation/cubit/supplier_balances_cubit.dart';
+import 'package:insta_soft_app/features/suppliers/presentation/view/helpers/supplier_item_movement_args.dart';
+import 'package:insta_soft_app/features/suppliers/presentation/view/helpers/supplier_lifecycle_args.dart';
+import 'package:insta_soft_app/features/suppliers/presentation/view/supplier_account_movement_screen.dart';
+import 'package:insta_soft_app/features/suppliers/presentation/view/supplier_balances_screen.dart';
+import 'package:insta_soft_app/features/suppliers/presentation/view/supplier_item_movement_screen.dart';
+import 'package:insta_soft_app/features/suppliers/presentation/view/supplier_lifecycle_screen.dart';
+import 'package:insta_soft_app/features/suppliers/presentation/view/supplier_trial_balance_screen.dart';
+import 'package:insta_soft_app/features/suppliers/presentation/view/suppliers_menu_screen.dart';
 
 class RouterGenerationConfig {
   RouterGenerationConfig._();
@@ -51,6 +61,116 @@ class RouterGenerationConfig {
           path: AppRoutes.customersMenu,
           name: AppRoutes.customersMenu,
           builder: (context, state) => const CustomersMenuScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.suppliersMenu,
+          name: AppRoutes.suppliersMenu,
+          builder: (context, state) => const SuppliersMenuScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.supplierBalances,
+          name: AppRoutes.supplierBalances,
+          builder: (context, state) => BlocProvider(
+            create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+            child: SupplierBalancesScreen(
+              title: AppStrings.supplierBalancesTitle,
+              onLoad: (cubit) => cubit.loadSupplierBalances(),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.supplierDebtors,
+          name: AppRoutes.supplierDebtors,
+          builder: (context, state) => BlocProvider(
+            create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+            child: SupplierBalancesScreen(
+              title: AppStrings.supplierDebtorsTitle,
+              onLoad: (cubit) => cubit.loadSupplierDebtors(),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.supplierCreditors,
+          name: AppRoutes.supplierCreditors,
+          builder: (context, state) => BlocProvider(
+            create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+            child: SupplierBalancesScreen(
+              title: AppStrings.supplierCreditorsTitle,
+              onLoad: (cubit) => cubit.loadSupplierCreditors(),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.supplierOverCredit,
+          name: AppRoutes.supplierOverCredit,
+          builder: (context, state) => BlocProvider(
+            create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+            child: SupplierBalancesScreen(
+              title: AppStrings.supplierOverCreditTitle,
+              onLoad: (cubit) => cubit.loadSupplierOverCredit(),
+            ),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.supplierTrialBalance,
+          name: AppRoutes.supplierTrialBalance,
+          builder: (context, state) => BlocProvider(
+            create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+            child: const SupplierTrialBalanceScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.supplierAccountMovement,
+          name: AppRoutes.supplierAccountMovement,
+          builder: (context, state) {
+            final supplierCode = state.extra as String? ?? '';
+            return BlocProvider(
+              create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+              child: SupplierAccountMovementScreen(supplierCode: supplierCode),
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.supplierItemMovement,
+          name: AppRoutes.supplierItemMovement,
+          builder: (context, state) {
+            final args = state.extra is SupplierItemMovementArgs
+                ? state.extra as SupplierItemMovementArgs
+                : const SupplierItemMovementArgs(supplierCode: '');
+            return BlocProvider(
+              create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+              child: SupplierItemMovementScreen(args: args),
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.supplierSingleItemMovement,
+          name: AppRoutes.supplierSingleItemMovement,
+          builder: (context, state) {
+            final args = state.extra is SupplierItemMovementArgs
+                ? state.extra as SupplierItemMovementArgs
+                : const SupplierItemMovementArgs(supplierCode: '');
+            return BlocProvider(
+              create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+              child: SupplierItemMovementScreen(args: args),
+            );
+          },
+        ),
+        GoRoute(
+          path: AppRoutes.supplierLifecycle,
+          name: AppRoutes.supplierLifecycle,
+          builder: (context, state) {
+            final args = state.extra is SupplierLifecycleArgs
+                ? state.extra as SupplierLifecycleArgs
+                : const SupplierLifecycleArgs(
+                    supplierCode: '',
+                    itemCode: '',
+                  );
+            return BlocProvider(
+              create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+              child: SupplierLifecycleScreen(args: args),
+            );
+          },
         ),
         GoRoute(
           path: AppRoutes.customerBalances,

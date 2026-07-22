@@ -21,6 +21,20 @@ class EndPoints {
   static String customerItemMovementByItem(String code, String itemCode) =>
       'reports/customers/$code/items/$itemCode/movement';
   static const String customerLifecycle = 'reports/customers/lifecycle';
+  static const String supplierBalances = 'reports/suppliers/balances';
+  static const String supplierDebtors = 'reports/suppliers/balances/debtors';
+  static const String supplierCreditors =
+      'reports/suppliers/balances/creditors';
+  static const String supplierOverCredit =
+      'reports/suppliers/balances/over-credit';
+  static const String supplierTrialBalance = 'reports/suppliers/trial-balance';
+  static String supplierAccountMovement(String code) =>
+      'reports/suppliers/$code/account-movement';
+  static String supplierItemMovement(String code) =>
+      'reports/suppliers/$code/item-movement';
+  static String supplierItemMovementByItem(String code, String itemCode) =>
+      'reports/suppliers/$code/items/$itemCode/movement';
+  static const String supplierLifecycle = 'reports/suppliers/items/lifecycle';
 
   static String customerStatistics(String code) =>
       'reports/customers/$code/statistics';
