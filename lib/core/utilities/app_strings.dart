@@ -84,6 +84,9 @@ class AppStrings {
   static const String noSalesNet = 'لا توجد بيانات لصافي المبيعات';
   static const String invalidSalesNetResponse =
       'استجابة صافي المبيعات غير صحيحة';
+  static const String noSalesReturns = 'لا توجد بيانات لمرتجع المبيعات';
+  static const String invalidSalesReturnsResponse =
+      'استجابة مرتجع المبيعات غير صحيحة';
 
   // Suppliers
   static const String suppliersMenuTitle = 'الموردين';

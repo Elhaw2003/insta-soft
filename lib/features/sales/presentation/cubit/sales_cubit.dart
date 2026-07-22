@@ -32,6 +32,11 @@ class SalesCubit extends Cubit<SalesState> {
   bool _includeReturns = true;
   String _groupBy = defaultGroupBy;
 
+  int _returnsPeriod = defaultPeriod;
+  String? _returnsDateFrom;
+  String? _returnsDateTo;
+  String _returnsGroupBy = defaultGroupBy;
+
   Future<void> loadSalesInvoices() async {
     _invoicesPeriod = defaultPeriod;
     _invoicesDateFrom = null;
@@ -101,6 +106,32 @@ class SalesCubit extends Cubit<SalesState> {
   }
 
   Future<void> retrySalesNet() => _fetchSalesNet();
+
+  Future<void> loadSalesReturns() async {
+    _returnsPeriod = defaultPeriod;
+    _returnsDateFrom = null;
+    _returnsDateTo = null;
+    _returnsGroupBy = defaultGroupBy;
+    await _fetchSalesReturns();
+  }
+
+  Future<void> changeReturnsPeriod(int period) async {
+    _returnsPeriod = period;
+    _returnsDateFrom = null;
+    _returnsDateTo = null;
+    await _fetchSalesReturns();
+  }
+
+  Future<void> changeReturnsDateRange({
+    required String dateFrom,
+    required String dateTo,
+  }) async {
+    _returnsDateFrom = dateFrom;
+    _returnsDateTo = dateTo;
+    await _fetchSalesReturns();
+  }
+
+  Future<void> retrySalesReturns() => _fetchSalesReturns();
 
   Future<void> _loadInvoicesInitial() async {
     _invoicesCurrentPage = 1;
@@ -225,6 +256,47 @@ class SalesCubit extends Cubit<SalesState> {
           period: hasCustomDates ? null : _netPeriod,
           dateFrom: hasCustomDates ? _netDateFrom : null,
           dateTo: hasCustomDates ? _netDateTo : null,
+        ),
+      );
+    });
+  }
+
+  Future<void> _fetchSalesReturns() async {
+    emit(const SalesReturnsLoading());
+
+    final hasCustomDates =
+        _returnsDateFrom != null &&
+        _returnsDateFrom!.isNotEmpty &&
+        _returnsDateTo != null &&
+        _returnsDateTo!.isNotEmpty;
+
+    final result = await _repo.getSalesReturnsNet(
+      groupBy: _returnsGroupBy,
+      period: _returnsPeriod,
+      dateFrom: hasCustomDates ? _returnsDateFrom : null,
+      dateTo: hasCustomDates ? _returnsDateTo : null,
+    );
+
+    result.fold((failure) => emit(SalesReturnsFailure(failure.message)), (
+      response,
+    ) {
+      if (response.data.isEmpty) {
+        emit(
+          SalesReturnsEmpty(
+            period: hasCustomDates ? null : _returnsPeriod,
+            dateFrom: hasCustomDates ? _returnsDateFrom : null,
+            dateTo: hasCustomDates ? _returnsDateTo : null,
+          ),
+        );
+        return;
+      }
+
+      emit(
+        SalesReturnsSuccess(
+          buckets: List.unmodifiable(response.data),
+          period: hasCustomDates ? null : _returnsPeriod,
+          dateFrom: hasCustomDates ? _returnsDateFrom : null,
+          dateTo: hasCustomDates ? _returnsDateTo : null,
         ),
       );
     });

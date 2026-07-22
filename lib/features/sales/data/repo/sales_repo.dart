@@ -19,4 +19,11 @@ abstract class SalesRepo {
     String? dateFrom,
     String? dateTo,
   });
+
+  Future<Either<Failure, SalesNetResponseModel>> getSalesReturnsNet({
+    String groupBy = 'day',
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+  });
 }

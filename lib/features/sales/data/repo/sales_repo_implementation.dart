@@ -99,4 +99,44 @@ class SalesRepoImplementation implements SalesRepo {
       return Left(UnexpectedFailure(error.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, SalesNetResponseModel>> getSalesReturnsNet({
+    String groupBy = 'day',
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+  }) async {
+    try {
+      final hasCustomDates =
+          dateFrom != null &&
+          dateFrom.isNotEmpty &&
+          dateTo != null &&
+          dateTo.isNotEmpty;
+
+      final response = await apiConsumer.get(
+        EndPoints.salesReturnsNet,
+        queryParameters: {
+          'group_by': groupBy,
+          if (hasCustomDates) ...{
+            'date_from': dateFrom,
+            'date_to': dateTo,
+          } else
+            'period': period,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidSalesReturnsResponse);
+      }
+
+      return Right(
+        SalesNetResponseModel.fromJson(Map<String, dynamic>.from(response)),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
 }
