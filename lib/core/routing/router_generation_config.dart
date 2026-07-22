@@ -23,6 +23,10 @@ import 'package:insta_soft_app/features/home/presentation/view/home_screen.dart'
 import 'package:insta_soft_app/features/login/data/repo/login_repo.dart';
 import 'package:insta_soft_app/features/login/presentation/cubit/login_cubit.dart';
 import 'package:insta_soft_app/features/login/presentation/view/login_screen.dart';
+import 'package:insta_soft_app/features/sales/data/repo/sales_repo.dart';
+import 'package:insta_soft_app/features/sales/presentation/cubit/sales_cubit.dart';
+import 'package:insta_soft_app/features/sales/presentation/view/sales_invoices_screen.dart';
+import 'package:insta_soft_app/features/sales/presentation/view/sales_menu_screen.dart';
 import 'package:insta_soft_app/features/suppliers/data/repo/supplier_balances_repo.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/cubit/supplier_balances_cubit.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/view/helpers/supplier_item_movement_args.dart';
@@ -66,6 +70,19 @@ class RouterGenerationConfig {
           path: AppRoutes.suppliersMenu,
           name: AppRoutes.suppliersMenu,
           builder: (context, state) => const SuppliersMenuScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.salesMenu,
+          name: AppRoutes.salesMenu,
+          builder: (context, state) => const SalesMenuScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.salesInvoices,
+          name: AppRoutes.salesInvoices,
+          builder: (context, state) => BlocProvider(
+            create: (_) => SalesCubit(sl<SalesRepo>()),
+            child: const SalesInvoicesScreen(),
+          ),
         ),
         GoRoute(
           path: AppRoutes.supplierBalances,

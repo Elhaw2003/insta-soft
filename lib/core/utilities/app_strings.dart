@@ -62,6 +62,23 @@ class AppStrings {
   static const String invalidCatalogResponse = 'استجابة التقارير غير صحيحة';
   static const String incompleteCatalogData = 'بيانات التقارير غير مكتملة';
 
+  // Sales
+  static const String salesMenuTitle = 'المبيعات';
+  static const String noSalesReportsYet = 'لا توجد تقارير مبيعات بعد';
+  static const String salesInvoicesTitle = 'فواتير المبيعات';
+  static const String salesSummaryTitle = 'ملخص المبيعات';
+  static const String salesNetTitle = 'صافي المبيعات';
+  static const String salesReturnsTitle = 'مرتجع المبيعات';
+  static const String salesItemMovementTitle = 'حركة الأصناف';
+  static const String salesShiftsTitle = 'الورديات';
+  static const String salesDeletedItemsTitle = 'الأصناف المحذوفة';
+  static const String beforeTotal = 'قبل الخصم';
+  static const String discount = 'الخصم';
+  static const String tax = 'الضريبة';
+  static const String noSalesInvoices = 'لا توجد فواتير مبيعات';
+  static const String invalidSalesInvoicesResponse =
+      'استجابة فواتير المبيعات غير صحيحة';
+
   // Suppliers
   static const String suppliersMenuTitle = 'الموردين';
   static const String noSupplierReportsYet = 'لا توجد تقارير موردين بعد';
