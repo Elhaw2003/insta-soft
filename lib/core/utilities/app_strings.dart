@@ -87,6 +87,11 @@ class AppStrings {
   static const String noSalesReturns = 'لا توجد بيانات لمرتجع المبيعات';
   static const String invalidSalesReturnsResponse =
       'استجابة مرتجع المبيعات غير صحيحة';
+  static const String qtySum = 'إجمالي الكمية';
+  static const String totalSum = 'إجمالي المبلغ';
+  static const String noSalesItemMovement = 'لا توجد حركة أصناف';
+  static const String invalidSalesItemMovementResponse =
+      'استجابة حركة الأصناف غير صحيحة';
 
   // Suppliers
   static const String suppliersMenuTitle = 'الموردين';

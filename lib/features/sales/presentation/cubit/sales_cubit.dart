@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_period_helper.dart';
 import 'package:insta_soft_app/features/sales/data/models/sales_invoice_model.dart';
 import 'package:insta_soft_app/features/sales/data/models/sales_invoices_response_model.dart';
+import 'package:insta_soft_app/features/sales/data/models/sales_item_movement_model.dart';
+import 'package:insta_soft_app/features/sales/data/models/sales_items_movement_response_model.dart';
 import 'package:insta_soft_app/features/sales/data/models/sales_net_bucket_model.dart';
 import 'package:insta_soft_app/features/sales/data/repo/sales_repo.dart';
 
@@ -36,6 +38,15 @@ class SalesCubit extends Cubit<SalesState> {
   String? _returnsDateFrom;
   String? _returnsDateTo;
   String _returnsGroupBy = defaultGroupBy;
+
+  int _itemsMovementPeriod = defaultPeriod;
+  String? _itemsMovementDateFrom;
+  String? _itemsMovementDateTo;
+  int _itemsMovementCurrentPage = 1;
+  int _itemsMovementLastPage = 1;
+  bool _isLoadingMoreItemsMovement = false;
+  final List<SalesItemMovementModel> _itemsMovement = [];
+  SalesItemsMovementTotalsModel? _itemsMovementTotals;
 
   Future<void> loadSalesInvoices() async {
     _invoicesPeriod = defaultPeriod;
@@ -132,6 +143,47 @@ class SalesCubit extends Cubit<SalesState> {
   }
 
   Future<void> retrySalesReturns() => _fetchSalesReturns();
+
+  Future<void> loadSalesItemsMovement() async {
+    _itemsMovementPeriod = defaultPeriod;
+    _itemsMovementDateFrom = null;
+    _itemsMovementDateTo = null;
+    await _loadItemsMovementInitial();
+  }
+
+  Future<void> changeItemsMovementPeriod(int period) async {
+    _itemsMovementPeriod = period;
+    _itemsMovementDateFrom = null;
+    _itemsMovementDateTo = null;
+    await _loadItemsMovementInitial();
+  }
+
+  Future<void> changeItemsMovementDateRange({
+    required String dateFrom,
+    required String dateTo,
+  }) async {
+    _itemsMovementDateFrom = dateFrom;
+    _itemsMovementDateTo = dateTo;
+    await _loadItemsMovementInitial();
+  }
+
+  Future<void> retrySalesItemsMovement() => _loadItemsMovementInitial();
+
+  Future<void> loadMoreItemsMovement() async {
+    if (_isLoadingMoreItemsMovement) return;
+    if (_itemsMovementCurrentPage >= _itemsMovementLastPage) return;
+    if (state is! SalesItemsMovementSuccess) return;
+
+    _isLoadingMoreItemsMovement = true;
+    final currentState = state as SalesItemsMovementSuccess;
+    emit(currentState.copyWith(isLoadingMore: true));
+
+    await _fetchItemsMovementPage(
+      page: _itemsMovementCurrentPage + 1,
+      append: true,
+    );
+    _isLoadingMoreItemsMovement = false;
+  }
 
   Future<void> _loadInvoicesInitial() async {
     _invoicesCurrentPage = 1;
@@ -300,5 +352,90 @@ class SalesCubit extends Cubit<SalesState> {
         ),
       );
     });
+  }
+
+  Future<void> _loadItemsMovementInitial() async {
+    _itemsMovementCurrentPage = 1;
+    _itemsMovement.clear();
+    _itemsMovementTotals = null;
+    emit(const SalesItemsMovementLoading());
+    await _fetchItemsMovementPage(page: 1, append: false);
+  }
+
+  Future<void> _fetchItemsMovementPage({
+    required int page,
+    required bool append,
+  }) async {
+    final hasCustomDates =
+        _itemsMovementDateFrom != null &&
+        _itemsMovementDateFrom!.isNotEmpty &&
+        _itemsMovementDateTo != null &&
+        _itemsMovementDateTo!.isNotEmpty;
+
+    final result = await _repo.getSalesItemsMovement(
+      period: _itemsMovementPeriod,
+      dateFrom: hasCustomDates ? _itemsMovementDateFrom : null,
+      dateTo: hasCustomDates ? _itemsMovementDateTo : null,
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _itemsMovement.isNotEmpty) {
+          emit(
+            SalesItemsMovementSuccess(
+              items: List.unmodifiable(_itemsMovement),
+              totals: _itemsMovementTotals,
+              period: hasCustomDates ? null : _itemsMovementPeriod,
+              dateFrom: hasCustomDates ? _itemsMovementDateFrom : null,
+              dateTo: hasCustomDates ? _itemsMovementDateTo : null,
+              hasReachedMax:
+                  _itemsMovementCurrentPage >= _itemsMovementLastPage,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(SalesItemsMovementFailure(failure.message));
+      },
+      (response) {
+        _itemsMovementCurrentPage = response.meta.currentPage;
+        _itemsMovementLastPage = response.meta.lastPage;
+        _itemsMovementTotals = response.totals;
+
+        if (append) {
+          _itemsMovement.addAll(response.data);
+        } else {
+          _itemsMovement
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_itemsMovement.isEmpty) {
+          emit(
+            SalesItemsMovementEmpty(
+              totals: _itemsMovementTotals,
+              period: hasCustomDates ? null : _itemsMovementPeriod,
+              dateFrom: hasCustomDates ? _itemsMovementDateFrom : null,
+              dateTo: hasCustomDates ? _itemsMovementDateTo : null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          SalesItemsMovementSuccess(
+            items: List.unmodifiable(_itemsMovement),
+            totals: _itemsMovementTotals,
+            period: hasCustomDates ? null : _itemsMovementPeriod,
+            dateFrom: hasCustomDates ? _itemsMovementDateFrom : null,
+            dateTo: hasCustomDates ? _itemsMovementDateTo : null,
+            hasReachedMax: _itemsMovementCurrentPage >= _itemsMovementLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
   }
 }

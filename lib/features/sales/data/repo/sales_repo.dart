@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:insta_soft_app/core/errors/failure.dart';
 import 'package:insta_soft_app/features/sales/data/models/sales_invoices_response_model.dart';
+import 'package:insta_soft_app/features/sales/data/models/sales_items_movement_response_model.dart';
 import 'package:insta_soft_app/features/sales/data/models/sales_net_response_model.dart';
 
 abstract class SalesRepo {
@@ -25,5 +26,14 @@ abstract class SalesRepo {
     int period = 4,
     String? dateFrom,
     String? dateTo,
+  });
+
+  Future<Either<Failure, SalesItemsMovementResponseModel>>
+  getSalesItemsMovement({
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
   });
 }

@@ -26,6 +26,7 @@ import 'package:insta_soft_app/features/login/presentation/view/login_screen.dar
 import 'package:insta_soft_app/features/sales/data/repo/sales_repo.dart';
 import 'package:insta_soft_app/features/sales/presentation/cubit/sales_cubit.dart';
 import 'package:insta_soft_app/features/sales/presentation/view/sales_invoices_screen.dart';
+import 'package:insta_soft_app/features/sales/presentation/view/sales_item_movement_screen.dart';
 import 'package:insta_soft_app/features/sales/presentation/view/sales_menu_screen.dart';
 import 'package:insta_soft_app/features/sales/presentation/view/sales_net_screen.dart';
 import 'package:insta_soft_app/features/sales/presentation/view/sales_returns_screen.dart';
@@ -100,6 +101,14 @@ class RouterGenerationConfig {
           builder: (context, state) => BlocProvider(
             create: (_) => SalesCubit(sl<SalesRepo>()),
             child: const SalesReturnsScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.salesItemMovement,
+          name: AppRoutes.salesItemMovement,
+          builder: (context, state) => BlocProvider(
+            create: (_) => SalesCubit(sl<SalesRepo>()),
+            child: const SalesItemMovementScreen(),
           ),
         ),
         GoRoute(

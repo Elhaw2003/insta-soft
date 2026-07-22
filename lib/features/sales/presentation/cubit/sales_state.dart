@@ -191,3 +191,84 @@ class SalesReturnsFailure extends SalesState {
   @override
   List<Object?> get props => [message];
 }
+
+class SalesItemsMovementLoading extends SalesState {
+  const SalesItemsMovementLoading();
+}
+
+class SalesItemsMovementSuccess extends SalesState {
+  const SalesItemsMovementSuccess({
+    required this.items,
+    required this.hasReachedMax,
+    this.totals,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+    this.isLoadingMore = false,
+  });
+
+  final List<SalesItemMovementModel> items;
+  final SalesItemsMovementTotalsModel? totals;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  SalesItemsMovementSuccess copyWith({
+    List<SalesItemMovementModel>? items,
+    SalesItemsMovementTotalsModel? totals,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+  }) {
+    return SalesItemsMovementSuccess(
+      items: items ?? this.items,
+      totals: totals ?? this.totals,
+      period: period ?? this.period,
+      dateFrom: dateFrom ?? this.dateFrom,
+      dateTo: dateTo ?? this.dateTo,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    items,
+    totals,
+    period,
+    dateFrom,
+    dateTo,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class SalesItemsMovementEmpty extends SalesState {
+  const SalesItemsMovementEmpty({
+    this.totals,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final SalesItemsMovementTotalsModel? totals;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [totals, period, dateFrom, dateTo];
+}
+
+class SalesItemsMovementFailure extends SalesState {
+  const SalesItemsMovementFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}
