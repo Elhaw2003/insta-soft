@@ -6,6 +6,7 @@ import 'package:insta_soft_app/core/networking/api_consumer.dart';
 import 'package:insta_soft_app/core/networking/end_points.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/sales/data/models/sales_invoices_response_model.dart';
+import 'package:insta_soft_app/features/sales/data/models/sales_net_response_model.dart';
 import 'package:insta_soft_app/features/sales/data/repo/sales_repo.dart';
 
 class SalesRepoImplementation implements SalesRepo {
@@ -49,6 +50,48 @@ class SalesRepoImplementation implements SalesRepo {
         SalesInvoicesResponseModel.fromJson(
           Map<String, dynamic>.from(response),
         ),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, SalesNetResponseModel>> getSalesNet({
+    String groupBy = 'day',
+    bool includeReturns = true,
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+  }) async {
+    try {
+      final hasCustomDates =
+          dateFrom != null &&
+          dateFrom.isNotEmpty &&
+          dateTo != null &&
+          dateTo.isNotEmpty;
+
+      final response = await apiConsumer.get(
+        EndPoints.salesNet,
+        queryParameters: {
+          'group_by': groupBy,
+          'include_returns': includeReturns,
+          if (hasCustomDates) ...{
+            'date_from': dateFrom,
+            'date_to': dateTo,
+          } else
+            'period': period,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidSalesNetResponse);
+      }
+
+      return Right(
+        SalesNetResponseModel.fromJson(Map<String, dynamic>.from(response)),
       );
     } on AppException catch (exception) {
       return Left(mapExceptionToFailure(exception));

@@ -36,6 +36,7 @@ class EndPoints {
       'reports/suppliers/$code/items/$itemCode/movement';
   static const String supplierLifecycle = 'reports/suppliers/items/lifecycle';
   static const String salesTotals = 'reports/sales/totals';
+  static const String salesNet = 'reports/sales/net';
 
   static String customerStatistics(String code) =>
       'reports/customers/$code/statistics';

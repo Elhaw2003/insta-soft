@@ -91,3 +91,58 @@ class SalesInvoicesFailure extends SalesState {
   @override
   List<Object?> get props => [message];
 }
+
+class SalesNetLoading extends SalesState {
+  const SalesNetLoading();
+}
+
+class SalesNetSuccess extends SalesState {
+  const SalesNetSuccess({
+    required this.buckets,
+    required this.includeReturns,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final List<SalesNetBucketModel> buckets;
+  final bool includeReturns;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [
+    buckets,
+    includeReturns,
+    period,
+    dateFrom,
+    dateTo,
+  ];
+}
+
+class SalesNetEmpty extends SalesState {
+  const SalesNetEmpty({
+    required this.includeReturns,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final bool includeReturns;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [includeReturns, period, dateFrom, dateTo];
+}
+
+class SalesNetFailure extends SalesState {
+  const SalesNetFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}

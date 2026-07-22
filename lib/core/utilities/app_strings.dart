@@ -78,6 +78,12 @@ class AppStrings {
   static const String noSalesInvoices = 'لا توجد فواتير مبيعات';
   static const String invalidSalesInvoicesResponse =
       'استجابة فواتير المبيعات غير صحيحة';
+  static const String includeReturns = 'تضمين المرتجعات';
+  static const String invoicesCount = 'عدد الفواتير';
+  static const String returnsTotal = 'إجمالي المرتجعات';
+  static const String noSalesNet = 'لا توجد بيانات لصافي المبيعات';
+  static const String invalidSalesNetResponse =
+      'استجابة صافي المبيعات غير صحيحة';
 
   // Suppliers
   static const String suppliersMenuTitle = 'الموردين';

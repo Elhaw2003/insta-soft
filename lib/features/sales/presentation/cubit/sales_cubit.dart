@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_period_helper.dart';
 import 'package:insta_soft_app/features/sales/data/models/sales_invoice_model.dart';
 import 'package:insta_soft_app/features/sales/data/models/sales_invoices_response_model.dart';
+import 'package:insta_soft_app/features/sales/data/models/sales_net_bucket_model.dart';
 import 'package:insta_soft_app/features/sales/data/repo/sales_repo.dart';
 
 part 'sales_state.dart';
@@ -14,6 +15,7 @@ class SalesCubit extends Cubit<SalesState> {
 
   static const int _perPage = 25;
   static const int defaultPeriod = CustomerPeriodHelper.defaultPeriod;
+  static const String defaultGroupBy = 'day';
 
   int _invoicesPeriod = defaultPeriod;
   String? _invoicesDateFrom;
@@ -23,6 +25,12 @@ class SalesCubit extends Cubit<SalesState> {
   bool _isLoadingMoreInvoices = false;
   final List<SalesInvoiceModel> _invoices = [];
   SalesInvoicesTotalsModel? _invoicesTotals;
+
+  int _netPeriod = defaultPeriod;
+  String? _netDateFrom;
+  String? _netDateTo;
+  bool _includeReturns = true;
+  String _groupBy = defaultGroupBy;
 
   Future<void> loadSalesInvoices() async {
     _invoicesPeriod = defaultPeriod;
@@ -61,6 +69,38 @@ class SalesCubit extends Cubit<SalesState> {
     await _fetchInvoicesPage(page: _invoicesCurrentPage + 1, append: true);
     _isLoadingMoreInvoices = false;
   }
+
+  Future<void> loadSalesNet() async {
+    _netPeriod = defaultPeriod;
+    _netDateFrom = null;
+    _netDateTo = null;
+    _includeReturns = true;
+    _groupBy = defaultGroupBy;
+    await _fetchSalesNet();
+  }
+
+  Future<void> changeNetPeriod(int period) async {
+    _netPeriod = period;
+    _netDateFrom = null;
+    _netDateTo = null;
+    await _fetchSalesNet();
+  }
+
+  Future<void> changeNetDateRange({
+    required String dateFrom,
+    required String dateTo,
+  }) async {
+    _netDateFrom = dateFrom;
+    _netDateTo = dateTo;
+    await _fetchSalesNet();
+  }
+
+  Future<void> changeIncludeReturns(bool includeReturns) async {
+    _includeReturns = includeReturns;
+    await _fetchSalesNet();
+  }
+
+  Future<void> retrySalesNet() => _fetchSalesNet();
 
   Future<void> _loadInvoicesInitial() async {
     _invoicesCurrentPage = 1;
@@ -144,5 +184,49 @@ class SalesCubit extends Cubit<SalesState> {
         );
       },
     );
+  }
+
+  Future<void> _fetchSalesNet() async {
+    emit(const SalesNetLoading());
+
+    final hasCustomDates =
+        _netDateFrom != null &&
+        _netDateFrom!.isNotEmpty &&
+        _netDateTo != null &&
+        _netDateTo!.isNotEmpty;
+
+    final result = await _repo.getSalesNet(
+      groupBy: _groupBy,
+      includeReturns: _includeReturns,
+      period: _netPeriod,
+      dateFrom: hasCustomDates ? _netDateFrom : null,
+      dateTo: hasCustomDates ? _netDateTo : null,
+    );
+
+    result.fold((failure) => emit(SalesNetFailure(failure.message)), (
+      response,
+    ) {
+      if (response.data.isEmpty) {
+        emit(
+          SalesNetEmpty(
+            includeReturns: _includeReturns,
+            period: hasCustomDates ? null : _netPeriod,
+            dateFrom: hasCustomDates ? _netDateFrom : null,
+            dateTo: hasCustomDates ? _netDateTo : null,
+          ),
+        );
+        return;
+      }
+
+      emit(
+        SalesNetSuccess(
+          buckets: List.unmodifiable(response.data),
+          includeReturns: _includeReturns,
+          period: hasCustomDates ? null : _netPeriod,
+          dateFrom: hasCustomDates ? _netDateFrom : null,
+          dateTo: hasCustomDates ? _netDateTo : null,
+        ),
+      );
+    });
   }
 }
