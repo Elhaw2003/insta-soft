@@ -6,6 +6,13 @@ class AppRoutes {
   static const String home = '/home';
   static const String customersMenu = '/customers';
   static const String suppliersMenu = '/suppliers';
+  static const String salesMenu = '/sales';
+  static const String salesInvoices = '/sales/invoices';
+  static const String salesNet = '/sales/net';
+  static const String salesReturns = '/sales/returns';
+  static const String salesItemMovement = '/sales/items-movement';
+  static const String salesSessions = '/sales/sessions';
+  static const String salesSessionDetail = '/sales/sessions/detail';
   static const String supplierBalances = '/suppliers/balances';
   static const String supplierDebtors = '/suppliers/debtors';
   static const String supplierCreditors = '/suppliers/creditors';

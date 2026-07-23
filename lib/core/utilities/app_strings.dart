@@ -56,11 +56,59 @@ class AppStrings {
   static const String reportsSubtitle = 'اختر مجموعة التقارير للمتابعة';
   static const String searchReportsHint = 'ابحث في مجموعات التقارير...';
   static const String noSearchResults = 'لا توجد نتائج مطابقة للبحث';
-  static const String searchQueryTooLong =
-      'نص البحث يجب ألا يزيد عن 100 حرف';
+  static const String searchQueryTooLong = 'نص البحث يجب ألا يزيد عن 100 حرف';
   static const String retry = 'إعادة المحاولة';
   static const String invalidCatalogResponse = 'استجابة التقارير غير صحيحة';
   static const String incompleteCatalogData = 'بيانات التقارير غير مكتملة';
+
+  // Sales
+  static const String salesMenuTitle = 'المبيعات';
+  static const String noSalesReportsYet = 'لا توجد تقارير مبيعات بعد';
+  static const String salesInvoicesTitle = 'فواتير المبيعات';
+  static const String salesSummaryTitle = 'ملخص المبيعات';
+  static const String salesNetTitle = 'صافي المبيعات';
+  static const String salesReturnsTitle = 'مرتجع المبيعات';
+  static const String salesItemMovementTitle = 'حركة الأصناف';
+  static const String salesShiftsTitle = 'الورديات';
+  static const String salesDeletedItemsTitle = 'الأصناف المحذوفة';
+  static const String beforeTotal = 'قبل الخصم';
+  static const String discount = 'الخصم';
+  static const String tax = 'الضريبة';
+  static const String noSalesInvoices = 'لا توجد فواتير مبيعات';
+  static const String invalidSalesInvoicesResponse =
+      'استجابة فواتير المبيعات غير صحيحة';
+  static const String includeReturns = 'تضمين المرتجعات';
+  static const String invoicesCount = 'عدد الفواتير';
+  static const String returnsTotal = 'إجمالي المرتجعات';
+  static const String noSalesNet = 'لا توجد بيانات لصافي المبيعات';
+  static const String invalidSalesNetResponse =
+      'استجابة صافي المبيعات غير صحيحة';
+  static const String noSalesReturns = 'لا توجد بيانات لمرتجع المبيعات';
+  static const String invalidSalesReturnsResponse =
+      'استجابة مرتجع المبيعات غير صحيحة';
+  static const String qtySum = 'إجمالي الكمية';
+  static const String totalSum = 'إجمالي المبلغ';
+  static const String noSalesItemMovement = 'لا توجد حركة أصناف';
+  static const String invalidSalesItemMovementResponse =
+      'استجابة حركة الأصناف غير صحيحة';
+  static const String sessionNumber = 'رقم الوردية';
+  static const String timeIn = 'وقت الدخول';
+  static const String timeOut = 'وقت الخروج';
+  static const String sessionUser = 'المستخدم';
+  static const String sessionPay = 'المدفوع';
+  static const String treasuries = 'الخزائن';
+  static const String treasuryIncome = 'الإيراد';
+  static const String sessionInvoices = 'فواتير الوردية';
+  static const String sessionItems = 'أصناف الوردية';
+  static const String note = 'ملاحظة';
+  static const String count = 'العدد';
+  static const String sessionSales = 'المبيعات';
+  static const String noSalesSessions = 'لا توجد ورديات';
+  static const String invalidSalesSessionsResponse =
+      'استجابة الورديات غير صحيحة';
+  static const String invalidSalesSessionDetailResponse =
+      'استجابة تفاصيل الوردية غير صحيحة';
+  static const String salesSessionDetailTitle = 'تفاصيل الوردية';
 
   // Suppliers
   static const String suppliersMenuTitle = 'الموردين';

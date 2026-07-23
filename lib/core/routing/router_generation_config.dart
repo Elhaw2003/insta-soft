@@ -23,6 +23,15 @@ import 'package:insta_soft_app/features/home/presentation/view/home_screen.dart'
 import 'package:insta_soft_app/features/login/data/repo/login_repo.dart';
 import 'package:insta_soft_app/features/login/presentation/cubit/login_cubit.dart';
 import 'package:insta_soft_app/features/login/presentation/view/login_screen.dart';
+import 'package:insta_soft_app/features/sales/data/repo/sales_repo.dart';
+import 'package:insta_soft_app/features/sales/presentation/cubit/sales_cubit.dart';
+import 'package:insta_soft_app/features/sales/presentation/view/sales_invoices_screen.dart';
+import 'package:insta_soft_app/features/sales/presentation/view/sales_item_movement_screen.dart';
+import 'package:insta_soft_app/features/sales/presentation/view/sales_menu_screen.dart';
+import 'package:insta_soft_app/features/sales/presentation/view/sales_net_screen.dart';
+import 'package:insta_soft_app/features/sales/presentation/view/sales_returns_screen.dart';
+import 'package:insta_soft_app/features/sales/presentation/view/sales_session_detail_screen.dart';
+import 'package:insta_soft_app/features/sales/presentation/view/sales_sessions_screen.dart';
 import 'package:insta_soft_app/features/suppliers/data/repo/supplier_balances_repo.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/cubit/supplier_balances_cubit.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/view/helpers/supplier_item_movement_args.dart';
@@ -66,6 +75,62 @@ class RouterGenerationConfig {
           path: AppRoutes.suppliersMenu,
           name: AppRoutes.suppliersMenu,
           builder: (context, state) => const SuppliersMenuScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.salesMenu,
+          name: AppRoutes.salesMenu,
+          builder: (context, state) => const SalesMenuScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.salesInvoices,
+          name: AppRoutes.salesInvoices,
+          builder: (context, state) => BlocProvider(
+            create: (_) => SalesCubit(sl<SalesRepo>()),
+            child: const SalesInvoicesScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.salesNet,
+          name: AppRoutes.salesNet,
+          builder: (context, state) => BlocProvider(
+            create: (_) => SalesCubit(sl<SalesRepo>()),
+            child: const SalesNetScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.salesReturns,
+          name: AppRoutes.salesReturns,
+          builder: (context, state) => BlocProvider(
+            create: (_) => SalesCubit(sl<SalesRepo>()),
+            child: const SalesReturnsScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.salesItemMovement,
+          name: AppRoutes.salesItemMovement,
+          builder: (context, state) => BlocProvider(
+            create: (_) => SalesCubit(sl<SalesRepo>()),
+            child: const SalesItemMovementScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.salesSessions,
+          name: AppRoutes.salesSessions,
+          builder: (context, state) => BlocProvider(
+            create: (_) => SalesCubit(sl<SalesRepo>()),
+            child: const SalesSessionsScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.salesSessionDetail,
+          name: AppRoutes.salesSessionDetail,
+          builder: (context, state) {
+            final sessionNum = state.extra as String? ?? '';
+            return BlocProvider(
+              create: (_) => SalesCubit(sl<SalesRepo>()),
+              child: SalesSessionDetailScreen(sessionNum: sessionNum),
+            );
+          },
         ),
         GoRoute(
           path: AppRoutes.supplierBalances,
