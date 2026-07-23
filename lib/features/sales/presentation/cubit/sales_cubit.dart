@@ -6,6 +6,8 @@ import 'package:insta_soft_app/features/sales/data/models/sales_invoices_respons
 import 'package:insta_soft_app/features/sales/data/models/sales_item_movement_model.dart';
 import 'package:insta_soft_app/features/sales/data/models/sales_items_movement_response_model.dart';
 import 'package:insta_soft_app/features/sales/data/models/sales_net_bucket_model.dart';
+import 'package:insta_soft_app/features/sales/data/models/sales_session_detail_model.dart';
+import 'package:insta_soft_app/features/sales/data/models/sales_session_model.dart';
 import 'package:insta_soft_app/features/sales/data/repo/sales_repo.dart';
 
 part 'sales_state.dart';
@@ -47,6 +49,14 @@ class SalesCubit extends Cubit<SalesState> {
   bool _isLoadingMoreItemsMovement = false;
   final List<SalesItemMovementModel> _itemsMovement = [];
   SalesItemsMovementTotalsModel? _itemsMovementTotals;
+
+  int _sessionsPeriod = defaultPeriod;
+  String? _sessionsDateFrom;
+  String? _sessionsDateTo;
+  int _sessionsCurrentPage = 1;
+  int _sessionsLastPage = 1;
+  bool _isLoadingMoreSessions = false;
+  final List<SalesSessionModel> _sessions = [];
 
   Future<void> loadSalesInvoices() async {
     _invoicesPeriod = defaultPeriod;
@@ -184,6 +194,56 @@ class SalesCubit extends Cubit<SalesState> {
     );
     _isLoadingMoreItemsMovement = false;
   }
+
+  Future<void> loadSalesSessions() async {
+    _sessionsPeriod = defaultPeriod;
+    _sessionsDateFrom = null;
+    _sessionsDateTo = null;
+    await _loadSessionsInitial();
+  }
+
+  Future<void> changeSessionsPeriod(int period) async {
+    _sessionsPeriod = period;
+    _sessionsDateFrom = null;
+    _sessionsDateTo = null;
+    await _loadSessionsInitial();
+  }
+
+  Future<void> changeSessionsDateRange({
+    required String dateFrom,
+    required String dateTo,
+  }) async {
+    _sessionsDateFrom = dateFrom;
+    _sessionsDateTo = dateTo;
+    await _loadSessionsInitial();
+  }
+
+  Future<void> retrySalesSessions() => _loadSessionsInitial();
+
+  Future<void> loadMoreSessions() async {
+    if (_isLoadingMoreSessions) return;
+    if (_sessionsCurrentPage >= _sessionsLastPage) return;
+    if (state is! SalesSessionsSuccess) return;
+
+    _isLoadingMoreSessions = true;
+    final currentState = state as SalesSessionsSuccess;
+    emit(currentState.copyWith(isLoadingMore: true));
+
+    await _fetchSessionsPage(page: _sessionsCurrentPage + 1, append: true);
+    _isLoadingMoreSessions = false;
+  }
+
+  Future<void> loadSalesSessionDetail(String num) async {
+    emit(const SalesSessionDetailLoading());
+    final result = await _repo.getSalesSessionDetail(num: num);
+    result.fold(
+      (failure) => emit(SalesSessionDetailFailure(failure.message)),
+      (detail) => emit(SalesSessionDetailSuccess(detail)),
+    );
+  }
+
+  Future<void> retrySalesSessionDetail(String num) =>
+      loadSalesSessionDetail(num);
 
   Future<void> _loadInvoicesInitial() async {
     _invoicesCurrentPage = 1;
@@ -432,6 +492,85 @@ class SalesCubit extends Cubit<SalesState> {
             dateFrom: hasCustomDates ? _itemsMovementDateFrom : null,
             dateTo: hasCustomDates ? _itemsMovementDateTo : null,
             hasReachedMax: _itemsMovementCurrentPage >= _itemsMovementLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _loadSessionsInitial() async {
+    _sessionsCurrentPage = 1;
+    _sessions.clear();
+    emit(const SalesSessionsLoading());
+    await _fetchSessionsPage(page: 1, append: false);
+  }
+
+  Future<void> _fetchSessionsPage({
+    required int page,
+    required bool append,
+  }) async {
+    final hasCustomDates =
+        _sessionsDateFrom != null &&
+        _sessionsDateFrom!.isNotEmpty &&
+        _sessionsDateTo != null &&
+        _sessionsDateTo!.isNotEmpty;
+
+    final result = await _repo.getSalesSessions(
+      period: _sessionsPeriod,
+      dateFrom: hasCustomDates ? _sessionsDateFrom : null,
+      dateTo: hasCustomDates ? _sessionsDateTo : null,
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _sessions.isNotEmpty) {
+          emit(
+            SalesSessionsSuccess(
+              sessions: List.unmodifiable(_sessions),
+              period: hasCustomDates ? null : _sessionsPeriod,
+              dateFrom: hasCustomDates ? _sessionsDateFrom : null,
+              dateTo: hasCustomDates ? _sessionsDateTo : null,
+              hasReachedMax: _sessionsCurrentPage >= _sessionsLastPage,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(SalesSessionsFailure(failure.message));
+      },
+      (response) {
+        _sessionsCurrentPage = response.meta.currentPage;
+        _sessionsLastPage = response.meta.lastPage;
+
+        if (append) {
+          _sessions.addAll(response.data);
+        } else {
+          _sessions
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_sessions.isEmpty) {
+          emit(
+            SalesSessionsEmpty(
+              period: hasCustomDates ? null : _sessionsPeriod,
+              dateFrom: hasCustomDates ? _sessionsDateFrom : null,
+              dateTo: hasCustomDates ? _sessionsDateTo : null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          SalesSessionsSuccess(
+            sessions: List.unmodifiable(_sessions),
+            period: hasCustomDates ? null : _sessionsPeriod,
+            dateFrom: hasCustomDates ? _sessionsDateFrom : null,
+            dateTo: hasCustomDates ? _sessionsDateTo : null,
+            hasReachedMax: _sessionsCurrentPage >= _sessionsLastPage,
             isLoadingMore: false,
           ),
         );

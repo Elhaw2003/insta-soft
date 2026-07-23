@@ -43,6 +43,7 @@ const List<SalesMenuItem> salesMenuItems = [
   SalesMenuItem(
     title: AppStrings.salesShiftsTitle,
     emoji: '👤',
+    route: AppRoutes.salesSessions,
   ),
   SalesMenuItem(
     title: AppStrings.salesDeletedItemsTitle,

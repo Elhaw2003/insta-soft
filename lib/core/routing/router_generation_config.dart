@@ -30,6 +30,8 @@ import 'package:insta_soft_app/features/sales/presentation/view/sales_item_movem
 import 'package:insta_soft_app/features/sales/presentation/view/sales_menu_screen.dart';
 import 'package:insta_soft_app/features/sales/presentation/view/sales_net_screen.dart';
 import 'package:insta_soft_app/features/sales/presentation/view/sales_returns_screen.dart';
+import 'package:insta_soft_app/features/sales/presentation/view/sales_session_detail_screen.dart';
+import 'package:insta_soft_app/features/sales/presentation/view/sales_sessions_screen.dart';
 import 'package:insta_soft_app/features/suppliers/data/repo/supplier_balances_repo.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/cubit/supplier_balances_cubit.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/view/helpers/supplier_item_movement_args.dart';
@@ -110,6 +112,25 @@ class RouterGenerationConfig {
             create: (_) => SalesCubit(sl<SalesRepo>()),
             child: const SalesItemMovementScreen(),
           ),
+        ),
+        GoRoute(
+          path: AppRoutes.salesSessions,
+          name: AppRoutes.salesSessions,
+          builder: (context, state) => BlocProvider(
+            create: (_) => SalesCubit(sl<SalesRepo>()),
+            child: const SalesSessionsScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.salesSessionDetail,
+          name: AppRoutes.salesSessionDetail,
+          builder: (context, state) {
+            final sessionNum = state.extra as String? ?? '';
+            return BlocProvider(
+              create: (_) => SalesCubit(sl<SalesRepo>()),
+              child: SalesSessionDetailScreen(sessionNum: sessionNum),
+            );
+          },
         ),
         GoRoute(
           path: AppRoutes.supplierBalances,

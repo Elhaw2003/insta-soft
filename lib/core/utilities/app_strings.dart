@@ -56,8 +56,7 @@ class AppStrings {
   static const String reportsSubtitle = 'اختر مجموعة التقارير للمتابعة';
   static const String searchReportsHint = 'ابحث في مجموعات التقارير...';
   static const String noSearchResults = 'لا توجد نتائج مطابقة للبحث';
-  static const String searchQueryTooLong =
-      'نص البحث يجب ألا يزيد عن 100 حرف';
+  static const String searchQueryTooLong = 'نص البحث يجب ألا يزيد عن 100 حرف';
   static const String retry = 'إعادة المحاولة';
   static const String invalidCatalogResponse = 'استجابة التقارير غير صحيحة';
   static const String incompleteCatalogData = 'بيانات التقارير غير مكتملة';
@@ -92,6 +91,24 @@ class AppStrings {
   static const String noSalesItemMovement = 'لا توجد حركة أصناف';
   static const String invalidSalesItemMovementResponse =
       'استجابة حركة الأصناف غير صحيحة';
+  static const String sessionNumber = 'رقم الوردية';
+  static const String timeIn = 'وقت الدخول';
+  static const String timeOut = 'وقت الخروج';
+  static const String sessionUser = 'المستخدم';
+  static const String sessionPay = 'المدفوع';
+  static const String treasuries = 'الخزائن';
+  static const String treasuryIncome = 'الإيراد';
+  static const String sessionInvoices = 'فواتير الوردية';
+  static const String sessionItems = 'أصناف الوردية';
+  static const String note = 'ملاحظة';
+  static const String count = 'العدد';
+  static const String sessionSales = 'المبيعات';
+  static const String noSalesSessions = 'لا توجد ورديات';
+  static const String invalidSalesSessionsResponse =
+      'استجابة الورديات غير صحيحة';
+  static const String invalidSalesSessionDetailResponse =
+      'استجابة تفاصيل الوردية غير صحيحة';
+  static const String salesSessionDetailTitle = 'تفاصيل الوردية';
 
   // Suppliers
   static const String suppliersMenuTitle = 'الموردين';

@@ -272,3 +272,99 @@ class SalesItemsMovementFailure extends SalesState {
   @override
   List<Object?> get props => [message];
 }
+
+class SalesSessionsLoading extends SalesState {
+  const SalesSessionsLoading();
+}
+
+class SalesSessionsSuccess extends SalesState {
+  const SalesSessionsSuccess({
+    required this.sessions,
+    required this.hasReachedMax,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+    this.isLoadingMore = false,
+  });
+
+  final List<SalesSessionModel> sessions;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  SalesSessionsSuccess copyWith({
+    List<SalesSessionModel>? sessions,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+  }) {
+    return SalesSessionsSuccess(
+      sessions: sessions ?? this.sessions,
+      period: period ?? this.period,
+      dateFrom: dateFrom ?? this.dateFrom,
+      dateTo: dateTo ?? this.dateTo,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    sessions,
+    period,
+    dateFrom,
+    dateTo,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class SalesSessionsEmpty extends SalesState {
+  const SalesSessionsEmpty({
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [period, dateFrom, dateTo];
+}
+
+class SalesSessionsFailure extends SalesState {
+  const SalesSessionsFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}
+
+class SalesSessionDetailLoading extends SalesState {
+  const SalesSessionDetailLoading();
+}
+
+class SalesSessionDetailSuccess extends SalesState {
+  const SalesSessionDetailSuccess(this.detail);
+
+  final SalesSessionDetailModel detail;
+
+  @override
+  List<Object?> get props => [detail];
+}
+
+class SalesSessionDetailFailure extends SalesState {
+  const SalesSessionDetailFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}
