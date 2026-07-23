@@ -6,6 +6,7 @@ import 'package:insta_soft_app/core/networking/api_consumer.dart';
 import 'package:insta_soft_app/core/networking/end_points.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/purchases/data/models/purchase_invoices_response_model.dart';
+import 'package:insta_soft_app/features/purchases/data/models/purchase_net_response_model.dart';
 import 'package:insta_soft_app/features/purchases/data/repo/purchases_repo.dart';
 
 class PurchasesRepoImplementation implements PurchasesRepo {
@@ -49,6 +50,48 @@ class PurchasesRepoImplementation implements PurchasesRepo {
         PurchaseInvoicesResponseModel.fromJson(
           Map<String, dynamic>.from(response),
         ),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, PurchaseNetResponseModel>> getPurchaseNet({
+    String groupBy = 'day',
+    bool includeReturns = false,
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+  }) async {
+    try {
+      final hasCustomDates =
+          dateFrom != null &&
+          dateFrom.isNotEmpty &&
+          dateTo != null &&
+          dateTo.isNotEmpty;
+
+      final response = await apiConsumer.get(
+        EndPoints.purchasesNet,
+        queryParameters: {
+          'group_by': groupBy,
+          'include_returns': includeReturns,
+          if (hasCustomDates) ...{
+            'date_from': dateFrom,
+            'date_to': dateTo,
+          } else
+            'period': period,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidPurchaseNetResponse);
+      }
+
+      return Right(
+        PurchaseNetResponseModel.fromJson(Map<String, dynamic>.from(response)),
       );
     } on AppException catch (exception) {
       return Left(mapExceptionToFailure(exception));

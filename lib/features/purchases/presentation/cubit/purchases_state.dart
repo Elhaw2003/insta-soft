@@ -91,3 +91,90 @@ class PurchaseInvoicesFailure extends PurchasesState {
   @override
   List<Object?> get props => [message];
 }
+
+class PurchaseNetLoading extends PurchasesState {
+  const PurchaseNetLoading({
+    this.groupBy = ReportGroupByHelper.defaultGroupBy,
+    this.includeReturns = false,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final String groupBy;
+  final bool includeReturns;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [
+    groupBy,
+    includeReturns,
+    period,
+    dateFrom,
+    dateTo,
+  ];
+}
+
+class PurchaseNetSuccess extends PurchasesState {
+  const PurchaseNetSuccess({
+    required this.buckets,
+    required this.includeReturns,
+    required this.groupBy,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final List<PurchaseNetBucketModel> buckets;
+  final bool includeReturns;
+  final String groupBy;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [
+    buckets,
+    includeReturns,
+    groupBy,
+    period,
+    dateFrom,
+    dateTo,
+  ];
+}
+
+class PurchaseNetEmpty extends PurchasesState {
+  const PurchaseNetEmpty({
+    required this.includeReturns,
+    required this.groupBy,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final bool includeReturns;
+  final String groupBy;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [
+    includeReturns,
+    groupBy,
+    period,
+    dateFrom,
+    dateTo,
+  ];
+}
+
+class PurchaseNetFailure extends PurchasesState {
+  const PurchaseNetFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}

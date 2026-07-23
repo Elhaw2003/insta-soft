@@ -93,12 +93,34 @@ class SalesInvoicesFailure extends SalesState {
 }
 
 class SalesNetLoading extends SalesState {
-  const SalesNetLoading();
+  const SalesNetLoading({
+    this.groupBy = ReportGroupByHelper.defaultGroupBy,
+    this.includeReturns = true,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final String groupBy;
+  final bool includeReturns;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [
+    groupBy,
+    includeReturns,
+    period,
+    dateFrom,
+    dateTo,
+  ];
 }
 
 class SalesNetSuccess extends SalesState {
   const SalesNetSuccess({
     required this.buckets,
+    required this.groupBy,
     required this.includeReturns,
     this.period,
     this.dateFrom,
@@ -106,6 +128,7 @@ class SalesNetSuccess extends SalesState {
   });
 
   final List<SalesNetBucketModel> buckets;
+  final String groupBy;
   final bool includeReturns;
   final int? period;
   final String? dateFrom;
@@ -114,6 +137,7 @@ class SalesNetSuccess extends SalesState {
   @override
   List<Object?> get props => [
     buckets,
+    groupBy,
     includeReturns,
     period,
     dateFrom,
@@ -123,19 +147,27 @@ class SalesNetSuccess extends SalesState {
 
 class SalesNetEmpty extends SalesState {
   const SalesNetEmpty({
+    required this.groupBy,
     required this.includeReturns,
     this.period,
     this.dateFrom,
     this.dateTo,
   });
 
+  final String groupBy;
   final bool includeReturns;
   final int? period;
   final String? dateFrom;
   final String? dateTo;
 
   @override
-  List<Object?> get props => [includeReturns, period, dateFrom, dateTo];
+  List<Object?> get props => [
+    groupBy,
+    includeReturns,
+    period,
+    dateFrom,
+    dateTo,
+  ];
 }
 
 class SalesNetFailure extends SalesState {
@@ -148,39 +180,56 @@ class SalesNetFailure extends SalesState {
 }
 
 class SalesReturnsLoading extends SalesState {
-  const SalesReturnsLoading();
+  const SalesReturnsLoading({
+    this.groupBy = ReportGroupByHelper.defaultGroupBy,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final String groupBy;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [groupBy, period, dateFrom, dateTo];
 }
 
 class SalesReturnsSuccess extends SalesState {
   const SalesReturnsSuccess({
     required this.buckets,
+    required this.groupBy,
     this.period,
     this.dateFrom,
     this.dateTo,
   });
 
   final List<SalesNetBucketModel> buckets;
+  final String groupBy;
   final int? period;
   final String? dateFrom;
   final String? dateTo;
 
   @override
-  List<Object?> get props => [buckets, period, dateFrom, dateTo];
+  List<Object?> get props => [buckets, groupBy, period, dateFrom, dateTo];
 }
 
 class SalesReturnsEmpty extends SalesState {
   const SalesReturnsEmpty({
+    required this.groupBy,
     this.period,
     this.dateFrom,
     this.dateTo,
   });
 
+  final String groupBy;
   final int? period;
   final String? dateFrom;
   final String? dateTo;
 
   @override
-  List<Object?> get props => [period, dateFrom, dateTo];
+  List<Object?> get props => [groupBy, period, dateFrom, dateTo];
 }
 
 class SalesReturnsFailure extends SalesState {

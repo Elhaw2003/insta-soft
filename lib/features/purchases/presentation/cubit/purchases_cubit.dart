@@ -3,6 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_period_helper.dart';
 import 'package:insta_soft_app/features/purchases/data/models/purchase_invoice_model.dart';
 import 'package:insta_soft_app/features/purchases/data/models/purchase_invoices_response_model.dart';
+import 'package:insta_soft_app/features/purchases/data/models/purchase_net_bucket_model.dart';
+import 'package:insta_soft_app/core/helpers/report_group_by_helper.dart';
 import 'package:insta_soft_app/features/purchases/data/repo/purchases_repo.dart';
 
 part 'purchases_state.dart';
@@ -23,6 +25,12 @@ class PurchasesCubit extends Cubit<PurchasesState> {
   bool _isLoadingMoreInvoices = false;
   final List<PurchaseInvoiceModel> _invoices = [];
   PurchaseInvoicesTotalsModel? _invoicesTotals;
+
+  int _netPeriod = defaultPeriod;
+  String? _netDateFrom;
+  String? _netDateTo;
+  bool _includeReturns = false;
+  String _groupBy = ReportGroupByHelper.defaultGroupBy;
 
   Future<void> loadPurchaseInvoices() async {
     _invoicesPeriod = defaultPeriod;
@@ -61,6 +69,43 @@ class PurchasesCubit extends Cubit<PurchasesState> {
     await _fetchInvoicesPage(page: _invoicesCurrentPage + 1, append: true);
     _isLoadingMoreInvoices = false;
   }
+
+  Future<void> loadPurchaseNet() async {
+    _netPeriod = defaultPeriod;
+    _netDateFrom = null;
+    _netDateTo = null;
+    _includeReturns = false;
+    _groupBy = ReportGroupByHelper.defaultGroupBy;
+    await _fetchPurchaseNet();
+  }
+
+  Future<void> changeNetPeriod(int period) async {
+    _netPeriod = period;
+    _netDateFrom = null;
+    _netDateTo = null;
+    await _fetchPurchaseNet();
+  }
+
+  Future<void> changeNetDateRange({
+    required String dateFrom,
+    required String dateTo,
+  }) async {
+    _netDateFrom = dateFrom;
+    _netDateTo = dateTo;
+    await _fetchPurchaseNet();
+  }
+
+  Future<void> changeNetGroupBy(String groupBy) async {
+    _groupBy = groupBy;
+    await _fetchPurchaseNet();
+  }
+
+  Future<void> changeIncludeReturns(bool includeReturns) async {
+    _includeReturns = includeReturns;
+    await _fetchPurchaseNet();
+  }
+
+  Future<void> retryPurchaseNet() => _fetchPurchaseNet();
 
   Future<void> _loadInvoicesInitial() async {
     _invoicesCurrentPage = 1;
@@ -144,5 +189,59 @@ class PurchasesCubit extends Cubit<PurchasesState> {
         );
       },
     );
+  }
+
+  Future<void> _fetchPurchaseNet() async {
+    final hasCustomDates =
+        _netDateFrom != null &&
+        _netDateFrom!.isNotEmpty &&
+        _netDateTo != null &&
+        _netDateTo!.isNotEmpty;
+
+    emit(
+      PurchaseNetLoading(
+        groupBy: _groupBy,
+        includeReturns: _includeReturns,
+        period: hasCustomDates ? null : _netPeriod,
+        dateFrom: hasCustomDates ? _netDateFrom : null,
+        dateTo: hasCustomDates ? _netDateTo : null,
+      ),
+    );
+
+    final result = await _repo.getPurchaseNet(
+      groupBy: _groupBy,
+      includeReturns: _includeReturns,
+      period: _netPeriod,
+      dateFrom: hasCustomDates ? _netDateFrom : null,
+      dateTo: hasCustomDates ? _netDateTo : null,
+    );
+
+    result.fold((failure) => emit(PurchaseNetFailure(failure.message)), (
+      response,
+    ) {
+      if (response.data.isEmpty) {
+        emit(
+          PurchaseNetEmpty(
+            includeReturns: _includeReturns,
+            groupBy: _groupBy,
+            period: hasCustomDates ? null : _netPeriod,
+            dateFrom: hasCustomDates ? _netDateFrom : null,
+            dateTo: hasCustomDates ? _netDateTo : null,
+          ),
+        );
+        return;
+      }
+
+      emit(
+        PurchaseNetSuccess(
+          buckets: List.unmodifiable(response.data),
+          includeReturns: _includeReturns,
+          groupBy: _groupBy,
+          period: hasCustomDates ? null : _netPeriod,
+          dateFrom: hasCustomDates ? _netDateFrom : null,
+          dateTo: hasCustomDates ? _netDateTo : null,
+        ),
+      );
+    });
   }
 }

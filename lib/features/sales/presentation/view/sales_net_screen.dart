@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:insta_soft_app/core/helpers/report_group_by_helper.dart';
 import 'package:insta_soft_app/core/shared_widgets/custom_button_widget.dart';
+import 'package:insta_soft_app/core/shared_widgets/report_group_by_dropdown_widget.dart';
 import 'package:insta_soft_app/core/theme/app_text_styles.dart';
 import 'package:insta_soft_app/core/theme/sizes/app_font_siza.dart';
 import 'package:insta_soft_app/core/theme/sizes/app_radius.dart';
@@ -55,24 +57,36 @@ class _SalesNetScreenState extends State<SalesNetScreen> {
             ),
             child: BlocBuilder<SalesCubit, SalesState>(
               buildWhen: (previous, current) =>
-                  current is SalesNetSuccess || current is SalesNetEmpty,
+                  current is SalesNetLoading ||
+                  current is SalesNetSuccess ||
+                  current is SalesNetEmpty,
               builder: (context, state) {
                 final period = switch (state) {
+                  SalesNetLoading s => s.period,
                   SalesNetSuccess s => s.period,
                   SalesNetEmpty s => s.period,
                   _ => CustomerPeriodHelper.defaultPeriod,
                 };
                 final dateFrom = switch (state) {
+                  SalesNetLoading s => s.dateFrom,
                   SalesNetSuccess s => s.dateFrom,
                   SalesNetEmpty s => s.dateFrom,
                   _ => null,
                 };
                 final dateTo = switch (state) {
+                  SalesNetLoading s => s.dateTo,
                   SalesNetSuccess s => s.dateTo,
                   SalesNetEmpty s => s.dateTo,
                   _ => null,
                 };
+                final groupBy = switch (state) {
+                  SalesNetLoading s => s.groupBy,
+                  SalesNetSuccess s => s.groupBy,
+                  SalesNetEmpty s => s.groupBy,
+                  _ => ReportGroupByHelper.defaultGroupBy,
+                };
                 final includeReturns = switch (state) {
+                  SalesNetLoading s => s.includeReturns,
                   SalesNetSuccess s => s.includeReturns,
                   SalesNetEmpty s => s.includeReturns,
                   _ => true,
@@ -92,6 +106,14 @@ class _SalesNetScreenState extends State<SalesNetScreen> {
                           dateFrom: from,
                           dateTo: to,
                         );
+                      },
+                    ),
+                    SizedBox(height: AppSpacing.md),
+                    ReportGroupByDropdownWidget(
+                      value: groupBy,
+                      onChanged: (value) {
+                        if (value == null) return;
+                        context.read<SalesCubit>().changeNetGroupBy(value);
                       },
                     ),
                     SizedBox(height: AppSpacing.md),

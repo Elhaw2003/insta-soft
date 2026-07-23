@@ -42,6 +42,7 @@ class EndPoints {
   static const String salesSessions = 'reports/sales/sessions';
   static String salesSessionDetail(String num) => 'reports/sales/sessions/$num';
   static const String purchasesTotals = 'reports/purchases/totals';
+  static const String purchasesNet = 'reports/purchases/net';
 
   static String customerStatistics(String code) =>
       'reports/customers/$code/statistics';

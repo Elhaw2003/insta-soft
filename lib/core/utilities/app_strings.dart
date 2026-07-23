@@ -116,6 +116,15 @@ class AppStrings {
   static const String noPurchaseInvoices = 'لا توجد فواتير مشتريات';
   static const String invalidPurchaseInvoicesResponse =
       'استجابة إجمالي المشتريات غير صحيحة';
+  static const String purchaseNetTitle = 'صافي المشتريات';
+  static const String noPurchaseNet = 'لا توجد بيانات لصافي المشتريات';
+  static const String invalidPurchaseNetResponse =
+      'استجابة صافي المشتريات غير صحيحة';
+  static const String groupByLabel = 'تجميع بواسطة';
+  static const String groupByDay = 'يوم';
+  static const String groupByWeek = 'أسبوع';
+  static const String groupByMonth = 'شهر';
+  static const String groupByYear = 'سنة';
 
   // Suppliers
   static const String suppliersMenuTitle = 'الموردين';

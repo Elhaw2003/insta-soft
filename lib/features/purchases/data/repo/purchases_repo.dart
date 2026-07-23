@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:insta_soft_app/core/errors/failure.dart';
 import 'package:insta_soft_app/features/purchases/data/models/purchase_invoices_response_model.dart';
+import 'package:insta_soft_app/features/purchases/data/models/purchase_net_response_model.dart';
 
 abstract class PurchasesRepo {
   Future<Either<Failure, PurchaseInvoicesResponseModel>> getPurchaseInvoices({
@@ -9,5 +10,13 @@ abstract class PurchasesRepo {
     String? dateTo,
     int page = 1,
     int perPage = 25,
+  });
+
+  Future<Either<Failure, PurchaseNetResponseModel>> getPurchaseNet({
+    String groupBy = 'day',
+    bool includeReturns = false,
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
   });
 }
