@@ -13,6 +13,8 @@ class AppRoutes {
   static const String salesItemMovement = '/sales/items-movement';
   static const String salesSessions = '/sales/sessions';
   static const String salesSessionDetail = '/sales/sessions/detail';
+  static const String purchasesMenu = '/purchases';
+  static const String purchaseInvoices = '/purchases/invoices';
   static const String supplierBalances = '/suppliers/balances';
   static const String supplierDebtors = '/suppliers/debtors';
   static const String supplierCreditors = '/suppliers/creditors';

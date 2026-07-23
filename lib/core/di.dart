@@ -14,6 +14,8 @@ import 'package:insta_soft_app/features/home/data/repo/home_repo.dart';
 import 'package:insta_soft_app/features/home/data/repo/home_repo_implementation.dart';
 import 'package:insta_soft_app/features/login/data/repo/login_repo.dart';
 import 'package:insta_soft_app/features/login/data/repo/login_repo_implementation.dart';
+import 'package:insta_soft_app/features/purchases/data/repo/purchases_repo.dart';
+import 'package:insta_soft_app/features/purchases/data/repo/purchases_repo_implementation.dart';
 import 'package:insta_soft_app/features/sales/data/repo/sales_repo.dart';
 import 'package:insta_soft_app/features/sales/data/repo/sales_repo_implementation.dart';
 import 'package:insta_soft_app/features/suppliers/data/repo/supplier_balances_repo.dart';
@@ -58,5 +60,8 @@ Future<void> initiateGetIt() async {
   );
   sl.registerLazySingleton<SalesRepo>(
     () => SalesRepoImplementation(apiConsumer: sl()),
+  );
+  sl.registerLazySingleton<PurchasesRepo>(
+    () => PurchasesRepoImplementation(apiConsumer: sl()),
   );
 }

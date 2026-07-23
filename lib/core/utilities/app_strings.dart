@@ -110,6 +110,13 @@ class AppStrings {
       'استجابة تفاصيل الوردية غير صحيحة';
   static const String salesSessionDetailTitle = 'تفاصيل الوردية';
 
+  // Purchases
+  static const String purchasesMenuTitle = 'المشتريات';
+  static const String purchaseInvoicesTitle = 'إجمالي المشتريات';
+  static const String noPurchaseInvoices = 'لا توجد فواتير مشتريات';
+  static const String invalidPurchaseInvoicesResponse =
+      'استجابة إجمالي المشتريات غير صحيحة';
+
   // Suppliers
   static const String suppliersMenuTitle = 'الموردين';
   static const String noSupplierReportsYet = 'لا توجد تقارير موردين بعد';
