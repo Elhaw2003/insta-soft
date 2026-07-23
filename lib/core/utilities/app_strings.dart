@@ -120,6 +120,15 @@ class AppStrings {
   static const String noPurchaseNet = 'لا توجد بيانات لصافي المشتريات';
   static const String invalidPurchaseNetResponse =
       'استجابة صافي المشتريات غير صحيحة';
+  static const String purchaseReturnInvoicesTitle = 'إجمالي مرتجع المشتريات';
+  static const String noPurchaseReturnInvoices = 'لا توجد فواتير مرتجع مشتريات';
+  static const String invalidPurchaseReturnInvoicesResponse =
+      'استجابة إجمالي مرتجع المشتريات غير صحيحة';
+  static const String purchaseReturnsNetTitle = 'صافي مرتجع المشتريات';
+  static const String noPurchaseReturnsNet =
+      'لا توجد بيانات لصافي مرتجع المشتريات';
+  static const String invalidPurchaseReturnsNetResponse =
+      'استجابة صافي مرتجع المشتريات غير صحيحة';
   static const String groupByLabel = 'تجميع بواسطة';
   static const String groupByDay = 'يوم';
   static const String groupByWeek = 'أسبوع';

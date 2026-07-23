@@ -99,4 +99,89 @@ class PurchasesRepoImplementation implements PurchasesRepo {
       return Left(UnexpectedFailure(error.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, PurchaseInvoicesResponseModel>>
+  getPurchaseReturnInvoices({
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
+  }) async {
+    try {
+      final hasCustomDates =
+          dateFrom != null &&
+          dateFrom.isNotEmpty &&
+          dateTo != null &&
+          dateTo.isNotEmpty;
+
+      final response = await apiConsumer.get(
+        EndPoints.purchasesReturnsTotals,
+        queryParameters: {
+          if (hasCustomDates) ...{
+            'date_from': dateFrom,
+            'date_to': dateTo,
+          } else
+            'period': period,
+          'page': page,
+          'per_page': perPage,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidPurchaseReturnInvoicesResponse);
+      }
+
+      return Right(
+        PurchaseInvoicesResponseModel.fromJson(
+          Map<String, dynamic>.from(response),
+        ),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, PurchaseNetResponseModel>> getPurchaseReturnsNet({
+    String groupBy = 'day',
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+  }) async {
+    try {
+      final hasCustomDates =
+          dateFrom != null &&
+          dateFrom.isNotEmpty &&
+          dateTo != null &&
+          dateTo.isNotEmpty;
+
+      final response = await apiConsumer.get(
+        EndPoints.purchasesReturnsNet,
+        queryParameters: {
+          'group_by': groupBy,
+          if (hasCustomDates) ...{
+            'date_from': dateFrom,
+            'date_to': dateTo,
+          } else
+            'period': period,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidPurchaseReturnsNetResponse);
+      }
+
+      return Right(
+        PurchaseNetResponseModel.fromJson(Map<String, dynamic>.from(response)),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
 }

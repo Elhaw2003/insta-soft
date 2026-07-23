@@ -27,6 +27,8 @@ import 'package:insta_soft_app/features/purchases/data/repo/purchases_repo.dart'
 import 'package:insta_soft_app/features/purchases/presentation/cubit/purchases_cubit.dart';
 import 'package:insta_soft_app/features/purchases/presentation/view/purchase_invoices_screen.dart';
 import 'package:insta_soft_app/features/purchases/presentation/view/purchase_net_screen.dart';
+import 'package:insta_soft_app/features/purchases/presentation/view/purchase_return_invoices_screen.dart';
+import 'package:insta_soft_app/features/purchases/presentation/view/purchase_returns_net_screen.dart';
 import 'package:insta_soft_app/features/purchases/presentation/view/purchases_menu_screen.dart';
 import 'package:insta_soft_app/features/sales/data/repo/sales_repo.dart';
 import 'package:insta_soft_app/features/sales/presentation/cubit/sales_cubit.dart';
@@ -105,6 +107,22 @@ class RouterGenerationConfig {
           builder: (context, state) => BlocProvider(
             create: (_) => PurchasesCubit(sl<PurchasesRepo>()),
             child: const PurchaseNetScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.purchaseReturnInvoices,
+          name: AppRoutes.purchaseReturnInvoices,
+          builder: (context, state) => BlocProvider(
+            create: (_) => PurchasesCubit(sl<PurchasesRepo>()),
+            child: const PurchaseReturnInvoicesScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.purchaseReturnsNet,
+          name: AppRoutes.purchaseReturnsNet,
+          builder: (context, state) => BlocProvider(
+            create: (_) => PurchasesCubit(sl<PurchasesRepo>()),
+            child: const PurchaseReturnsNetScreen(),
           ),
         ),
         GoRoute(

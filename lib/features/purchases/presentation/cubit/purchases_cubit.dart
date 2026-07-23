@@ -32,6 +32,20 @@ class PurchasesCubit extends Cubit<PurchasesState> {
   bool _includeReturns = false;
   String _groupBy = ReportGroupByHelper.defaultGroupBy;
 
+  int _returnInvoicesPeriod = defaultPeriod;
+  String? _returnInvoicesDateFrom;
+  String? _returnInvoicesDateTo;
+  int _returnInvoicesCurrentPage = 1;
+  int _returnInvoicesLastPage = 1;
+  bool _isLoadingMoreReturnInvoices = false;
+  final List<PurchaseInvoiceModel> _returnInvoices = [];
+  PurchaseInvoicesTotalsModel? _returnInvoicesTotals;
+
+  int _returnsNetPeriod = defaultPeriod;
+  String? _returnsNetDateFrom;
+  String? _returnsNetDateTo;
+  String _returnsNetGroupBy = ReportGroupByHelper.defaultGroupBy;
+
   Future<void> loadPurchaseInvoices() async {
     _invoicesPeriod = defaultPeriod;
     _invoicesDateFrom = null;
@@ -106,6 +120,78 @@ class PurchasesCubit extends Cubit<PurchasesState> {
   }
 
   Future<void> retryPurchaseNet() => _fetchPurchaseNet();
+
+  Future<void> loadPurchaseReturnInvoices() async {
+    _returnInvoicesPeriod = defaultPeriod;
+    _returnInvoicesDateFrom = null;
+    _returnInvoicesDateTo = null;
+    await _loadReturnInvoicesInitial();
+  }
+
+  Future<void> changeReturnInvoicesPeriod(int period) async {
+    _returnInvoicesPeriod = period;
+    _returnInvoicesDateFrom = null;
+    _returnInvoicesDateTo = null;
+    await _loadReturnInvoicesInitial();
+  }
+
+  Future<void> changeReturnInvoicesDateRange({
+    required String dateFrom,
+    required String dateTo,
+  }) async {
+    _returnInvoicesDateFrom = dateFrom;
+    _returnInvoicesDateTo = dateTo;
+    await _loadReturnInvoicesInitial();
+  }
+
+  Future<void> retryPurchaseReturnInvoices() => _loadReturnInvoicesInitial();
+
+  Future<void> loadMoreReturnInvoices() async {
+    if (_isLoadingMoreReturnInvoices) return;
+    if (_returnInvoicesCurrentPage >= _returnInvoicesLastPage) return;
+    if (state is! PurchaseReturnInvoicesSuccess) return;
+
+    _isLoadingMoreReturnInvoices = true;
+    final currentState = state as PurchaseReturnInvoicesSuccess;
+    emit(currentState.copyWith(isLoadingMore: true));
+
+    await _fetchReturnInvoicesPage(
+      page: _returnInvoicesCurrentPage + 1,
+      append: true,
+    );
+    _isLoadingMoreReturnInvoices = false;
+  }
+
+  Future<void> loadPurchaseReturnsNet() async {
+    _returnsNetPeriod = defaultPeriod;
+    _returnsNetDateFrom = null;
+    _returnsNetDateTo = null;
+    _returnsNetGroupBy = ReportGroupByHelper.defaultGroupBy;
+    await _fetchPurchaseReturnsNet();
+  }
+
+  Future<void> changeReturnsNetPeriod(int period) async {
+    _returnsNetPeriod = period;
+    _returnsNetDateFrom = null;
+    _returnsNetDateTo = null;
+    await _fetchPurchaseReturnsNet();
+  }
+
+  Future<void> changeReturnsNetDateRange({
+    required String dateFrom,
+    required String dateTo,
+  }) async {
+    _returnsNetDateFrom = dateFrom;
+    _returnsNetDateTo = dateTo;
+    await _fetchPurchaseReturnsNet();
+  }
+
+  Future<void> changeReturnsNetGroupBy(String groupBy) async {
+    _returnsNetGroupBy = groupBy;
+    await _fetchPurchaseReturnsNet();
+  }
+
+  Future<void> retryPurchaseReturnsNet() => _fetchPurchaseReturnsNet();
 
   Future<void> _loadInvoicesInitial() async {
     _invoicesCurrentPage = 1;
@@ -240,6 +326,142 @@ class PurchasesCubit extends Cubit<PurchasesState> {
           period: hasCustomDates ? null : _netPeriod,
           dateFrom: hasCustomDates ? _netDateFrom : null,
           dateTo: hasCustomDates ? _netDateTo : null,
+        ),
+      );
+    });
+  }
+
+  Future<void> _loadReturnInvoicesInitial() async {
+    _returnInvoicesCurrentPage = 1;
+    _returnInvoices.clear();
+    _returnInvoicesTotals = null;
+    emit(const PurchaseReturnInvoicesLoading());
+    await _fetchReturnInvoicesPage(page: 1, append: false);
+  }
+
+  Future<void> _fetchReturnInvoicesPage({
+    required int page,
+    required bool append,
+  }) async {
+    final hasCustomDates =
+        _returnInvoicesDateFrom != null &&
+        _returnInvoicesDateFrom!.isNotEmpty &&
+        _returnInvoicesDateTo != null &&
+        _returnInvoicesDateTo!.isNotEmpty;
+
+    final result = await _repo.getPurchaseReturnInvoices(
+      period: _returnInvoicesPeriod,
+      dateFrom: hasCustomDates ? _returnInvoicesDateFrom : null,
+      dateTo: hasCustomDates ? _returnInvoicesDateTo : null,
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _returnInvoices.isNotEmpty) {
+          emit(
+            PurchaseReturnInvoicesSuccess(
+              invoices: List.unmodifiable(_returnInvoices),
+              totals: _returnInvoicesTotals,
+              period: hasCustomDates ? null : _returnInvoicesPeriod,
+              dateFrom: hasCustomDates ? _returnInvoicesDateFrom : null,
+              dateTo: hasCustomDates ? _returnInvoicesDateTo : null,
+              hasReachedMax:
+                  _returnInvoicesCurrentPage >= _returnInvoicesLastPage,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(PurchaseReturnInvoicesFailure(failure.message));
+      },
+      (response) {
+        _returnInvoicesCurrentPage = response.meta.currentPage;
+        _returnInvoicesLastPage = response.meta.lastPage;
+        _returnInvoicesTotals = response.totals;
+
+        if (append) {
+          _returnInvoices.addAll(response.data);
+        } else {
+          _returnInvoices
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_returnInvoices.isEmpty) {
+          emit(
+            PurchaseReturnInvoicesEmpty(
+              totals: _returnInvoicesTotals,
+              period: hasCustomDates ? null : _returnInvoicesPeriod,
+              dateFrom: hasCustomDates ? _returnInvoicesDateFrom : null,
+              dateTo: hasCustomDates ? _returnInvoicesDateTo : null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          PurchaseReturnInvoicesSuccess(
+            invoices: List.unmodifiable(_returnInvoices),
+            totals: _returnInvoicesTotals,
+            period: hasCustomDates ? null : _returnInvoicesPeriod,
+            dateFrom: hasCustomDates ? _returnInvoicesDateFrom : null,
+            dateTo: hasCustomDates ? _returnInvoicesDateTo : null,
+            hasReachedMax:
+                _returnInvoicesCurrentPage >= _returnInvoicesLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _fetchPurchaseReturnsNet() async {
+    final hasCustomDates =
+        _returnsNetDateFrom != null &&
+        _returnsNetDateFrom!.isNotEmpty &&
+        _returnsNetDateTo != null &&
+        _returnsNetDateTo!.isNotEmpty;
+
+    emit(
+      PurchaseReturnsNetLoading(
+        groupBy: _returnsNetGroupBy,
+        period: hasCustomDates ? null : _returnsNetPeriod,
+        dateFrom: hasCustomDates ? _returnsNetDateFrom : null,
+        dateTo: hasCustomDates ? _returnsNetDateTo : null,
+      ),
+    );
+
+    final result = await _repo.getPurchaseReturnsNet(
+      groupBy: _returnsNetGroupBy,
+      period: _returnsNetPeriod,
+      dateFrom: hasCustomDates ? _returnsNetDateFrom : null,
+      dateTo: hasCustomDates ? _returnsNetDateTo : null,
+    );
+
+    result.fold((failure) => emit(PurchaseReturnsNetFailure(failure.message)), (
+      response,
+    ) {
+      if (response.data.isEmpty) {
+        emit(
+          PurchaseReturnsNetEmpty(
+            groupBy: _returnsNetGroupBy,
+            period: hasCustomDates ? null : _returnsNetPeriod,
+            dateFrom: hasCustomDates ? _returnsNetDateFrom : null,
+            dateTo: hasCustomDates ? _returnsNetDateTo : null,
+          ),
+        );
+        return;
+      }
+
+      emit(
+        PurchaseReturnsNetSuccess(
+          buckets: List.unmodifiable(response.data),
+          groupBy: _returnsNetGroupBy,
+          period: hasCustomDates ? null : _returnsNetPeriod,
+          dateFrom: hasCustomDates ? _returnsNetDateFrom : null,
+          dateTo: hasCustomDates ? _returnsNetDateTo : null,
         ),
       );
     });

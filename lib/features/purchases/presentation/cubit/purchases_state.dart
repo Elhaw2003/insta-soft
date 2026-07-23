@@ -178,3 +178,146 @@ class PurchaseNetFailure extends PurchasesState {
   @override
   List<Object?> get props => [message];
 }
+
+class PurchaseReturnInvoicesLoading extends PurchasesState {
+  const PurchaseReturnInvoicesLoading();
+}
+
+class PurchaseReturnInvoicesSuccess extends PurchasesState {
+  const PurchaseReturnInvoicesSuccess({
+    required this.invoices,
+    required this.hasReachedMax,
+    this.totals,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+    this.isLoadingMore = false,
+  });
+
+  final List<PurchaseInvoiceModel> invoices;
+  final PurchaseInvoicesTotalsModel? totals;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  PurchaseReturnInvoicesSuccess copyWith({
+    List<PurchaseInvoiceModel>? invoices,
+    PurchaseInvoicesTotalsModel? totals,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+  }) {
+    return PurchaseReturnInvoicesSuccess(
+      invoices: invoices ?? this.invoices,
+      totals: totals ?? this.totals,
+      period: period ?? this.period,
+      dateFrom: dateFrom ?? this.dateFrom,
+      dateTo: dateTo ?? this.dateTo,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    invoices,
+    totals,
+    period,
+    dateFrom,
+    dateTo,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class PurchaseReturnInvoicesEmpty extends PurchasesState {
+  const PurchaseReturnInvoicesEmpty({
+    this.totals,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final PurchaseInvoicesTotalsModel? totals;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [totals, period, dateFrom, dateTo];
+}
+
+class PurchaseReturnInvoicesFailure extends PurchasesState {
+  const PurchaseReturnInvoicesFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}
+
+class PurchaseReturnsNetLoading extends PurchasesState {
+  const PurchaseReturnsNetLoading({
+    this.groupBy = ReportGroupByHelper.defaultGroupBy,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final String groupBy;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [groupBy, period, dateFrom, dateTo];
+}
+
+class PurchaseReturnsNetSuccess extends PurchasesState {
+  const PurchaseReturnsNetSuccess({
+    required this.buckets,
+    required this.groupBy,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final List<PurchaseNetBucketModel> buckets;
+  final String groupBy;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [buckets, groupBy, period, dateFrom, dateTo];
+}
+
+class PurchaseReturnsNetEmpty extends PurchasesState {
+  const PurchaseReturnsNetEmpty({
+    required this.groupBy,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final String groupBy;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [groupBy, period, dateFrom, dateTo];
+}
+
+class PurchaseReturnsNetFailure extends PurchasesState {
+  const PurchaseReturnsNetFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}

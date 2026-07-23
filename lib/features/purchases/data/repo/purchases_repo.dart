@@ -19,4 +19,20 @@ abstract class PurchasesRepo {
     String? dateFrom,
     String? dateTo,
   });
+
+  Future<Either<Failure, PurchaseInvoicesResponseModel>>
+  getPurchaseReturnInvoices({
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
+  });
+
+  Future<Either<Failure, PurchaseNetResponseModel>> getPurchaseReturnsNet({
+    String groupBy = 'day',
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+  });
 }
