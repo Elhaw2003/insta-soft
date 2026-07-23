@@ -321,3 +321,84 @@ class PurchaseReturnsNetFailure extends PurchasesState {
   @override
   List<Object?> get props => [message];
 }
+
+class PurchaseItemsMovementLoading extends PurchasesState {
+  const PurchaseItemsMovementLoading();
+}
+
+class PurchaseItemsMovementSuccess extends PurchasesState {
+  const PurchaseItemsMovementSuccess({
+    required this.items,
+    required this.hasReachedMax,
+    this.totals,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+    this.isLoadingMore = false,
+  });
+
+  final List<PurchaseItemMovementModel> items;
+  final PurchaseItemsMovementTotalsModel? totals;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  PurchaseItemsMovementSuccess copyWith({
+    List<PurchaseItemMovementModel>? items,
+    PurchaseItemsMovementTotalsModel? totals,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+  }) {
+    return PurchaseItemsMovementSuccess(
+      items: items ?? this.items,
+      totals: totals ?? this.totals,
+      period: period ?? this.period,
+      dateFrom: dateFrom ?? this.dateFrom,
+      dateTo: dateTo ?? this.dateTo,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    items,
+    totals,
+    period,
+    dateFrom,
+    dateTo,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class PurchaseItemsMovementEmpty extends PurchasesState {
+  const PurchaseItemsMovementEmpty({
+    this.totals,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final PurchaseItemsMovementTotalsModel? totals;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [totals, period, dateFrom, dateTo];
+}
+
+class PurchaseItemsMovementFailure extends PurchasesState {
+  const PurchaseItemsMovementFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}

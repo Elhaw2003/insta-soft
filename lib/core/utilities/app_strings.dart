@@ -129,6 +129,10 @@ class AppStrings {
       'لا توجد بيانات لصافي مرتجع المشتريات';
   static const String invalidPurchaseReturnsNetResponse =
       'استجابة صافي مرتجع المشتريات غير صحيحة';
+  static const String purchaseItemMovementTitle = 'حركة مشتريات الأصناف';
+  static const String noPurchaseItemMovement = 'لا توجد حركة مشتريات أصناف';
+  static const String invalidPurchaseItemMovementResponse =
+      'استجابة حركة مشتريات الأصناف غير صحيحة';
   static const String groupByLabel = 'تجميع بواسطة';
   static const String groupByDay = 'يوم';
   static const String groupByWeek = 'أسبوع';
