@@ -364,9 +364,295 @@ class _InvoiceTile extends StatelessWidget {
               value: invoice.total.toStringAsFixed(2),
               valueColor: AppColors.primaryDark,
             ),
+            if (invoice.items.isNotEmpty) ...[
+              SizedBox(height: AppSpacing.md),
+              _ShowItemsButton(
+                itemsCount: invoice.items.length,
+                onPressed: () => _showInvoiceItemsSheet(context, invoice),
+              ),
+            ],
           ],
         ),
       ),
+    );
+  }
+}
+
+void _showInvoiceItemsSheet(
+  BuildContext context,
+  PurchaseInvoiceModel invoice,
+) {
+  showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    backgroundColor: Colors.transparent,
+    builder: (context) {
+      return DraggableScrollableSheet(
+        initialChildSize: 0.55,
+        minChildSize: 0.35,
+        maxChildSize: 0.9,
+        expand: false,
+        builder: (context, scrollController) {
+          return Container(
+            decoration: BoxDecoration(
+              color: AppColors.white,
+              borderRadius: BorderRadius.vertical(
+                top: Radius.circular(AppRadius.xl),
+              ),
+            ),
+            child: Column(
+              children: [
+                SizedBox(height: AppSpacing.sm),
+                Container(
+                  width: AppSpacing.xxxl,
+                  height: AppSpacing.xs,
+                  decoration: BoxDecoration(
+                    color: AppColors.greyLight,
+                    borderRadius: BorderRadius.circular(AppRadius.circle),
+                  ),
+                ),
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    AppSpacing.lg,
+                    AppSpacing.lg,
+                    AppSpacing.lg,
+                    AppSpacing.sm,
+                  ),
+                  child: Column(
+                    children: [
+                      Text(
+                        '${AppStrings.invoiceNumber}: ${invoice.invoiceNumber}',
+                        style: AppTextStyles.title.copyWith(
+                          color: AppColors.primaryDark,
+                          fontSize: AppFontSize.lg,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      SizedBox(height: AppSpacing.xs),
+                      Text(
+                        '${AppStrings.showInvoiceItems} (${invoice.items.length})',
+                        style: AppTextStyles.subtitle.copyWith(
+                          color: AppColors.secondaryText,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Divider(height: 1, color: AppColors.greyLight),
+                Expanded(
+                  child: invoice.items.isEmpty
+                      ? Center(
+                          child: Text(
+                            AppStrings.noInvoiceItems,
+                            style: AppTextStyles.subtitle.copyWith(
+                              color: AppColors.secondaryText,
+                            ),
+                          ),
+                        )
+                      : ListView.separated(
+                          controller: scrollController,
+                          padding: EdgeInsets.all(AppSpacing.lg),
+                          itemCount: invoice.items.length,
+                          separatorBuilder: (_, _) =>
+                              SizedBox(height: AppSpacing.md),
+                          itemBuilder: (context, index) {
+                            return _InvoiceItemCard(
+                              item: invoice.items[index],
+                              index: index + 1,
+                            );
+                          },
+                        ),
+                ),
+              ],
+            ),
+          );
+        },
+      );
+    },
+  );
+}
+
+class _ShowItemsButton extends StatelessWidget {
+  const _ShowItemsButton({
+    required this.itemsCount,
+    required this.onPressed,
+  });
+
+  final int itemsCount;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    return Material(
+      color: AppColors.primaryLight,
+      borderRadius: BorderRadius.circular(AppRadius.md),
+      child: InkWell(
+        onTap: onPressed,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        child: Padding(
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSpacing.md,
+            vertical: AppSpacing.sm,
+          ),
+          child: Row(
+            children: [
+              Icon(
+                Icons.inventory_2_outlined,
+                size: AppFontSize.lg,
+                color: AppColors.primary,
+              ),
+              SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  AppStrings.showInvoiceItems,
+                  style: AppTextStyles.subtitle.copyWith(
+                    color: AppColors.primaryDark,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              Container(
+                padding: EdgeInsets.symmetric(
+                  horizontal: AppSpacing.sm,
+                  vertical: AppSpacing.xs,
+                ),
+                decoration: BoxDecoration(
+                  color: AppColors.primary,
+                  borderRadius: BorderRadius.circular(AppRadius.circle),
+                ),
+                child: Text(
+                  '$itemsCount',
+                  style: AppTextStyles.subtitle.copyWith(
+                    color: AppColors.white,
+                    fontWeight: FontWeight.w700,
+                    fontSize: AppFontSize.sm,
+                  ),
+                ),
+              ),
+              SizedBox(width: AppSpacing.xs),
+              Icon(
+                Icons.keyboard_arrow_up_rounded,
+                color: AppColors.primary,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _InvoiceItemCard extends StatelessWidget {
+  const _InvoiceItemCard({required this.item, required this.index});
+
+  final PurchaseInvoiceItemModel item;
+  final int index;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.background,
+        borderRadius: BorderRadius.circular(AppRadius.md),
+        border: Border.all(
+          color: AppColors.greyLight.withValues(alpha: 0.7),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: AppSpacing.xl,
+                height: AppSpacing.xl,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                ),
+                child: Text(
+                  '$index',
+                  style: AppTextStyles.subtitle.copyWith(
+                    color: AppColors.primaryDark,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  item.name,
+                  style: AppTextStyles.subtitle.copyWith(
+                    color: AppColors.primaryDark,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: AppSpacing.md),
+          Row(
+            children: [
+              Expanded(
+                child: _ItemMetric(
+                  label: AppStrings.qty,
+                  value: item.qty.toStringAsFixed(2),
+                ),
+              ),
+              Expanded(
+                child: _ItemMetric(
+                  label: AppStrings.price,
+                  value: item.price.toStringAsFixed(2),
+                ),
+              ),
+              Expanded(
+                child: _ItemMetric(
+                  label: AppStrings.total,
+                  value: item.lineTotal.toStringAsFixed(2),
+                  emphasized: true,
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ItemMetric extends StatelessWidget {
+  const _ItemMetric({
+    required this.label,
+    required this.value,
+    this.emphasized = false,
+  });
+
+  final String label;
+  final String value;
+  final bool emphasized;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(
+          label,
+          style: AppTextStyles.subtitle.copyWith(
+            color: AppColors.secondaryText,
+            fontSize: AppFontSize.sm,
+          ),
+        ),
+        SizedBox(height: AppSpacing.xs),
+        Text(
+          value,
+          style: AppTextStyles.subtitle.copyWith(
+            color: emphasized ? AppColors.primaryDark : AppColors.primaryText,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      ],
     );
   }
 }

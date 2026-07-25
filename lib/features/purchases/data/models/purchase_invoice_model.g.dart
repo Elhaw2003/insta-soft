@@ -11,6 +11,7 @@ PurchaseInvoiceModel _$PurchaseInvoiceModelFromJson(Map<String, dynamic> json) =
       discount: _numFromJson(json['discount']),
       tax: _numFromJson(json['tax']),
       total: _numFromJson(json['total']),
+      items: _itemsFromJson(json['items']),
     );
 
 Map<String, dynamic> _$PurchaseInvoiceModelToJson(
@@ -23,4 +24,21 @@ Map<String, dynamic> _$PurchaseInvoiceModelToJson(
   'discount': instance.discount,
   'tax': instance.tax,
   'total': instance.total,
+  'items': instance.items.map((e) => e.toJson()).toList(),
+};
+
+PurchaseInvoiceItemModel _$PurchaseInvoiceItemModelFromJson(
+  Map<String, dynamic> json,
+) => PurchaseInvoiceItemModel(
+  name: _stringFromJson(json['name']),
+  qty: _numFromJson(json['qty']),
+  price: _numFromJson(json['price']),
+);
+
+Map<String, dynamic> _$PurchaseInvoiceItemModelToJson(
+  PurchaseInvoiceItemModel instance,
+) => <String, dynamic>{
+  'name': instance.name,
+  'qty': instance.qty,
+  'price': instance.price,
 };

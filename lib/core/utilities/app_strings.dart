@@ -116,6 +116,8 @@ class AppStrings {
   static const String noPurchaseInvoices = 'لا توجد فواتير مشتريات';
   static const String invalidPurchaseInvoicesResponse =
       'استجابة إجمالي المشتريات غير صحيحة';
+  static const String showInvoiceItems = 'عرض الأصناف';
+  static const String noInvoiceItems = 'لا توجد أصناف في هذه الفاتورة';
   static const String purchaseNetTitle = 'صافي المشتريات';
   static const String noPurchaseNet = 'لا توجد بيانات لصافي المشتريات';
   static const String invalidPurchaseNetResponse =
