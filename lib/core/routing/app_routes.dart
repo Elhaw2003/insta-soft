@@ -21,6 +21,7 @@ class AppRoutes {
   static const String purchaseItemMovement = '/purchases/items-movement';
   static const String purchaseReturnItemMovement =
       '/purchases/returns/items-movement';
+  static const String purchaseItemTotals = '/purchases/item-totals';
   static const String supplierBalances = '/suppliers/balances';
   static const String supplierDebtors = '/suppliers/debtors';
   static const String supplierCreditors = '/suppliers/creditors';

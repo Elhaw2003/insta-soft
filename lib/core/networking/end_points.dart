@@ -50,6 +50,7 @@ class EndPoints {
       'reports/purchases/items-movement';
   static const String purchasesReturnsItemsMovement =
       'reports/purchases/returns/items-movement';
+  static const String itemsPurchaseTotals = 'reports/items/purchase-totals';
 
   static String customerStatistics(String code) =>
       'reports/customers/$code/statistics';

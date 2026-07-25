@@ -45,4 +45,9 @@ const List<PurchasesMenuItem> purchasesMenuItems = [
     emoji: '📤',
     route: AppRoutes.purchaseReturnItemMovement,
   ),
+  PurchasesMenuItem(
+    title: AppStrings.purchaseItemTotalsTitle,
+    emoji: '🧮',
+    route: AppRoutes.purchaseItemTotals,
+  ),
 ];

@@ -27,6 +27,7 @@ import 'package:insta_soft_app/features/purchases/data/repo/purchases_repo.dart'
 import 'package:insta_soft_app/features/purchases/presentation/cubit/purchases_cubit.dart';
 import 'package:insta_soft_app/features/purchases/presentation/view/purchase_invoices_screen.dart';
 import 'package:insta_soft_app/features/purchases/presentation/view/purchase_item_movement_screen.dart';
+import 'package:insta_soft_app/features/purchases/presentation/view/purchase_item_totals_screen.dart';
 import 'package:insta_soft_app/features/purchases/presentation/view/purchase_net_screen.dart';
 import 'package:insta_soft_app/features/purchases/presentation/view/purchase_return_invoices_screen.dart';
 import 'package:insta_soft_app/features/purchases/presentation/view/purchase_return_item_movement_screen.dart';
@@ -141,6 +142,14 @@ class RouterGenerationConfig {
           builder: (context, state) => BlocProvider(
             create: (_) => PurchasesCubit(sl<PurchasesRepo>()),
             child: const PurchaseReturnItemMovementScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.purchaseItemTotals,
+          name: AppRoutes.purchaseItemTotals,
+          builder: (context, state) => BlocProvider(
+            create: (_) => PurchasesCubit(sl<PurchasesRepo>()),
+            child: const PurchaseItemTotalsScreen(),
           ),
         ),
         GoRoute(

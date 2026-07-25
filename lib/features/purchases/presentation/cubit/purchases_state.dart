@@ -483,3 +483,77 @@ class PurchaseReturnItemsMovementFailure extends PurchasesState {
   @override
   List<Object?> get props => [message];
 }
+
+class PurchaseItemTotalsLoading extends PurchasesState {
+  const PurchaseItemTotalsLoading();
+}
+
+class PurchaseItemTotalsSuccess extends PurchasesState {
+  const PurchaseItemTotalsSuccess({
+    required this.items,
+    required this.hasReachedMax,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+    this.isLoadingMore = false,
+  });
+
+  final List<PurchaseItemTotalModel> items;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  PurchaseItemTotalsSuccess copyWith({
+    List<PurchaseItemTotalModel>? items,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+  }) {
+    return PurchaseItemTotalsSuccess(
+      items: items ?? this.items,
+      period: period ?? this.period,
+      dateFrom: dateFrom ?? this.dateFrom,
+      dateTo: dateTo ?? this.dateTo,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    items,
+    period,
+    dateFrom,
+    dateTo,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class PurchaseItemTotalsEmpty extends PurchasesState {
+  const PurchaseItemTotalsEmpty({
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [period, dateFrom, dateTo];
+}
+
+class PurchaseItemTotalsFailure extends PurchasesState {
+  const PurchaseItemTotalsFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}
