@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:insta_soft_app/core/helpers/report_group_by_helper.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_period_helper.dart';
 import 'package:insta_soft_app/features/sales/data/models/sales_invoice_model.dart';
 import 'package:insta_soft_app/features/sales/data/models/sales_invoices_response_model.dart';
@@ -19,7 +20,7 @@ class SalesCubit extends Cubit<SalesState> {
 
   static const int _perPage = 25;
   static const int defaultPeriod = CustomerPeriodHelper.defaultPeriod;
-  static const String defaultGroupBy = 'day';
+  static const String defaultGroupBy = ReportGroupByHelper.defaultGroupBy;
 
   int _invoicesPeriod = defaultPeriod;
   String? _invoicesDateFrom;
@@ -121,6 +122,11 @@ class SalesCubit extends Cubit<SalesState> {
     await _fetchSalesNet();
   }
 
+  Future<void> changeNetGroupBy(String groupBy) async {
+    _groupBy = groupBy;
+    await _fetchSalesNet();
+  }
+
   Future<void> changeIncludeReturns(bool includeReturns) async {
     _includeReturns = includeReturns;
     await _fetchSalesNet();
@@ -149,6 +155,11 @@ class SalesCubit extends Cubit<SalesState> {
   }) async {
     _returnsDateFrom = dateFrom;
     _returnsDateTo = dateTo;
+    await _fetchSalesReturns();
+  }
+
+  Future<void> changeReturnsGroupBy(String groupBy) async {
+    _returnsGroupBy = groupBy;
     await _fetchSalesReturns();
   }
 
@@ -330,13 +341,21 @@ class SalesCubit extends Cubit<SalesState> {
   }
 
   Future<void> _fetchSalesNet() async {
-    emit(const SalesNetLoading());
-
     final hasCustomDates =
         _netDateFrom != null &&
         _netDateFrom!.isNotEmpty &&
         _netDateTo != null &&
         _netDateTo!.isNotEmpty;
+
+    emit(
+      SalesNetLoading(
+        groupBy: _groupBy,
+        includeReturns: _includeReturns,
+        period: hasCustomDates ? null : _netPeriod,
+        dateFrom: hasCustomDates ? _netDateFrom : null,
+        dateTo: hasCustomDates ? _netDateTo : null,
+      ),
+    );
 
     final result = await _repo.getSalesNet(
       groupBy: _groupBy,
@@ -352,6 +371,7 @@ class SalesCubit extends Cubit<SalesState> {
       if (response.data.isEmpty) {
         emit(
           SalesNetEmpty(
+            groupBy: _groupBy,
             includeReturns: _includeReturns,
             period: hasCustomDates ? null : _netPeriod,
             dateFrom: hasCustomDates ? _netDateFrom : null,
@@ -364,6 +384,7 @@ class SalesCubit extends Cubit<SalesState> {
       emit(
         SalesNetSuccess(
           buckets: List.unmodifiable(response.data),
+          groupBy: _groupBy,
           includeReturns: _includeReturns,
           period: hasCustomDates ? null : _netPeriod,
           dateFrom: hasCustomDates ? _netDateFrom : null,
@@ -374,13 +395,20 @@ class SalesCubit extends Cubit<SalesState> {
   }
 
   Future<void> _fetchSalesReturns() async {
-    emit(const SalesReturnsLoading());
-
     final hasCustomDates =
         _returnsDateFrom != null &&
         _returnsDateFrom!.isNotEmpty &&
         _returnsDateTo != null &&
         _returnsDateTo!.isNotEmpty;
+
+    emit(
+      SalesReturnsLoading(
+        groupBy: _returnsGroupBy,
+        period: hasCustomDates ? null : _returnsPeriod,
+        dateFrom: hasCustomDates ? _returnsDateFrom : null,
+        dateTo: hasCustomDates ? _returnsDateTo : null,
+      ),
+    );
 
     final result = await _repo.getSalesReturnsNet(
       groupBy: _returnsGroupBy,
@@ -395,6 +423,7 @@ class SalesCubit extends Cubit<SalesState> {
       if (response.data.isEmpty) {
         emit(
           SalesReturnsEmpty(
+            groupBy: _returnsGroupBy,
             period: hasCustomDates ? null : _returnsPeriod,
             dateFrom: hasCustomDates ? _returnsDateFrom : null,
             dateTo: hasCustomDates ? _returnsDateTo : null,
@@ -406,6 +435,7 @@ class SalesCubit extends Cubit<SalesState> {
       emit(
         SalesReturnsSuccess(
           buckets: List.unmodifiable(response.data),
+          groupBy: _returnsGroupBy,
           period: hasCustomDates ? null : _returnsPeriod,
           dateFrom: hasCustomDates ? _returnsDateFrom : null,
           dateTo: hasCustomDates ? _returnsDateTo : null,

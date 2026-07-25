@@ -110,6 +110,47 @@ class AppStrings {
       'استجابة تفاصيل الوردية غير صحيحة';
   static const String salesSessionDetailTitle = 'تفاصيل الوردية';
 
+  // Purchases
+  static const String purchasesMenuTitle = 'المشتريات';
+  static const String purchaseInvoicesTitle = 'إجمالي المشتريات';
+  static const String noPurchaseInvoices = 'لا توجد فواتير مشتريات';
+  static const String invalidPurchaseInvoicesResponse =
+      'استجابة إجمالي المشتريات غير صحيحة';
+  static const String showInvoiceItems = 'عرض الأصناف';
+  static const String noInvoiceItems = 'لا توجد أصناف في هذه الفاتورة';
+  static const String purchaseNetTitle = 'صافي المشتريات';
+  static const String noPurchaseNet = 'لا توجد بيانات لصافي المشتريات';
+  static const String invalidPurchaseNetResponse =
+      'استجابة صافي المشتريات غير صحيحة';
+  static const String purchaseReturnInvoicesTitle = 'إجمالي مرتجع المشتريات';
+  static const String noPurchaseReturnInvoices = 'لا توجد فواتير مرتجع مشتريات';
+  static const String invalidPurchaseReturnInvoicesResponse =
+      'استجابة إجمالي مرتجع المشتريات غير صحيحة';
+  static const String purchaseReturnsNetTitle = 'صافي مرتجع المشتريات';
+  static const String noPurchaseReturnsNet =
+      'لا توجد بيانات لصافي مرتجع المشتريات';
+  static const String invalidPurchaseReturnsNetResponse =
+      'استجابة صافي مرتجع المشتريات غير صحيحة';
+  static const String purchaseItemMovementTitle = 'حركة مشتريات الأصناف';
+  static const String noPurchaseItemMovement = 'لا توجد حركة مشتريات أصناف';
+  static const String invalidPurchaseItemMovementResponse =
+      'استجابة حركة مشتريات الأصناف غير صحيحة';
+  static const String purchaseReturnItemMovementTitle =
+      'حركة مرتجع المشتريات';
+  static const String noPurchaseReturnItemMovement =
+      'لا توجد حركة مرتجع مشتريات أصناف';
+  static const String invalidPurchaseReturnItemMovementResponse =
+      'استجابة حركة مرتجع المشتريات غير صحيحة';
+  static const String purchaseItemTotalsTitle = 'إجمالي مشتريات الأصناف';
+  static const String noPurchaseItemTotals = 'لا توجد بيانات لمشتريات الأصناف';
+  static const String invalidPurchaseItemTotalsResponse =
+      'استجابة إجمالي مشتريات الأصناف غير صحيحة';
+  static const String groupByLabel = 'تجميع بواسطة';
+  static const String groupByDay = 'يوم';
+  static const String groupByWeek = 'أسبوع';
+  static const String groupByMonth = 'شهر';
+  static const String groupByYear = 'سنة';
+
   // Suppliers
   static const String suppliersMenuTitle = 'الموردين';
   static const String noSupplierReportsYet = 'لا توجد تقارير موردين بعد';

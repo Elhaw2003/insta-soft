@@ -4,11 +4,7 @@ import 'package:insta_soft_app/core/utilities/app_strings.dart';
 /// Add a new sales report here only.
 /// Also wire its route in [AppRoutes] + [RouterGenerationConfig] when ready.
 class SalesMenuItem {
-  const SalesMenuItem({
-    required this.title,
-    required this.emoji,
-    this.route,
-  });
+  const SalesMenuItem({required this.title, required this.emoji, this.route});
 
   final String title;
   final String emoji;
@@ -21,10 +17,10 @@ const List<SalesMenuItem> salesMenuItems = [
     emoji: '🧾',
     route: AppRoutes.salesInvoices,
   ),
-  SalesMenuItem(
-    title: AppStrings.salesSummaryTitle,
-    emoji: '📊',
-  ),
+  // SalesMenuItem(
+  //   title: AppStrings.salesSummaryTitle,
+  //   emoji: '📊',
+  // ),
   SalesMenuItem(
     title: AppStrings.salesNetTitle,
     emoji: '💵',
@@ -45,8 +41,5 @@ const List<SalesMenuItem> salesMenuItems = [
     emoji: '👤',
     route: AppRoutes.salesSessions,
   ),
-  SalesMenuItem(
-    title: AppStrings.salesDeletedItemsTitle,
-    emoji: '🗑️',
-  ),
+  // SalesMenuItem(title: AppStrings.salesDeletedItemsTitle, emoji: '🗑️'),
 ];

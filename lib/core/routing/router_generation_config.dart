@@ -23,6 +23,16 @@ import 'package:insta_soft_app/features/home/presentation/view/home_screen.dart'
 import 'package:insta_soft_app/features/login/data/repo/login_repo.dart';
 import 'package:insta_soft_app/features/login/presentation/cubit/login_cubit.dart';
 import 'package:insta_soft_app/features/login/presentation/view/login_screen.dart';
+import 'package:insta_soft_app/features/purchases/data/repo/purchases_repo.dart';
+import 'package:insta_soft_app/features/purchases/presentation/cubit/purchases_cubit.dart';
+import 'package:insta_soft_app/features/purchases/presentation/view/purchase_invoices_screen.dart';
+import 'package:insta_soft_app/features/purchases/presentation/view/purchase_item_movement_screen.dart';
+import 'package:insta_soft_app/features/purchases/presentation/view/purchase_item_totals_screen.dart';
+import 'package:insta_soft_app/features/purchases/presentation/view/purchase_net_screen.dart';
+import 'package:insta_soft_app/features/purchases/presentation/view/purchase_return_invoices_screen.dart';
+import 'package:insta_soft_app/features/purchases/presentation/view/purchase_return_item_movement_screen.dart';
+import 'package:insta_soft_app/features/purchases/presentation/view/purchase_returns_net_screen.dart';
+import 'package:insta_soft_app/features/purchases/presentation/view/purchases_menu_screen.dart';
 import 'package:insta_soft_app/features/sales/data/repo/sales_repo.dart';
 import 'package:insta_soft_app/features/sales/presentation/cubit/sales_cubit.dart';
 import 'package:insta_soft_app/features/sales/presentation/view/sales_invoices_screen.dart';
@@ -80,6 +90,67 @@ class RouterGenerationConfig {
           path: AppRoutes.salesMenu,
           name: AppRoutes.salesMenu,
           builder: (context, state) => const SalesMenuScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.purchasesMenu,
+          name: AppRoutes.purchasesMenu,
+          builder: (context, state) => const PurchasesMenuScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.purchaseInvoices,
+          name: AppRoutes.purchaseInvoices,
+          builder: (context, state) => BlocProvider(
+            create: (_) => PurchasesCubit(sl<PurchasesRepo>()),
+            child: const PurchaseInvoicesScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.purchaseNet,
+          name: AppRoutes.purchaseNet,
+          builder: (context, state) => BlocProvider(
+            create: (_) => PurchasesCubit(sl<PurchasesRepo>()),
+            child: const PurchaseNetScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.purchaseReturnInvoices,
+          name: AppRoutes.purchaseReturnInvoices,
+          builder: (context, state) => BlocProvider(
+            create: (_) => PurchasesCubit(sl<PurchasesRepo>()),
+            child: const PurchaseReturnInvoicesScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.purchaseReturnsNet,
+          name: AppRoutes.purchaseReturnsNet,
+          builder: (context, state) => BlocProvider(
+            create: (_) => PurchasesCubit(sl<PurchasesRepo>()),
+            child: const PurchaseReturnsNetScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.purchaseItemMovement,
+          name: AppRoutes.purchaseItemMovement,
+          builder: (context, state) => BlocProvider(
+            create: (_) => PurchasesCubit(sl<PurchasesRepo>()),
+            child: const PurchaseItemMovementScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.purchaseReturnItemMovement,
+          name: AppRoutes.purchaseReturnItemMovement,
+          builder: (context, state) => BlocProvider(
+            create: (_) => PurchasesCubit(sl<PurchasesRepo>()),
+            child: const PurchaseReturnItemMovementScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.purchaseItemTotals,
+          name: AppRoutes.purchaseItemTotals,
+          builder: (context, state) => BlocProvider(
+            create: (_) => PurchasesCubit(sl<PurchasesRepo>()),
+            child: const PurchaseItemTotalsScreen(),
+          ),
         ),
         GoRoute(
           path: AppRoutes.salesInvoices,

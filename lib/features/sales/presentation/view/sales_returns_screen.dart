@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:insta_soft_app/core/helpers/report_group_by_helper.dart';
 import 'package:insta_soft_app/core/shared_widgets/custom_button_widget.dart';
+import 'package:insta_soft_app/core/shared_widgets/report_group_by_dropdown_widget.dart';
 import 'package:insta_soft_app/core/theme/app_text_styles.dart';
 import 'package:insta_soft_app/core/theme/sizes/app_font_siza.dart';
 import 'package:insta_soft_app/core/theme/sizes/app_radius.dart';
@@ -55,38 +57,60 @@ class _SalesReturnsScreenState extends State<SalesReturnsScreen> {
             ),
             child: BlocBuilder<SalesCubit, SalesState>(
               buildWhen: (previous, current) =>
+                  current is SalesReturnsLoading ||
                   current is SalesReturnsSuccess ||
                   current is SalesReturnsEmpty,
               builder: (context, state) {
                 final period = switch (state) {
+                  SalesReturnsLoading s => s.period,
                   SalesReturnsSuccess s => s.period,
                   SalesReturnsEmpty s => s.period,
                   _ => CustomerPeriodHelper.defaultPeriod,
                 };
                 final dateFrom = switch (state) {
+                  SalesReturnsLoading s => s.dateFrom,
                   SalesReturnsSuccess s => s.dateFrom,
                   SalesReturnsEmpty s => s.dateFrom,
                   _ => null,
                 };
                 final dateTo = switch (state) {
+                  SalesReturnsLoading s => s.dateTo,
                   SalesReturnsSuccess s => s.dateTo,
                   SalesReturnsEmpty s => s.dateTo,
                   _ => null,
                 };
+                final groupBy = switch (state) {
+                  SalesReturnsLoading s => s.groupBy,
+                  SalesReturnsSuccess s => s.groupBy,
+                  SalesReturnsEmpty s => s.groupBy,
+                  _ => ReportGroupByHelper.defaultGroupBy,
+                };
 
-                return CustomerPeriodSelectorWidget(
-                  period: period,
-                  dateFrom: dateFrom,
-                  dateTo: dateTo,
-                  onPeriodSelected: (value) {
-                    context.read<SalesCubit>().changeReturnsPeriod(value);
-                  },
-                  onCustomRangeSelected: (from, to) {
-                    context.read<SalesCubit>().changeReturnsDateRange(
-                      dateFrom: from,
-                      dateTo: to,
-                    );
-                  },
+                return Column(
+                  children: [
+                    CustomerPeriodSelectorWidget(
+                      period: period,
+                      dateFrom: dateFrom,
+                      dateTo: dateTo,
+                      onPeriodSelected: (value) {
+                        context.read<SalesCubit>().changeReturnsPeriod(value);
+                      },
+                      onCustomRangeSelected: (from, to) {
+                        context.read<SalesCubit>().changeReturnsDateRange(
+                          dateFrom: from,
+                          dateTo: to,
+                        );
+                      },
+                    ),
+                    SizedBox(height: AppSpacing.md),
+                    ReportGroupByDropdownWidget(
+                      value: groupBy,
+                      onChanged: (value) {
+                        if (value == null) return;
+                        context.read<SalesCubit>().changeReturnsGroupBy(value);
+                      },
+                    ),
+                  ],
                 );
               },
             ),
