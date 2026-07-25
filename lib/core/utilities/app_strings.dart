@@ -133,6 +133,12 @@ class AppStrings {
   static const String noPurchaseItemMovement = 'لا توجد حركة مشتريات أصناف';
   static const String invalidPurchaseItemMovementResponse =
       'استجابة حركة مشتريات الأصناف غير صحيحة';
+  static const String purchaseReturnItemMovementTitle =
+      'حركة مرتجع المشتريات';
+  static const String noPurchaseReturnItemMovement =
+      'لا توجد حركة مرتجع مشتريات أصناف';
+  static const String invalidPurchaseReturnItemMovementResponse =
+      'استجابة حركة مرتجع المشتريات غير صحيحة';
   static const String groupByLabel = 'تجميع بواسطة';
   static const String groupByDay = 'يوم';
   static const String groupByWeek = 'أسبوع';

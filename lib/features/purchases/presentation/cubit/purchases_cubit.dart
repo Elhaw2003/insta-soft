@@ -57,6 +57,15 @@ class PurchasesCubit extends Cubit<PurchasesState> {
   final List<PurchaseItemMovementModel> _itemsMovement = [];
   PurchaseItemsMovementTotalsModel? _itemsMovementTotals;
 
+  int _returnItemsMovementPeriod = defaultPeriod;
+  String? _returnItemsMovementDateFrom;
+  String? _returnItemsMovementDateTo;
+  int _returnItemsMovementCurrentPage = 1;
+  int _returnItemsMovementLastPage = 1;
+  bool _isLoadingMoreReturnItemsMovement = false;
+  final List<PurchaseItemMovementModel> _returnItemsMovement = [];
+  PurchaseItemsMovementTotalsModel? _returnItemsMovementTotals;
+
   Future<void> loadPurchaseInvoices() async {
     _invoicesPeriod = defaultPeriod;
     _invoicesDateFrom = null;
@@ -243,6 +252,50 @@ class PurchasesCubit extends Cubit<PurchasesState> {
       append: true,
     );
     _isLoadingMoreItemsMovement = false;
+  }
+
+  Future<void> loadPurchaseReturnItemsMovement() async {
+    _returnItemsMovementPeriod = defaultPeriod;
+    _returnItemsMovementDateFrom = null;
+    _returnItemsMovementDateTo = null;
+    await _loadReturnItemsMovementInitial();
+  }
+
+  Future<void> changePurchaseReturnItemsMovementPeriod(int period) async {
+    _returnItemsMovementPeriod = period;
+    _returnItemsMovementDateFrom = null;
+    _returnItemsMovementDateTo = null;
+    await _loadReturnItemsMovementInitial();
+  }
+
+  Future<void> changePurchaseReturnItemsMovementDateRange({
+    required String dateFrom,
+    required String dateTo,
+  }) async {
+    _returnItemsMovementDateFrom = dateFrom;
+    _returnItemsMovementDateTo = dateTo;
+    await _loadReturnItemsMovementInitial();
+  }
+
+  Future<void> retryPurchaseReturnItemsMovement() =>
+      _loadReturnItemsMovementInitial();
+
+  Future<void> loadMorePurchaseReturnItemsMovement() async {
+    if (_isLoadingMoreReturnItemsMovement) return;
+    if (_returnItemsMovementCurrentPage >= _returnItemsMovementLastPage) {
+      return;
+    }
+    if (state is! PurchaseReturnItemsMovementSuccess) return;
+
+    _isLoadingMoreReturnItemsMovement = true;
+    final currentState = state as PurchaseReturnItemsMovementSuccess;
+    emit(currentState.copyWith(isLoadingMore: true));
+
+    await _fetchReturnItemsMovementPage(
+      page: _returnItemsMovementCurrentPage + 1,
+      append: true,
+    );
+    _isLoadingMoreReturnItemsMovement = false;
   }
 
   Future<void> _loadInvoicesInitial() async {
@@ -597,6 +650,94 @@ class PurchasesCubit extends Cubit<PurchasesState> {
             dateFrom: hasCustomDates ? _itemsMovementDateFrom : null,
             dateTo: hasCustomDates ? _itemsMovementDateTo : null,
             hasReachedMax: _itemsMovementCurrentPage >= _itemsMovementLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _loadReturnItemsMovementInitial() async {
+    _returnItemsMovementCurrentPage = 1;
+    _returnItemsMovement.clear();
+    _returnItemsMovementTotals = null;
+    emit(const PurchaseReturnItemsMovementLoading());
+    await _fetchReturnItemsMovementPage(page: 1, append: false);
+  }
+
+  Future<void> _fetchReturnItemsMovementPage({
+    required int page,
+    required bool append,
+  }) async {
+    final hasCustomDates =
+        _returnItemsMovementDateFrom != null &&
+        _returnItemsMovementDateFrom!.isNotEmpty &&
+        _returnItemsMovementDateTo != null &&
+        _returnItemsMovementDateTo!.isNotEmpty;
+
+    final result = await _repo.getPurchaseReturnItemsMovement(
+      period: _returnItemsMovementPeriod,
+      dateFrom: hasCustomDates ? _returnItemsMovementDateFrom : null,
+      dateTo: hasCustomDates ? _returnItemsMovementDateTo : null,
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _returnItemsMovement.isNotEmpty) {
+          emit(
+            PurchaseReturnItemsMovementSuccess(
+              items: List.unmodifiable(_returnItemsMovement),
+              totals: _returnItemsMovementTotals,
+              period: hasCustomDates ? null : _returnItemsMovementPeriod,
+              dateFrom: hasCustomDates ? _returnItemsMovementDateFrom : null,
+              dateTo: hasCustomDates ? _returnItemsMovementDateTo : null,
+              hasReachedMax:
+                  _returnItemsMovementCurrentPage >=
+                  _returnItemsMovementLastPage,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(PurchaseReturnItemsMovementFailure(failure.message));
+      },
+      (response) {
+        _returnItemsMovementCurrentPage = response.meta.currentPage;
+        _returnItemsMovementLastPage = response.meta.lastPage;
+        _returnItemsMovementTotals = response.totals;
+
+        if (append) {
+          _returnItemsMovement.addAll(response.data);
+        } else {
+          _returnItemsMovement
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_returnItemsMovement.isEmpty) {
+          emit(
+            PurchaseReturnItemsMovementEmpty(
+              totals: _returnItemsMovementTotals,
+              period: hasCustomDates ? null : _returnItemsMovementPeriod,
+              dateFrom: hasCustomDates ? _returnItemsMovementDateFrom : null,
+              dateTo: hasCustomDates ? _returnItemsMovementDateTo : null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          PurchaseReturnItemsMovementSuccess(
+            items: List.unmodifiable(_returnItemsMovement),
+            totals: _returnItemsMovementTotals,
+            period: hasCustomDates ? null : _returnItemsMovementPeriod,
+            dateFrom: hasCustomDates ? _returnItemsMovementDateFrom : null,
+            dateTo: hasCustomDates ? _returnItemsMovementDateTo : null,
+            hasReachedMax:
+                _returnItemsMovementCurrentPage >=
+                _returnItemsMovementLastPage,
             isLoadingMore: false,
           ),
         );

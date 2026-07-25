@@ -45,4 +45,13 @@ abstract class PurchasesRepo {
     int page = 1,
     int perPage = 25,
   });
+
+  Future<Either<Failure, PurchaseItemsMovementResponseModel>>
+  getPurchaseReturnItemsMovement({
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
+  });
 }

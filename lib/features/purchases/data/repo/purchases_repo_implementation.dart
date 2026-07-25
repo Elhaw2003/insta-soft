@@ -230,4 +230,51 @@ class PurchasesRepoImplementation implements PurchasesRepo {
       return Left(UnexpectedFailure(error.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, PurchaseItemsMovementResponseModel>>
+  getPurchaseReturnItemsMovement({
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
+  }) async {
+    try {
+      final hasCustomDates =
+          dateFrom != null &&
+          dateFrom.isNotEmpty &&
+          dateTo != null &&
+          dateTo.isNotEmpty;
+
+      final response = await apiConsumer.get(
+        EndPoints.purchasesReturnsItemsMovement,
+        queryParameters: {
+          if (hasCustomDates) ...{
+            'date_from': dateFrom,
+            'date_to': dateTo,
+          } else
+            'period': period,
+          'page': page,
+          'per_page': perPage,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(
+          AppStrings.invalidPurchaseReturnItemMovementResponse,
+        );
+      }
+
+      return Right(
+        PurchaseItemsMovementResponseModel.fromJson(
+          Map<String, dynamic>.from(response),
+        ),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
 }
