@@ -4,6 +4,10 @@ import 'package:insta_soft_app/core/di.dart';
 import 'package:insta_soft_app/core/routing/app_routes.dart';
 import 'package:insta_soft_app/core/routing/error_route_screen.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
+import 'package:insta_soft_app/features/accounts/data/repo/accounts_repo.dart';
+import 'package:insta_soft_app/features/accounts/presentation/cubit/accounts_cubit.dart';
+import 'package:insta_soft_app/features/accounts/presentation/view/account_trial_balance_screen.dart';
+import 'package:insta_soft_app/features/accounts/presentation/view/accounts_menu_screen.dart';
 import 'package:insta_soft_app/features/customers/data/repo/customer_balances_repo.dart';
 import 'package:insta_soft_app/features/customers/presentation/cubit/customer_balances_cubit.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/customer_account_movement_screen.dart';
@@ -95,6 +99,19 @@ class RouterGenerationConfig {
           path: AppRoutes.purchasesMenu,
           name: AppRoutes.purchasesMenu,
           builder: (context, state) => const PurchasesMenuScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.accountsMenu,
+          name: AppRoutes.accountsMenu,
+          builder: (context, state) => const AccountsMenuScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.accountsTrialBalance,
+          name: AppRoutes.accountsTrialBalance,
+          builder: (context, state) => BlocProvider(
+            create: (_) => AccountsCubit(sl<AccountsRepo>()),
+            child: const AccountTrialBalanceScreen(),
+          ),
         ),
         GoRoute(
           path: AppRoutes.purchaseInvoices,

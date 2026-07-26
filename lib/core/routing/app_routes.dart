@@ -14,6 +14,8 @@ class AppRoutes {
   static const String salesSessions = '/sales/sessions';
   static const String salesSessionDetail = '/sales/sessions/detail';
   static const String purchasesMenu = '/purchases';
+  static const String accountsMenu = '/accounts';
+  static const String accountsTrialBalance = '/accounts/trial-balance';
   static const String purchaseInvoices = '/purchases/invoices';
   static const String purchaseNet = '/purchases/net';
   static const String purchaseReturnInvoices = '/purchases/returns/invoices';

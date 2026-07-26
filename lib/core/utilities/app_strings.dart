@@ -110,6 +110,16 @@ class AppStrings {
       'استجابة تفاصيل الوردية غير صحيحة';
   static const String salesSessionDetailTitle = 'تفاصيل الوردية';
 
+  // Accounts
+  static const String accountsMenuTitle = 'الحسابات';
+  static const String noAccountReportsYet = 'لا توجد تقارير حسابات بعد';
+  static const String accountTrialBalanceTitle = 'ميزان المراجعة';
+  static const String noAccountTrialBalance = 'لا توجد بيانات لميزان المراجعة';
+  static const String invalidAccountTrialBalanceResponse =
+      'استجابة ميزان مراجعة الحسابات غير صحيحة';
+  static const String accountCode = 'كود الحساب';
+  static const String difference = 'الفرق';
+
   // Purchases
   static const String purchasesMenuTitle = 'المشتريات';
   static const String purchaseInvoicesTitle = 'إجمالي المشتريات';
