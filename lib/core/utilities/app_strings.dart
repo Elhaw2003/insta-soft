@@ -110,6 +110,43 @@ class AppStrings {
       'استجابة تفاصيل الوردية غير صحيحة';
   static const String salesSessionDetailTitle = 'تفاصيل الوردية';
 
+  // Accounts
+  static const String accountsMenuTitle = 'الحسابات';
+  static const String noAccountReportsYet = 'لا توجد تقارير حسابات بعد';
+  static const String accountTrialBalanceTitle = 'ميزان المراجعة';
+  static const String noAccountTrialBalance = 'لا توجد بيانات لميزان المراجعة';
+  static const String invalidAccountTrialBalanceResponse =
+      'استجابة ميزان مراجعة الحسابات غير صحيحة';
+  static const String accountCode = 'كود الحساب';
+  static const String difference = 'الفرق';
+  static const String accountJournalEntriesTitle = 'قيود اليومية';
+  static const String noJournalEntries = 'لا توجد قيود يومية';
+  static const String invalidJournalEntriesResponse =
+      'استجابة قيود اليومية غير صحيحة';
+  static const String journalEntryDetailsTitle = 'تفاصيل القيد';
+  static const String dailyJournalTitle = 'القيد اليومي';
+  static const String journalEntryNumber = 'رقم القيد';
+  static const String journalEntryParties = 'أطراف القيد';
+  static const String journalEntryBalanced = 'القيد متزن';
+  static const String journalEntryUnbalanced = 'القيد غير متزن';
+  static const String journalEntryLinesCount = 'عدد الأطراف';
+  static const String fromAccountPrefix = 'من حـ/';
+  static const String toAccountPrefix = 'إلى حـ/';
+  static const String emptyAmountPlaceholder = '-';
+  static const String taxReportTitle = 'تقرير الضريبة';
+  static const String invalidTaxReportResponse =
+      'استجابة تقرير الضريبة غير صحيحة';
+  static const String salesTaxSectionTitle = 'ضريبة المبيعات';
+  static const String purchasesTaxSectionTitle = 'ضريبة المشتريات';
+  static const String taxSummarySectionTitle = 'ملخص الضريبة';
+  static const String taxableBase = 'الخاضع للضريبة';
+  static const String nonTaxableBase = 'غير الخاضع للضريبة';
+  static const String salesTaxAmount = 'ضريبة المبيعات';
+  static const String purchasesTaxAmount = 'ضريبة المشتريات';
+  static const String taxableReturns = 'المرتجعات الخاضعة';
+  static const String returnsTax = 'ضريبة المرتجعات';
+  static const String taxPayable = 'الضريبة المستحقة';
+
   // Purchases
   static const String purchasesMenuTitle = 'المشتريات';
   static const String purchaseInvoicesTitle = 'إجمالي المشتريات';

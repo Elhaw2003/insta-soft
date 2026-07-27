@@ -49,6 +49,8 @@ class _HomeScreenState extends State<HomeScreen> {
         context.push(AppRoutes.salesMenu);
       case 'purchases':
         context.push(AppRoutes.purchasesMenu);
+      case 'accounts':
+        context.push(AppRoutes.accountsMenu);
       default:
         return;
     }
