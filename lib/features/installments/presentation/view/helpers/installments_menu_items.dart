@@ -1,0 +1,23 @@
+import 'package:insta_soft_app/core/routing/app_routes.dart';
+import 'package:insta_soft_app/core/utilities/app_strings.dart';
+
+/// Add a new installments report here only when its endpoint is ready.
+class InstallmentsMenuItem {
+  const InstallmentsMenuItem({
+    required this.title,
+    required this.emoji,
+    this.route,
+  });
+
+  final String title;
+  final String emoji;
+  final String? route;
+}
+
+const List<InstallmentsMenuItem> installmentsMenuItems = [
+  InstallmentsMenuItem(
+    title: AppStrings.dueInstallmentsTitle,
+    emoji: '📅',
+    route: AppRoutes.dueInstallments,
+  ),
+];

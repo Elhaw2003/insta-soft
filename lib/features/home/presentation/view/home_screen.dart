@@ -53,6 +53,8 @@ class _HomeScreenState extends State<HomeScreen> {
         context.push(AppRoutes.purchasesMenu);
       case 'accounts':
         context.push(AppRoutes.accountsMenu);
+      case 'installments':
+        context.push(AppRoutes.installmentsMenu);
       default:
         return;
     }
@@ -71,9 +73,7 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              HomeHeaderWidget(
-                onLogoutPressed: _showLogoutConfirmationDialog,
-              ),
+              HomeHeaderWidget(onLogoutPressed: _showLogoutConfirmationDialog),
               SizedBox(height: AppSpacing.lg),
               HomeSearchFieldWidget(
                 controller: _searchController,

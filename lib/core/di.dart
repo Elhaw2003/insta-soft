@@ -16,6 +16,8 @@ import 'package:insta_soft_app/features/customers/data/repo/customer_balances_re
 import 'package:insta_soft_app/features/customers/data/repo/customer_balances_repo_implementation.dart';
 import 'package:insta_soft_app/features/home/data/repo/home_repo.dart';
 import 'package:insta_soft_app/features/home/data/repo/home_repo_implementation.dart';
+import 'package:insta_soft_app/features/installments/data/repo/installments_repo.dart';
+import 'package:insta_soft_app/features/installments/data/repo/installments_repo_implementation.dart';
 import 'package:insta_soft_app/features/purchases/data/repo/purchases_repo.dart';
 import 'package:insta_soft_app/features/purchases/data/repo/purchases_repo_implementation.dart';
 import 'package:insta_soft_app/features/sales/data/repo/sales_repo.dart';
@@ -48,8 +50,7 @@ Future<void> initiateGetIt() async {
 
   // Repositories
   sl.registerLazySingleton<AuthRepo>(
-    () =>
-        AuthRepoImplementation(apiConsumer: sl(), secureStorageCaching: sl()),
+    () => AuthRepoImplementation(apiConsumer: sl(), secureStorageCaching: sl()),
   );
   sl.registerLazySingleton<HomeRepo>(
     () => HomeRepoImplementation(apiConsumer: sl()),
@@ -68,5 +69,8 @@ Future<void> initiateGetIt() async {
   );
   sl.registerLazySingleton<AccountsRepo>(
     () => AccountsRepoImplementation(apiConsumer: sl()),
+  );
+  sl.registerLazySingleton<InstallmentsRepo>(
+    () => InstallmentsRepoImplementation(apiConsumer: sl()),
   );
 }

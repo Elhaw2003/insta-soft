@@ -157,6 +157,25 @@ class AppStrings {
   static const String returnsTax = 'ضريبة المرتجعات';
   static const String taxPayable = 'الضريبة المستحقة';
 
+  // Installments
+  static const String installmentsMenuTitle = 'التقسيط';
+  static const String noInstallmentReportsYet = 'لا توجد تقارير تقسيط بعد';
+  static const String dueInstallmentsTitle = 'الأقساط المستحقة';
+  static const String noDueInstallments = 'لا توجد أقساط مستحقة حالياً';
+  static const String invalidDueInstallmentsResponse =
+      'استجابة الأقساط المستحقة غير صحيحة';
+  static const String amountToCollect = 'المطلوب تحصيله';
+  static const String installmentsCount = 'عدد الأقساط';
+  static const String installmentsAmountSum = 'إجمالي قيمة الأقساط';
+  static const String installmentsUnit = 'أقساط';
+  static const String contractNumberPrefix = 'عقد #';
+  static const String installmentNumberPrefix = 'القسط رقم ';
+  static const String dueDateLabel = 'تاريخ الاستحقاق';
+  static const String installmentAmount = 'قيمة القسط';
+  static const String remainingAmount = 'المتبقي';
+  static const String paidProgressPrefix = 'تم سداد';
+  static const String notPaidYet = 'لم يتم السداد';
+
   // Purchases
   static const String purchasesMenuTitle = 'المشتريات';
   static const String purchaseInvoicesTitle = 'إجمالي المشتريات';
@@ -182,8 +201,7 @@ class AppStrings {
   static const String noPurchaseItemMovement = 'لا توجد حركة مشتريات أصناف';
   static const String invalidPurchaseItemMovementResponse =
       'استجابة حركة مشتريات الأصناف غير صحيحة';
-  static const String purchaseReturnItemMovementTitle =
-      'حركة مرتجع المشتريات';
+  static const String purchaseReturnItemMovementTitle = 'حركة مرتجع المشتريات';
   static const String noPurchaseReturnItemMovement =
       'لا توجد حركة مرتجع مشتريات أصناف';
   static const String invalidPurchaseReturnItemMovementResponse =

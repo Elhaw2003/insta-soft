@@ -30,6 +30,10 @@ import 'package:insta_soft_app/features/customers/presentation/view/helpers/cust
 import 'package:insta_soft_app/features/home/data/repo/home_repo.dart';
 import 'package:insta_soft_app/features/home/presentation/cubit/home_cubit.dart';
 import 'package:insta_soft_app/features/home/presentation/view/home_screen.dart';
+import 'package:insta_soft_app/features/installments/data/repo/installments_repo.dart';
+import 'package:insta_soft_app/features/installments/presentation/cubit/installments_cubit.dart';
+import 'package:insta_soft_app/features/installments/presentation/view/due_installments_screen.dart';
+import 'package:insta_soft_app/features/installments/presentation/view/installments_menu_screen.dart';
 import 'package:insta_soft_app/features/auth/presentation/view/login_screen.dart';
 import 'package:insta_soft_app/features/purchases/data/repo/purchases_repo.dart';
 import 'package:insta_soft_app/features/purchases/presentation/cubit/purchases_cubit.dart';
@@ -111,6 +115,19 @@ class RouterGenerationConfig {
           path: AppRoutes.accountsMenu,
           name: AppRoutes.accountsMenu,
           builder: (context, state) => const AccountsMenuScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.installmentsMenu,
+          name: AppRoutes.installmentsMenu,
+          builder: (context, state) => const InstallmentsMenuScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.dueInstallments,
+          name: AppRoutes.dueInstallments,
+          builder: (context, state) => BlocProvider(
+            create: (_) => InstallmentsCubit(sl<InstallmentsRepo>()),
+            child: const DueInstallmentsScreen(),
+          ),
         ),
         GoRoute(
           path: AppRoutes.accountsTrialBalance,
@@ -353,10 +370,7 @@ class RouterGenerationConfig {
           builder: (context, state) {
             final args = state.extra is SupplierLifecycleArgs
                 ? state.extra as SupplierLifecycleArgs
-                : const SupplierLifecycleArgs(
-                    supplierCode: '',
-                    itemCode: '',
-                  );
+                : const SupplierLifecycleArgs(supplierCode: '', itemCode: '');
             return BlocProvider(
               create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
               child: SupplierLifecycleScreen(args: args),
@@ -487,10 +501,7 @@ class RouterGenerationConfig {
           builder: (context, state) {
             final args = state.extra is CustomerLifecycleArgs
                 ? state.extra as CustomerLifecycleArgs
-                : const CustomerLifecycleArgs(
-                    customerCode: '',
-                    itemCode: '',
-                  );
+                : const CustomerLifecycleArgs(customerCode: '', itemCode: '');
             return BlocProvider(
               create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
               child: CustomerLifecycleScreen(args: args),
