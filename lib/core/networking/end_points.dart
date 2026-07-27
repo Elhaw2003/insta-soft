@@ -4,6 +4,7 @@ class EndPoints {
   static String get baseUrl => "http://192.168.1.49:8000//api/";
 
   static const String login = 'login';
+  static const String logout = 'logout';
   static const String reportsCatalog = 'reports/catalog';
   static const String customerBalances = 'reports/customers/balances';
   static const String customerDebtors = 'reports/customers/balances/debtors';

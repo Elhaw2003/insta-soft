@@ -12,6 +12,8 @@ import 'package:insta_soft_app/features/accounts/presentation/view/accounts_menu
 import 'package:insta_soft_app/features/accounts/presentation/view/journal_entries_screen.dart';
 import 'package:insta_soft_app/features/accounts/presentation/view/journal_entry_detail_screen.dart';
 import 'package:insta_soft_app/features/accounts/presentation/view/tax_report_screen.dart';
+import 'package:insta_soft_app/features/auth/data/repo/auth_repo.dart';
+import 'package:insta_soft_app/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:insta_soft_app/features/customers/data/repo/customer_balances_repo.dart';
 import 'package:insta_soft_app/features/customers/presentation/cubit/customer_balances_cubit.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/customer_account_movement_screen.dart';
@@ -28,9 +30,7 @@ import 'package:insta_soft_app/features/customers/presentation/view/helpers/cust
 import 'package:insta_soft_app/features/home/data/repo/home_repo.dart';
 import 'package:insta_soft_app/features/home/presentation/cubit/home_cubit.dart';
 import 'package:insta_soft_app/features/home/presentation/view/home_screen.dart';
-import 'package:insta_soft_app/features/login/data/repo/login_repo.dart';
-import 'package:insta_soft_app/features/login/presentation/cubit/login_cubit.dart';
-import 'package:insta_soft_app/features/login/presentation/view/login_screen.dart';
+import 'package:insta_soft_app/features/auth/presentation/view/login_screen.dart';
 import 'package:insta_soft_app/features/purchases/data/repo/purchases_repo.dart';
 import 'package:insta_soft_app/features/purchases/presentation/cubit/purchases_cubit.dart';
 import 'package:insta_soft_app/features/purchases/presentation/view/purchase_invoices_screen.dart';
@@ -72,15 +72,18 @@ class RouterGenerationConfig {
           path: AppRoutes.login,
           name: AppRoutes.login,
           builder: (context, state) => BlocProvider(
-            create: (_) => LoginCubit(sl<LoginRepo>()),
+            create: (_) => AuthCubit(sl<AuthRepo>()),
             child: const LoginScreen(),
           ),
         ),
         GoRoute(
           path: AppRoutes.home,
           name: AppRoutes.home,
-          builder: (context, state) => BlocProvider(
-            create: (_) => HomeCubit(sl<HomeRepo>()),
+          builder: (context, state) => MultiBlocProvider(
+            providers: [
+              BlocProvider(create: (_) => HomeCubit(sl<HomeRepo>())),
+              BlocProvider(create: (_) => AuthCubit(sl<AuthRepo>())),
+            ],
             child: const HomeScreen(),
           ),
         ),

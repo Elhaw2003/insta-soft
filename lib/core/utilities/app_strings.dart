@@ -11,6 +11,16 @@ class AppStrings {
   static const String forgotPassword = 'نسيت كلمة المرور؟';
   static const String login = 'تسجيل الدخول';
   static const String loginSuccess = 'تم تسجيل الدخول بنجاح';
+  static const String invalidLoginResponse = 'استجابة تسجيل الدخول غير صحيحة';
+  static const String incompleteLoginData = 'بيانات تسجيل الدخول غير مكتملة';
+  static const String logout = 'تسجيل الخروج';
+  static const String logoutSuccess = 'تم تسجيل الخروج بنجاح';
+  static const String invalidLogoutResponse = 'استجابة تسجيل الخروج غير صحيحة';
+  static const String logoutConfirmationTitle = 'تأكيد تسجيل الخروج';
+  static const String logoutConfirmationMessage =
+      'هل أنت متأكد من تسجيل الخروج؟';
+  static const String cancel = 'إلغاء';
+  static const String confirm = 'تأكيد';
   static const String unexpectedError = 'حدث خطأ غير متوقع';
   static const String invalidCredentials =
       'اسم المستخدم أو كلمة المرور غير صحيحة';
