@@ -133,6 +133,19 @@ class AppStrings {
   static const String fromAccountPrefix = 'من حـ/';
   static const String toAccountPrefix = 'إلى حـ/';
   static const String emptyAmountPlaceholder = '-';
+  static const String taxReportTitle = 'تقرير الضريبة';
+  static const String invalidTaxReportResponse =
+      'استجابة تقرير الضريبة غير صحيحة';
+  static const String salesTaxSectionTitle = 'ضريبة المبيعات';
+  static const String purchasesTaxSectionTitle = 'ضريبة المشتريات';
+  static const String taxSummarySectionTitle = 'ملخص الضريبة';
+  static const String taxableBase = 'الخاضع للضريبة';
+  static const String nonTaxableBase = 'غير الخاضع للضريبة';
+  static const String salesTaxAmount = 'ضريبة المبيعات';
+  static const String purchasesTaxAmount = 'ضريبة المشتريات';
+  static const String taxableReturns = 'المرتجعات الخاضعة';
+  static const String returnsTax = 'ضريبة المرتجعات';
+  static const String taxPayable = 'الضريبة المستحقة';
 
   // Purchases
   static const String purchasesMenuTitle = 'المشتريات';

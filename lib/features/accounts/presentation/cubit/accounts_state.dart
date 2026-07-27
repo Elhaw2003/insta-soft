@@ -165,3 +165,44 @@ class JournalEntriesFailure extends AccountsState {
   @override
   List<Object?> get props => [message];
 }
+
+class TaxReportLoading extends AccountsState {
+  const TaxReportLoading({
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [period, dateFrom, dateTo];
+}
+
+class TaxReportSuccess extends AccountsState {
+  const TaxReportSuccess({
+    required this.report,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final TaxReportModel report;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [report, period, dateFrom, dateTo];
+}
+
+class TaxReportFailure extends AccountsState {
+  const TaxReportFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}

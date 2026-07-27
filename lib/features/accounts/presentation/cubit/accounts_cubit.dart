@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:insta_soft_app/features/accounts/data/models/account_trial_balance_model.dart';
 import 'package:insta_soft_app/features/accounts/data/models/account_trial_balance_response_model.dart';
 import 'package:insta_soft_app/features/accounts/data/models/journal_entry_model.dart';
+import 'package:insta_soft_app/features/accounts/data/models/tax_report_model.dart';
 import 'package:insta_soft_app/features/accounts/data/repo/accounts_repo.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_period_helper.dart';
 
@@ -32,6 +33,10 @@ class AccountsCubit extends Cubit<AccountsState> {
   int _journalEntriesLastPage = 1;
   bool _isLoadingMoreJournalEntries = false;
   final List<JournalEntryModel> _journalEntries = [];
+
+  int _taxReportPeriod = defaultPeriod;
+  String? _taxReportDateFrom;
+  String? _taxReportDateTo;
 
   Future<void> loadAccountTrialBalance() async {
     _trialBalancePeriod = defaultPeriod;
@@ -113,6 +118,65 @@ class AccountsCubit extends Cubit<AccountsState> {
       append: true,
     );
     _isLoadingMoreJournalEntries = false;
+  }
+
+  Future<void> loadTaxReport() async {
+    _taxReportPeriod = defaultPeriod;
+    _taxReportDateFrom = null;
+    _taxReportDateTo = null;
+    await _fetchTaxReport();
+  }
+
+  Future<void> changeTaxPeriod(int period) async {
+    _taxReportPeriod = period;
+    _taxReportDateFrom = null;
+    _taxReportDateTo = null;
+    await _fetchTaxReport();
+  }
+
+  Future<void> changeTaxDateRange({
+    required String dateFrom,
+    required String dateTo,
+  }) async {
+    _taxReportDateFrom = dateFrom;
+    _taxReportDateTo = dateTo;
+    await _fetchTaxReport();
+  }
+
+  Future<void> retryTaxReport() => _fetchTaxReport();
+
+  Future<void> _fetchTaxReport() async {
+    final hasCustomDates =
+        _taxReportDateFrom != null &&
+        _taxReportDateFrom!.isNotEmpty &&
+        _taxReportDateTo != null &&
+        _taxReportDateTo!.isNotEmpty;
+
+    emit(
+      TaxReportLoading(
+        period: hasCustomDates ? null : _taxReportPeriod,
+        dateFrom: hasCustomDates ? _taxReportDateFrom : null,
+        dateTo: hasCustomDates ? _taxReportDateTo : null,
+      ),
+    );
+
+    final result = await _repo.getTaxReport(
+      period: _taxReportPeriod,
+      dateFrom: hasCustomDates ? _taxReportDateFrom : null,
+      dateTo: hasCustomDates ? _taxReportDateTo : null,
+    );
+
+    result.fold(
+      (failure) => emit(TaxReportFailure(failure.message)),
+      (response) => emit(
+        TaxReportSuccess(
+          report: response.data,
+          period: hasCustomDates ? null : _taxReportPeriod,
+          dateFrom: hasCustomDates ? _taxReportDateFrom : null,
+          dateTo: hasCustomDates ? _taxReportDateTo : null,
+        ),
+      ),
+    );
   }
 
   Future<void> _loadTrialBalanceInitial() async {

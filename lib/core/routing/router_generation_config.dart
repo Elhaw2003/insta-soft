@@ -11,6 +11,7 @@ import 'package:insta_soft_app/features/accounts/presentation/view/account_trial
 import 'package:insta_soft_app/features/accounts/presentation/view/accounts_menu_screen.dart';
 import 'package:insta_soft_app/features/accounts/presentation/view/journal_entries_screen.dart';
 import 'package:insta_soft_app/features/accounts/presentation/view/journal_entry_detail_screen.dart';
+import 'package:insta_soft_app/features/accounts/presentation/view/tax_report_screen.dart';
 import 'package:insta_soft_app/features/customers/data/repo/customer_balances_repo.dart';
 import 'package:insta_soft_app/features/customers/presentation/cubit/customer_balances_cubit.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/customer_account_movement_screen.dart';
@@ -122,6 +123,14 @@ class RouterGenerationConfig {
           builder: (context, state) => BlocProvider(
             create: (_) => AccountsCubit(sl<AccountsRepo>()),
             child: const JournalEntriesScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.accountsTax,
+          name: AppRoutes.accountsTax,
+          builder: (context, state) => BlocProvider(
+            create: (_) => AccountsCubit(sl<AccountsRepo>()),
+            child: const TaxReportScreen(),
           ),
         ),
         GoRoute(
