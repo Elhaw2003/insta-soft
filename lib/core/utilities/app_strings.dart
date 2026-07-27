@@ -119,6 +119,20 @@ class AppStrings {
       'استجابة ميزان مراجعة الحسابات غير صحيحة';
   static const String accountCode = 'كود الحساب';
   static const String difference = 'الفرق';
+  static const String accountJournalEntriesTitle = 'قيود اليومية';
+  static const String noJournalEntries = 'لا توجد قيود يومية';
+  static const String invalidJournalEntriesResponse =
+      'استجابة قيود اليومية غير صحيحة';
+  static const String journalEntryDetailsTitle = 'تفاصيل القيد';
+  static const String dailyJournalTitle = 'القيد اليومي';
+  static const String journalEntryNumber = 'رقم القيد';
+  static const String journalEntryParties = 'أطراف القيد';
+  static const String journalEntryBalanced = 'القيد متزن';
+  static const String journalEntryUnbalanced = 'القيد غير متزن';
+  static const String journalEntryLinesCount = 'عدد الأطراف';
+  static const String fromAccountPrefix = 'من حـ/';
+  static const String toAccountPrefix = 'إلى حـ/';
+  static const String emptyAmountPlaceholder = '-';
 
   // Purchases
   static const String purchasesMenuTitle = 'المشتريات';

@@ -91,3 +91,77 @@ class AccountTrialBalanceFailure extends AccountsState {
   @override
   List<Object?> get props => [message];
 }
+
+class JournalEntriesLoading extends AccountsState {
+  const JournalEntriesLoading();
+}
+
+class JournalEntriesSuccess extends AccountsState {
+  const JournalEntriesSuccess({
+    required this.entries,
+    required this.hasReachedMax,
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+    this.isLoadingMore = false,
+  });
+
+  final List<JournalEntryModel> entries;
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  JournalEntriesSuccess copyWith({
+    List<JournalEntryModel>? entries,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+  }) {
+    return JournalEntriesSuccess(
+      entries: entries ?? this.entries,
+      period: period ?? this.period,
+      dateFrom: dateFrom ?? this.dateFrom,
+      dateTo: dateTo ?? this.dateTo,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    entries,
+    period,
+    dateFrom,
+    dateTo,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class JournalEntriesEmpty extends AccountsState {
+  const JournalEntriesEmpty({
+    this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final int? period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [period, dateFrom, dateTo];
+}
+
+class JournalEntriesFailure extends AccountsState {
+  const JournalEntriesFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}

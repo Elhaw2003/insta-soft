@@ -6,6 +6,7 @@ import 'package:insta_soft_app/core/networking/api_consumer.dart';
 import 'package:insta_soft_app/core/networking/end_points.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/accounts/data/models/account_trial_balance_response_model.dart';
+import 'package:insta_soft_app/features/accounts/data/models/journal_entries_response_model.dart';
 import 'package:insta_soft_app/features/accounts/data/repo/accounts_repo.dart';
 
 class AccountsRepoImplementation implements AccountsRepo {
@@ -48,6 +49,50 @@ class AccountsRepoImplementation implements AccountsRepo {
 
       return Right(
         AccountTrialBalanceResponseModel.fromJson(
+          Map<String, dynamic>.from(response),
+        ),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, JournalEntriesResponseModel>> getJournalEntries({
+    int period = 4,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
+  }) async {
+    try {
+      final hasCustomDates =
+          dateFrom != null &&
+          dateFrom.isNotEmpty &&
+          dateTo != null &&
+          dateTo.isNotEmpty;
+
+      final response = await apiConsumer.get(
+        EndPoints.accountsJournalEntries,
+        queryParameters: {
+          if (hasCustomDates) ...{
+            'date_from': dateFrom,
+            'date_to': dateTo,
+          } else
+            'period': period,
+          'page': page,
+          'per_page': perPage,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidJournalEntriesResponse);
+      }
+
+      return Right(
+        JournalEntriesResponseModel.fromJson(
           Map<String, dynamic>.from(response),
         ),
       );

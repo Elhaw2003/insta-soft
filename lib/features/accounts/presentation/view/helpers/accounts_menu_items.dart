@@ -20,4 +20,9 @@ const List<AccountsMenuItem> accountsMenuItems = [
     emoji: '⚖️',
     route: AppRoutes.accountsTrialBalance,
   ),
+  AccountsMenuItem(
+    title: AppStrings.accountJournalEntriesTitle,
+    emoji: '📘',
+    route: AppRoutes.accountsJournalEntries,
+  ),
 ];

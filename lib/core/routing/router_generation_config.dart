@@ -5,9 +5,12 @@ import 'package:insta_soft_app/core/routing/app_routes.dart';
 import 'package:insta_soft_app/core/routing/error_route_screen.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/accounts/data/repo/accounts_repo.dart';
+import 'package:insta_soft_app/features/accounts/data/models/journal_entry_model.dart';
 import 'package:insta_soft_app/features/accounts/presentation/cubit/accounts_cubit.dart';
 import 'package:insta_soft_app/features/accounts/presentation/view/account_trial_balance_screen.dart';
 import 'package:insta_soft_app/features/accounts/presentation/view/accounts_menu_screen.dart';
+import 'package:insta_soft_app/features/accounts/presentation/view/journal_entries_screen.dart';
+import 'package:insta_soft_app/features/accounts/presentation/view/journal_entry_detail_screen.dart';
 import 'package:insta_soft_app/features/customers/data/repo/customer_balances_repo.dart';
 import 'package:insta_soft_app/features/customers/presentation/cubit/customer_balances_cubit.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/customer_account_movement_screen.dart';
@@ -112,6 +115,29 @@ class RouterGenerationConfig {
             create: (_) => AccountsCubit(sl<AccountsRepo>()),
             child: const AccountTrialBalanceScreen(),
           ),
+        ),
+        GoRoute(
+          path: AppRoutes.accountsJournalEntries,
+          name: AppRoutes.accountsJournalEntries,
+          builder: (context, state) => BlocProvider(
+            create: (_) => AccountsCubit(sl<AccountsRepo>()),
+            child: const JournalEntriesScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.accountJournalEntryDetail,
+          name: AppRoutes.accountJournalEntryDetail,
+          builder: (context, state) {
+            final entry = state.extra is JournalEntryModel
+                ? state.extra as JournalEntryModel
+                : const JournalEntryModel(
+                    entryCode: '',
+                    entryType: '',
+                    entryDatetime: '',
+                    lines: [],
+                  );
+            return JournalEntryDetailScreen(entry: entry);
+          },
         ),
         GoRoute(
           path: AppRoutes.purchaseInvoices,

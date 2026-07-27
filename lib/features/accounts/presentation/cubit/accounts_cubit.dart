@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:insta_soft_app/features/accounts/data/models/account_trial_balance_model.dart';
 import 'package:insta_soft_app/features/accounts/data/models/account_trial_balance_response_model.dart';
+import 'package:insta_soft_app/features/accounts/data/models/journal_entry_model.dart';
 import 'package:insta_soft_app/features/accounts/data/repo/accounts_repo.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_period_helper.dart';
 
@@ -23,6 +24,14 @@ class AccountsCubit extends Cubit<AccountsState> {
   bool _isLoadingMoreTrialBalance = false;
   final List<AccountTrialBalanceModel> _trialBalances = [];
   AccountTrialBalanceTotalsModel? _trialBalanceTotals;
+
+  int _journalEntriesPeriod = defaultPeriod;
+  String? _journalEntriesDateFrom;
+  String? _journalEntriesDateTo;
+  int _journalEntriesCurrentPage = 1;
+  int _journalEntriesLastPage = 1;
+  bool _isLoadingMoreJournalEntries = false;
+  final List<JournalEntryModel> _journalEntries = [];
 
   Future<void> loadAccountTrialBalance() async {
     _trialBalancePeriod = defaultPeriod;
@@ -63,6 +72,47 @@ class AccountsCubit extends Cubit<AccountsState> {
       append: true,
     );
     _isLoadingMoreTrialBalance = false;
+  }
+
+  Future<void> loadJournalEntries() async {
+    _journalEntriesPeriod = defaultPeriod;
+    _journalEntriesDateFrom = null;
+    _journalEntriesDateTo = null;
+    await _loadJournalEntriesInitial();
+  }
+
+  Future<void> changeJournalEntriesPeriod(int period) async {
+    _journalEntriesPeriod = period;
+    _journalEntriesDateFrom = null;
+    _journalEntriesDateTo = null;
+    await _loadJournalEntriesInitial();
+  }
+
+  Future<void> changeJournalEntriesDateRange({
+    required String dateFrom,
+    required String dateTo,
+  }) async {
+    _journalEntriesDateFrom = dateFrom;
+    _journalEntriesDateTo = dateTo;
+    await _loadJournalEntriesInitial();
+  }
+
+  Future<void> retryJournalEntries() => _loadJournalEntriesInitial();
+
+  Future<void> loadMoreJournalEntries() async {
+    if (_isLoadingMoreJournalEntries) return;
+    if (_journalEntriesCurrentPage >= _journalEntriesLastPage) return;
+    if (state is! JournalEntriesSuccess) return;
+
+    _isLoadingMoreJournalEntries = true;
+    final currentState = state as JournalEntriesSuccess;
+    emit(currentState.copyWith(isLoadingMore: true));
+
+    await _fetchJournalEntriesPage(
+      page: _journalEntriesCurrentPage + 1,
+      append: true,
+    );
+    _isLoadingMoreJournalEntries = false;
   }
 
   Future<void> _loadTrialBalanceInitial() async {
@@ -145,6 +195,87 @@ class AccountsCubit extends Cubit<AccountsState> {
             dateFrom: hasCustomDates ? _trialBalanceDateFrom : null,
             dateTo: hasCustomDates ? _trialBalanceDateTo : null,
             hasReachedMax: _trialBalanceCurrentPage >= _trialBalanceLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _loadJournalEntriesInitial() async {
+    _journalEntriesCurrentPage = 1;
+    _journalEntries.clear();
+    emit(const JournalEntriesLoading());
+    await _fetchJournalEntriesPage(page: 1, append: false);
+  }
+
+  Future<void> _fetchJournalEntriesPage({
+    required int page,
+    required bool append,
+  }) async {
+    final hasCustomDates =
+        _journalEntriesDateFrom != null &&
+        _journalEntriesDateFrom!.isNotEmpty &&
+        _journalEntriesDateTo != null &&
+        _journalEntriesDateTo!.isNotEmpty;
+
+    final result = await _repo.getJournalEntries(
+      period: _journalEntriesPeriod,
+      dateFrom: hasCustomDates ? _journalEntriesDateFrom : null,
+      dateTo: hasCustomDates ? _journalEntriesDateTo : null,
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _journalEntries.isNotEmpty) {
+          emit(
+            JournalEntriesSuccess(
+              entries: List.unmodifiable(_journalEntries),
+              period: hasCustomDates ? null : _journalEntriesPeriod,
+              dateFrom: hasCustomDates ? _journalEntriesDateFrom : null,
+              dateTo: hasCustomDates ? _journalEntriesDateTo : null,
+              hasReachedMax:
+                  _journalEntriesCurrentPage >= _journalEntriesLastPage,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(JournalEntriesFailure(failure.message));
+      },
+      (response) {
+        _journalEntriesCurrentPage = response.meta.currentPage;
+        _journalEntriesLastPage = response.meta.lastPage;
+
+        if (append) {
+          _journalEntries.addAll(response.entries);
+        } else {
+          _journalEntries
+            ..clear()
+            ..addAll(response.entries);
+        }
+
+        if (_journalEntries.isEmpty) {
+          emit(
+            JournalEntriesEmpty(
+              period: hasCustomDates ? null : _journalEntriesPeriod,
+              dateFrom: hasCustomDates ? _journalEntriesDateFrom : null,
+              dateTo: hasCustomDates ? _journalEntriesDateTo : null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          JournalEntriesSuccess(
+            entries: List.unmodifiable(_journalEntries),
+            period: hasCustomDates ? null : _journalEntriesPeriod,
+            dateFrom: hasCustomDates ? _journalEntriesDateFrom : null,
+            dateTo: hasCustomDates ? _journalEntriesDateTo : null,
+            hasReachedMax:
+                _journalEntriesCurrentPage >= _journalEntriesLastPage,
             isLoadingMore: false,
           ),
         );
