@@ -8,6 +8,7 @@ import 'package:insta_soft_app/core/theme/sizes/app_durations.dart';
 import 'package:insta_soft_app/core/theme/sizes/app_spacing.dart';
 import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
+import 'package:insta_soft_app/features/auth/presentation/cubit/auth_cubit.dart';
 import 'package:insta_soft_app/features/home/data/models/reports_catalog_model.dart';
 import 'package:insta_soft_app/features/home/presentation/cubit/home_cubit.dart';
 import 'package:insta_soft_app/features/home/presentation/cubit/home_state.dart';
@@ -15,6 +16,7 @@ import 'package:insta_soft_app/features/home/presentation/view/widgets/home_empt
 import 'package:insta_soft_app/features/home/presentation/view/widgets/home_groups_grid_widget.dart';
 import 'package:insta_soft_app/features/home/presentation/view/widgets/home_header_widget.dart';
 import 'package:insta_soft_app/features/home/presentation/view/widgets/home_search_field_widget.dart';
+import 'package:insta_soft_app/features/home/presentation/view/widgets/logout_confirmation_dialog.dart';
 import 'package:insta_soft_app/features/home/presentation/view/widgets/shimmer/home_grid_shimmer.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -69,7 +71,9 @@ class _HomeScreenState extends State<HomeScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const HomeHeaderWidget(),
+              HomeHeaderWidget(
+                onLogoutPressed: _showLogoutConfirmationDialog,
+              ),
               SizedBox(height: AppSpacing.lg),
               HomeSearchFieldWidget(
                 controller: _searchController,
@@ -131,10 +135,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return const SizedBox.shrink();
   }
 
-  Widget _buildErrorContent({
-    required Key key,
-    required String message,
-  }) {
+  Widget _buildErrorContent({required Key key, required String message}) {
     return Center(
       key: key,
       child: Column(
@@ -152,6 +153,38 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
         ],
       ),
+    );
+  }
+
+  Future<void> _showLogoutConfirmationDialog() async {
+    final authCubit = context.read<AuthCubit>();
+
+    await showGeneralDialog<void>(
+      context: context,
+      barrierDismissible: true,
+      barrierLabel: AppStrings.logout,
+      barrierColor: AppColors.black.withValues(alpha: 0.45),
+      transitionDuration: const Duration(milliseconds: 280),
+      pageBuilder: (context, animation, secondaryAnimation) {
+        return BlocProvider.value(
+          value: authCubit,
+          child: const LogoutConfirmationDialog(),
+        );
+      },
+      transitionBuilder: (context, animation, secondaryAnimation, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: Curves.easeOutCubic,
+          reverseCurve: Curves.easeInCubic,
+        );
+        return FadeTransition(
+          opacity: curved,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.92, end: 1).animate(curved),
+            child: child,
+          ),
+        );
+      },
     );
   }
 }

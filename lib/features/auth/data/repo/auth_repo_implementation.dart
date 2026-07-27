@@ -5,12 +5,13 @@ import 'package:insta_soft_app/core/errors/failure_mapper.dart';
 import 'package:insta_soft_app/core/helper/cache/secure_storage_caching.dart';
 import 'package:insta_soft_app/core/networking/api_consumer.dart';
 import 'package:insta_soft_app/core/networking/end_points.dart';
-import 'package:insta_soft_app/features/login/data/models/login_request_model.dart';
-import 'package:insta_soft_app/features/login/data/models/login_response_model.dart';
-import 'package:insta_soft_app/features/login/data/repo/login_repo.dart';
+import 'package:insta_soft_app/core/utilities/app_strings.dart';
+import 'package:insta_soft_app/features/auth/data/repo/auth_repo.dart';
+import 'package:insta_soft_app/features/auth/data/models/login_request_model.dart';
+import 'package:insta_soft_app/features/auth/data/models/login_response_model.dart';
 
-class LoginRepoImplementation implements LoginRepo {
-  LoginRepoImplementation({
+class AuthRepoImplementation implements AuthRepo {
+  AuthRepoImplementation({
     required this.apiConsumer,
     required this.secureStorageCaching,
   });
@@ -29,19 +30,44 @@ class LoginRepoImplementation implements LoginRepo {
       );
 
       if (response is! Map) {
-        throw ServerException('استجابة تسجيل الدخول غير صحيحة');
+        throw ServerException(AppStrings.invalidLoginResponse);
       }
 
       final responseMap = Map<String, dynamic>.from(response);
       final data = responseMap['data'];
       if (data is! Map) {
-        throw ServerException('بيانات تسجيل الدخول غير مكتملة');
+        throw ServerException(AppStrings.incompleteLoginData);
       }
+
       final loginResponseModel = LoginResponseModel.fromJson(
-        data as Map<String, dynamic>,
+        Map<String, dynamic>.from(data),
       );
       await secureStorageCaching.saveToken(loginResponseModel.token);
       return Right(loginResponseModel);
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, String>> logout() async {
+    try {
+      final response = await apiConsumer.post(EndPoints.logout, data: {});
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidLogoutResponse);
+      }
+
+      final responseMap = Map<String, dynamic>.from(response);
+      final message = responseMap['message']?.toString();
+      if (message == null || message.isEmpty) {
+        throw ServerException(AppStrings.invalidLogoutResponse);
+      }
+
+      await secureStorageCaching.deleteToken();
+      return Right(message);
     } on AppException catch (exception) {
       return Left(mapExceptionToFailure(exception));
     } catch (error) {

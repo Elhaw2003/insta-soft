@@ -7,13 +7,13 @@ import 'package:insta_soft_app/core/theme/sizes/app_radius.dart';
 import 'package:insta_soft_app/core/theme/sizes/app_spacing.dart';
 import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
-import 'package:insta_soft_app/features/login/data/models/login_request_model.dart';
-import 'package:insta_soft_app/features/login/presentation/cubit/login_cubit.dart';
-import 'package:insta_soft_app/features/login/presentation/cubit/login_state.dart';
-import 'package:insta_soft_app/features/login/presentation/view/widgets/login_footer_widget.dart';
-import 'package:insta_soft_app/features/login/presentation/view/widgets/login_form_fields_widget.dart';
-import 'package:insta_soft_app/features/login/presentation/view/widgets/login_header_widget.dart';
-import 'package:insta_soft_app/features/login/presentation/view/widgets/login_actions_widget.dart';
+import 'package:insta_soft_app/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:insta_soft_app/features/auth/presentation/cubit/auth_state.dart';
+import 'package:insta_soft_app/features/auth/data/models/login_request_model.dart';
+import 'package:insta_soft_app/features/auth/presentation/view/widgets/login_actions_widget.dart';
+import 'package:insta_soft_app/features/auth/presentation/view/widgets/login_footer_widget.dart';
+import 'package:insta_soft_app/features/auth/presentation/view/widgets/login_form_fields_widget.dart';
+import 'package:insta_soft_app/features/auth/presentation/view/widgets/login_header_widget.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -44,7 +44,11 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _onLoginPressed() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
-    await context.read<LoginCubit>().login(
+    if (mounted) {
+      setState(() => _loginErrorMessage = null);
+    }
+
+    await context.read<AuthCubit>().login(
       LoginRequestModel(
         userName: _userNameController.text.trim(),
         password: _passwordController.text.trim(),
@@ -70,12 +74,12 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return BlocConsumer<LoginCubit, LoginState>(
+    return BlocConsumer<AuthCubit, AuthState>(
       listener: (context, state) {
-        if (state is LoginFailure) {
+        if (state is AuthLoginFailure) {
           if (mounted) setState(() => _loginErrorMessage = state.message);
         }
-        if (state is LoginSuccess) {
+        if (state is AuthLoginSuccess) {
           context.go(AppRoutes.home);
         }
       },
@@ -113,7 +117,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     LoginActionsWidget(
                       onLoginPressed: _onLoginPressed,
                       onForgotPasswordPressed: _onForgotPasswordPressed,
-                      isLoading: state is LoginLoading,
+                      isLoading: state is AuthLoginLoading,
                     ),
                     SizedBox(height: AppSpacing.xxxl),
                     LoginFooterWidget(
