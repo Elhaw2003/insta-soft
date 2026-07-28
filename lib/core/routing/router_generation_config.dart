@@ -54,6 +54,9 @@ import 'package:insta_soft_app/features/sales/presentation/view/sales_net_screen
 import 'package:insta_soft_app/features/sales/presentation/view/sales_returns_screen.dart';
 import 'package:insta_soft_app/features/sales/presentation/view/sales_session_detail_screen.dart';
 import 'package:insta_soft_app/features/sales/presentation/view/sales_sessions_screen.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/stores_menu_screen.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/stores_sub_menu_screen.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/stores_warehouses_menu_screen.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/cubit/supplier_balances_cubit.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/view/helpers/supplier_item_movement_args.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/view/helpers/supplier_lifecycle_args.dart';
@@ -119,6 +122,88 @@ class RouterGenerationConfig {
           path: AppRoutes.installmentsMenu,
           name: AppRoutes.installmentsMenu,
           builder: (context, state) => const InstallmentsMenuScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.storesMenu,
+          name: AppRoutes.storesMenu,
+          builder: (context, state) => const StoresMenuScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.storesWarehousesMenu,
+          name: AppRoutes.storesWarehousesMenu,
+          builder: (context, state) => const StoresWarehousesMenuScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.storeInventory,
+          name: AppRoutes.storeInventory,
+          builder: (context, state) => const StoresSubMenuScreen(
+            title: AppStrings.storeInventoryTitle,
+            emptyMessage: AppStrings.storeReportComingSoon,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.storeInventoryCost,
+          name: AppRoutes.storeInventoryCost,
+          builder: (context, state) => const StoresSubMenuScreen(
+            title: AppStrings.storeInventoryCostTitle,
+            emptyMessage: AppStrings.storeReportComingSoon,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.storeInventoryPeriod,
+          name: AppRoutes.storeInventoryPeriod,
+          builder: (context, state) => const StoresSubMenuScreen(
+            title: AppStrings.storeInventoryPeriodTitle,
+            emptyMessage: AppStrings.storeReportComingSoon,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.storeInventoryCostPeriod,
+          name: AppRoutes.storeInventoryCostPeriod,
+          builder: (context, state) => const StoresSubMenuScreen(
+            title: AppStrings.storeInventoryCostPeriodTitle,
+            emptyMessage: AppStrings.storeReportComingSoon,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.storeMovement,
+          name: AppRoutes.storeMovement,
+          builder: (context, state) => const StoresSubMenuScreen(
+            title: AppStrings.storeMovementTitle,
+            emptyMessage: AppStrings.storeReportComingSoon,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.storeMovementCost,
+          name: AppRoutes.storeMovementCost,
+          builder: (context, state) => const StoresSubMenuScreen(
+            title: AppStrings.storeMovementCostTitle,
+            emptyMessage: AppStrings.storeReportComingSoon,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.storeBalancesByStore,
+          name: AppRoutes.storeBalancesByStore,
+          builder: (context, state) => const StoresSubMenuScreen(
+            title: AppStrings.storeBalancesByStoreTitle,
+            emptyMessage: AppStrings.storeReportComingSoon,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.storesItemsMenu,
+          name: AppRoutes.storesItemsMenu,
+          builder: (context, state) => const StoresSubMenuScreen(
+            title: AppStrings.storesItemsMenuTitle,
+            emptyMessage: AppStrings.noStoresItemsReportsYet,
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.storesAlertsMenu,
+          name: AppRoutes.storesAlertsMenu,
+          builder: (context, state) => const StoresSubMenuScreen(
+            title: AppStrings.storesAlertsMenuTitle,
+            emptyMessage: AppStrings.noStoresAlertsReportsYet,
+          ),
         ),
         GoRoute(
           path: AppRoutes.dueInstallments,

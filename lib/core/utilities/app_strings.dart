@@ -157,6 +157,50 @@ class AppStrings {
   static const String returnsTax = 'ضريبة المرتجعات';
   static const String taxPayable = 'الضريبة المستحقة';
 
+  // Stores
+  static const String storesMenuTitle = 'تقارير المخازن';
+  static const String storesWarehousesCategoryTitle = 'المخازن';
+  static const String storesWarehousesCategorySubtitle =
+      'تقارير الجرد وحركة المخازن';
+  static const String storesWarehousesMenuTitle = 'تقارير المخازن';
+  static const String noStoresWarehousesReportsYet =
+      'لا توجد تقارير مخازن بعد';
+  static const String storesItemsCategoryTitle = 'الأصناف';
+  static const String storesItemsCategorySubtitle =
+      'تقارير الأرصدة والمبيعات';
+  static const String storesItemsMenuTitle = 'تقارير الأصناف';
+  static const String noStoresItemsReportsYet = 'لا توجد تقارير أصناف بعد';
+  static const String storesAlertsCategoryTitle = 'التنبيهات';
+  static const String storesAlertsCategorySubtitle =
+      'تقارير التنبيهات والأرصدة';
+  static const String storesAlertsMenuTitle = 'تقارير التنبيهات';
+  static const String noStoresAlertsReportsYet =
+      'لا توجد تقارير تنبيهات بعد';
+  static const String storesInventorySection = 'الجرد';
+  static const String storesMovementSection = 'الحركة';
+  static const String storesBalancesSection = 'الأرصدة';
+  static const String storeInventoryTitle = 'جرد المخزن';
+  static const String storeInventorySubtitle = 'عرض كميات الأصناف في المخزن';
+  static const String storeInventoryCostTitle = 'جرد المخزن بالتكلفة';
+  static const String storeInventoryCostSubtitle =
+      'عرض الجرد مع قيم التكلفة';
+  static const String storeInventoryPeriodTitle = 'جرد المخزن خلال فترة';
+  static const String storeInventoryPeriodSubtitle =
+      'جرد المخزن خلال فترة محددة';
+  static const String storeInventoryCostPeriodTitle =
+      'جرد المخزن بالتكلفة خلال فترة';
+  static const String storeInventoryCostPeriodSubtitle =
+      'جرد بالتكلفة خلال فترة محددة';
+  static const String storeMovementTitle = 'حركة المخزن';
+  static const String storeMovementSubtitle = 'متابعة حركة الأصناف';
+  static const String storeMovementCostTitle = 'حركة المخزن بالتكلفة';
+  static const String storeMovementCostSubtitle =
+      'حركة المخزن مع قيم التكلفة';
+  static const String storeBalancesByStoreTitle = 'أرصدة حسب المخزن';
+  static const String storeBalancesByStoreSubtitle =
+      'عرض الأرصدة لكل مخزن';
+  static const String storeReportComingSoon = 'التقرير قيد التجهيز';
+
   // Installments
   static const String installmentsMenuTitle = 'التقسيط';
   static const String noInstallmentReportsYet = 'لا توجد تقارير تقسيط بعد';
