@@ -228,3 +228,47 @@ class ExpectedRevenueFailure extends InstallmentsState {
   @override
   List<Object?> get props => [message];
 }
+
+class ActiveContractsLoading extends InstallmentsState {
+  const ActiveContractsLoading();
+}
+
+class ActiveContractsSuccess extends InstallmentsState {
+  const ActiveContractsSuccess({
+    required this.contracts,
+    required this.hasReachedMax,
+    this.isLoadingMore = false,
+  });
+
+  final List<ActiveContractModel> contracts;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  ActiveContractsSuccess copyWith({
+    List<ActiveContractModel>? contracts,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+  }) {
+    return ActiveContractsSuccess(
+      contracts: contracts ?? this.contracts,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [contracts, hasReachedMax, isLoadingMore];
+}
+
+class ActiveContractsEmpty extends InstallmentsState {
+  const ActiveContractsEmpty();
+}
+
+class ActiveContractsFailure extends InstallmentsState {
+  const ActiveContractsFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}

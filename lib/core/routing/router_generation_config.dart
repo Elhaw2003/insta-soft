@@ -27,6 +27,7 @@ import 'package:insta_soft_app/features/customers/presentation/view/helpers/cust
 import 'package:insta_soft_app/features/home/presentation/cubit/home_cubit.dart';
 import 'package:insta_soft_app/features/home/presentation/view/home_screen.dart';
 import 'package:insta_soft_app/features/installments/presentation/cubit/installments_cubit.dart';
+import 'package:insta_soft_app/features/installments/presentation/view/active_contracts_screen.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/due_installments_screen.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/expected_revenue_screen.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/installment_statements_screen.dart';
@@ -146,6 +147,14 @@ class RouterGenerationConfig {
           builder: (context, state) => BlocProvider(
             create: (_) => sl<InstallmentsCubit>(),
             child: const ExpectedRevenueScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.activeContracts,
+          name: AppRoutes.activeContracts,
+          builder: (context, state) => BlocProvider(
+            create: (_) => sl<InstallmentsCubit>(),
+            child: const ActiveContractsScreen(),
           ),
         ),
         GoRoute(

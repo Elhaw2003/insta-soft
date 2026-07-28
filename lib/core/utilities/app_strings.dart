@@ -205,6 +205,19 @@ class AppStrings {
   static const String invalidExpectedRevenueResponse =
       'استجابة الإيراد المتوقع غير صحيحة';
   static const String expectedRevenueAmount = 'الإيراد المتوقع';
+  static const String activeContractsTitle = 'العقود النشطة';
+  static const String noActiveContracts = 'لا توجد عقود نشطة';
+  static const String invalidActiveContractsResponse =
+      'استجابة العقود النشطة غير صحيحة';
+  static const String invoiceNumberPrefix = 'فاتورة #';
+  static const String guarantorName = 'الضامن';
+  static const String financialInfo = 'البيانات المالية';
+  static const String interestInfo = 'الفائدة';
+  static const String contractDuration = 'مدة العقد';
+  static const String monthlyAmount = 'القسط الشهري';
+  static const String monthsUnit = 'شهر';
+  static const String startDate = 'تاريخ البداية';
+  static const String endDate = 'تاريخ النهاية';
 
   // Purchases
   static const String purchasesMenuTitle = 'المشتريات';

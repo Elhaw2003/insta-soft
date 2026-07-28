@@ -1,5 +1,6 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:insta_soft_app/features/installments/data/models/active_contract_model.dart';
 import 'package:insta_soft_app/features/installments/data/models/due_installment_model.dart';
 import 'package:insta_soft_app/features/installments/data/models/due_installments_response_model.dart';
 import 'package:insta_soft_app/features/installments/data/models/expected_revenue_model.dart';
@@ -40,6 +41,11 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
   int _expectedRevenueLastPage = 1;
   bool _isLoadingMoreExpectedRevenue = false;
   final List<ExpectedRevenueModel> _expectedRevenueItems = [];
+
+  int _activeContractsCurrentPage = 1;
+  int _activeContractsLastPage = 1;
+  bool _isLoadingMoreActiveContracts = false;
+  final List<ActiveContractModel> _activeContracts = [];
 
   Future<void> loadDueInstallments() async {
     await _loadDueInstallmentsInitial();
@@ -126,6 +132,28 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
     _isLoadingMoreExpectedRevenue = false;
   }
 
+  Future<void> loadActiveContracts() async {
+    await _loadActiveContractsInitial();
+  }
+
+  Future<void> retryActiveContracts() => _loadActiveContractsInitial();
+
+  Future<void> loadMoreActiveContracts() async {
+    if (_isLoadingMoreActiveContracts) return;
+    if (_activeContractsCurrentPage >= _activeContractsLastPage) return;
+    if (state is! ActiveContractsSuccess) return;
+
+    _isLoadingMoreActiveContracts = true;
+    final currentState = state as ActiveContractsSuccess;
+    emit(currentState.copyWith(isLoadingMore: true));
+
+    await _fetchActiveContractsPage(
+      page: _activeContractsCurrentPage + 1,
+      append: true,
+    );
+    _isLoadingMoreActiveContracts = false;
+  }
+
   Future<void> _loadDueInstallmentsInitial() async {
     _dueCurrentPage = 1;
     _dueInstallments.clear();
@@ -155,6 +183,13 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
     _expectedRevenueItems.clear();
     emit(const ExpectedRevenueLoading());
     await _fetchExpectedRevenuePage(page: 1, append: false);
+  }
+
+  Future<void> _loadActiveContractsInitial() async {
+    _activeContractsCurrentPage = 1;
+    _activeContracts.clear();
+    emit(const ActiveContractsLoading());
+    await _fetchActiveContractsPage(page: 1, append: false);
   }
 
   Future<void> _fetchDueInstallmentsPage({
@@ -371,6 +406,59 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
             items: List.unmodifiable(_expectedRevenueItems),
             hasReachedMax:
                 _expectedRevenueCurrentPage >= _expectedRevenueLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _fetchActiveContractsPage({
+    required int page,
+    required bool append,
+  }) async {
+    final result = await _repo.getActiveContracts(
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _activeContracts.isNotEmpty) {
+          emit(
+            ActiveContractsSuccess(
+              contracts: List.unmodifiable(_activeContracts),
+              hasReachedMax:
+                  _activeContractsCurrentPage >= _activeContractsLastPage,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(ActiveContractsFailure(failure.message));
+      },
+      (response) {
+        _activeContractsCurrentPage = response.meta.currentPage;
+        _activeContractsLastPage = response.meta.lastPage;
+
+        if (append) {
+          _activeContracts.addAll(response.data);
+        } else {
+          _activeContracts
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_activeContracts.isEmpty) {
+          emit(const ActiveContractsEmpty());
+          return;
+        }
+
+        emit(
+          ActiveContractsSuccess(
+            contracts: List.unmodifiable(_activeContracts),
+            hasReachedMax:
+                _activeContractsCurrentPage >= _activeContractsLastPage,
             isLoadingMore: false,
           ),
         );
