@@ -23,45 +23,53 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
 
   static const int _perPage = 25;
 
+  /// Due Installments
   int _dueCurrentPage = 1;
   int _dueLastPage = 1;
   bool _isLoadingMoreDue = false;
   final List<DueInstallmentModel> _dueInstallments = [];
   DueInstallmentsTotalsModel? _dueTotals;
 
+  /// Installment Statements
   int _statementsCurrentPage = 1;
   int _statementsLastPage = 1;
   bool _isLoadingMoreStatements = false;
   final List<InstallmentStatementModel> _statements = [];
   InstallmentStatementsTotalsModel? _statementsTotals;
 
+  /// Overdue Installments
   int _overdueCurrentPage = 1;
   int _overdueLastPage = 1;
   bool _isLoadingMoreOverdue = false;
   final List<OverdueInstallmentModel> _overdueInstallments = [];
   OverdueInstallmentsTotalsModel? _overdueTotals;
 
+  /// Expected Revenue
   int _expectedRevenueCurrentPage = 1;
   int _expectedRevenueLastPage = 1;
   bool _isLoadingMoreExpectedRevenue = false;
   final List<ExpectedRevenueModel> _expectedRevenueItems = [];
 
+  /// Active Contracts
   int _activeContractsCurrentPage = 1;
   int _activeContractsLastPage = 1;
   bool _isLoadingMoreActiveContracts = false;
   final List<ActiveContractModel> _activeContracts = [];
 
+  /// Installment Profit
   int _profitCurrentPage = 1;
   int _profitLastPage = 1;
   bool _isLoadingMoreProfit = false;
   final List<InstallmentProfitModel> _profitItems = [];
   InstallmentProfitTotalsModel? _profitTotals;
 
+  /// Guarantors
   int _guarantorsCurrentPage = 1;
   int _guarantorsLastPage = 1;
   bool _isLoadingMoreGuarantors = false;
   final List<GuarantorModel> _guarantors = [];
 
+  /// Guarantor Detail
   String _guarantorDetailCode = '';
   int _guarantorDetailCurrentPage = 1;
   int _guarantorDetailLastPage = 1;
@@ -103,10 +111,7 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
     final currentState = state as InstallmentStatementsSuccess;
     emit(currentState.copyWith(isLoadingMore: true));
 
-    await _fetchStatementsPage(
-      page: _statementsCurrentPage + 1,
-      append: true,
-    );
+    await _fetchStatementsPage(page: _statementsCurrentPage + 1, append: true);
     _isLoadingMoreStatements = false;
   }
 
@@ -213,10 +218,7 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
     final currentState = state as GuarantorsSuccess;
     emit(currentState.copyWith(isLoadingMore: true));
 
-    await _fetchGuarantorsPage(
-      page: _guarantorsCurrentPage + 1,
-      append: true,
-    );
+    await _fetchGuarantorsPage(page: _guarantorsCurrentPage + 1, append: true);
     _isLoadingMoreGuarantors = false;
   }
 
