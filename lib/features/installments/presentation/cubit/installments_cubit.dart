@@ -4,6 +4,8 @@ import 'package:insta_soft_app/features/installments/data/models/active_contract
 import 'package:insta_soft_app/features/installments/data/models/due_installment_model.dart';
 import 'package:insta_soft_app/features/installments/data/models/due_installments_response_model.dart';
 import 'package:insta_soft_app/features/installments/data/models/expected_revenue_model.dart';
+import 'package:insta_soft_app/features/installments/data/models/installment_profit_model.dart';
+import 'package:insta_soft_app/features/installments/data/models/installment_profit_response_model.dart';
 import 'package:insta_soft_app/features/installments/data/models/installment_statement_model.dart';
 import 'package:insta_soft_app/features/installments/data/models/installment_statements_response_model.dart';
 import 'package:insta_soft_app/features/installments/data/models/overdue_installment_model.dart';
@@ -46,6 +48,12 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
   int _activeContractsLastPage = 1;
   bool _isLoadingMoreActiveContracts = false;
   final List<ActiveContractModel> _activeContracts = [];
+
+  int _profitCurrentPage = 1;
+  int _profitLastPage = 1;
+  bool _isLoadingMoreProfit = false;
+  final List<InstallmentProfitModel> _profitItems = [];
+  InstallmentProfitTotalsModel? _profitTotals;
 
   Future<void> loadDueInstallments() async {
     await _loadDueInstallmentsInitial();
@@ -154,6 +162,28 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
     _isLoadingMoreActiveContracts = false;
   }
 
+  Future<void> loadInstallmentProfit() async {
+    await _loadInstallmentProfitInitial();
+  }
+
+  Future<void> retryInstallmentProfit() => _loadInstallmentProfitInitial();
+
+  Future<void> loadMoreInstallmentProfit() async {
+    if (_isLoadingMoreProfit) return;
+    if (_profitCurrentPage >= _profitLastPage) return;
+    if (state is! InstallmentProfitSuccess) return;
+
+    _isLoadingMoreProfit = true;
+    final currentState = state as InstallmentProfitSuccess;
+    emit(currentState.copyWith(isLoadingMore: true));
+
+    await _fetchInstallmentProfitPage(
+      page: _profitCurrentPage + 1,
+      append: true,
+    );
+    _isLoadingMoreProfit = false;
+  }
+
   Future<void> _loadDueInstallmentsInitial() async {
     _dueCurrentPage = 1;
     _dueInstallments.clear();
@@ -190,6 +220,14 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
     _activeContracts.clear();
     emit(const ActiveContractsLoading());
     await _fetchActiveContractsPage(page: 1, append: false);
+  }
+
+  Future<void> _loadInstallmentProfitInitial() async {
+    _profitCurrentPage = 1;
+    _profitItems.clear();
+    _profitTotals = null;
+    emit(const InstallmentProfitLoading());
+    await _fetchInstallmentProfitPage(page: 1, append: false);
   }
 
   Future<void> _fetchDueInstallmentsPage({
@@ -459,6 +497,62 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
             contracts: List.unmodifiable(_activeContracts),
             hasReachedMax:
                 _activeContractsCurrentPage >= _activeContractsLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _fetchInstallmentProfitPage({
+    required int page,
+    required bool append,
+  }) async {
+    final result = await _repo.getInstallmentProfit(
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _profitItems.isNotEmpty) {
+          emit(
+            InstallmentProfitSuccess(
+              items: List.unmodifiable(_profitItems),
+              totals: _profitTotals,
+              hasReachedMax: _profitCurrentPage >= _profitLastPage,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(InstallmentProfitFailure(failure.message));
+      },
+      (response) {
+        _profitCurrentPage = response.meta.currentPage;
+        _profitLastPage = response.meta.lastPage;
+        if (!append || _profitTotals == null) {
+          _profitTotals = response.totals;
+        }
+
+        if (append) {
+          _profitItems.addAll(response.data);
+        } else {
+          _profitItems
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_profitItems.isEmpty) {
+          emit(InstallmentProfitEmpty(totals: _profitTotals));
+          return;
+        }
+
+        emit(
+          InstallmentProfitSuccess(
+            items: List.unmodifiable(_profitItems),
+            totals: _profitTotals,
+            hasReachedMax: _profitCurrentPage >= _profitLastPage,
             isLoadingMore: false,
           ),
         );

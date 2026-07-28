@@ -26,6 +26,7 @@ class AppRoutes {
   static const String overdueInstallments = '/installments/overdue';
   static const String expectedRevenue = '/installments/expected-revenue';
   static const String activeContracts = '/installments/active-contracts';
+  static const String installmentProfit = '/installments/profit';
   static const String purchaseInvoices = '/purchases/invoices';
   static const String purchaseNet = '/purchases/net';
   static const String purchaseReturnInvoices = '/purchases/returns/invoices';

@@ -272,3 +272,56 @@ class ActiveContractsFailure extends InstallmentsState {
   @override
   List<Object?> get props => [message];
 }
+
+class InstallmentProfitLoading extends InstallmentsState {
+  const InstallmentProfitLoading();
+}
+
+class InstallmentProfitSuccess extends InstallmentsState {
+  const InstallmentProfitSuccess({
+    required this.items,
+    required this.hasReachedMax,
+    this.totals,
+    this.isLoadingMore = false,
+  });
+
+  final List<InstallmentProfitModel> items;
+  final InstallmentProfitTotalsModel? totals;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  InstallmentProfitSuccess copyWith({
+    List<InstallmentProfitModel>? items,
+    InstallmentProfitTotalsModel? totals,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+  }) {
+    return InstallmentProfitSuccess(
+      items: items ?? this.items,
+      totals: totals ?? this.totals,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [items, totals, hasReachedMax, isLoadingMore];
+}
+
+class InstallmentProfitEmpty extends InstallmentsState {
+  const InstallmentProfitEmpty({this.totals});
+
+  final InstallmentProfitTotalsModel? totals;
+
+  @override
+  List<Object?> get props => [totals];
+}
+
+class InstallmentProfitFailure extends InstallmentsState {
+  const InstallmentProfitFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}

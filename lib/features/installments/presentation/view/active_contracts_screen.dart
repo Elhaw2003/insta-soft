@@ -71,9 +71,7 @@ class _ActiveContractsScreenState extends State<ActiveContractsScreen> {
             current is InstallmentsInitial,
         builder: (context, state) {
           if (state is ActiveContractsLoading || state is InstallmentsInitial) {
-            return const Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            );
+            return const ActiveContractsListShimmer();
           }
 
           if (state is ActiveContractsFailure) {

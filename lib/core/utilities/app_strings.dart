@@ -218,6 +218,12 @@ class AppStrings {
   static const String monthsUnit = 'شهر';
   static const String startDate = 'تاريخ البداية';
   static const String endDate = 'تاريخ النهاية';
+  static const String installmentProfitTitle = 'تقرير الأرباح';
+  static const String noInstallmentProfit = 'لا توجد سجلات أرباح';
+  static const String invalidInstallmentProfitResponse =
+      'استجابة تقرير الأرباح غير صحيحة';
+  static const String totalProfit = 'إجمالي الأرباح';
+  static const String totalAmount = 'إجمالي المبلغ';
 
   // Purchases
   static const String purchasesMenuTitle = 'المشتريات';
