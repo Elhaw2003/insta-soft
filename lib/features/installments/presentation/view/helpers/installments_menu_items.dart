@@ -30,4 +30,9 @@ const List<InstallmentsMenuItem> installmentsMenuItems = [
     emoji: '⚠️',
     route: AppRoutes.overdueInstallments,
   ),
+  InstallmentsMenuItem(
+    title: AppStrings.expectedRevenueTitle,
+    emoji: '📈',
+    route: AppRoutes.expectedRevenue,
+  ),
 ];

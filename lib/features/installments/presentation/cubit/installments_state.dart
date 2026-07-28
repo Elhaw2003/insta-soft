@@ -184,3 +184,47 @@ class OverdueInstallmentsFailure extends InstallmentsState {
   @override
   List<Object?> get props => [message];
 }
+
+class ExpectedRevenueLoading extends InstallmentsState {
+  const ExpectedRevenueLoading();
+}
+
+class ExpectedRevenueSuccess extends InstallmentsState {
+  const ExpectedRevenueSuccess({
+    required this.items,
+    required this.hasReachedMax,
+    this.isLoadingMore = false,
+  });
+
+  final List<ExpectedRevenueModel> items;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  ExpectedRevenueSuccess copyWith({
+    List<ExpectedRevenueModel>? items,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+  }) {
+    return ExpectedRevenueSuccess(
+      items: items ?? this.items,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [items, hasReachedMax, isLoadingMore];
+}
+
+class ExpectedRevenueEmpty extends InstallmentsState {
+  const ExpectedRevenueEmpty();
+}
+
+class ExpectedRevenueFailure extends InstallmentsState {
+  const ExpectedRevenueFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}

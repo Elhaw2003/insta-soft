@@ -2,6 +2,7 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:insta_soft_app/features/installments/data/models/due_installment_model.dart';
 import 'package:insta_soft_app/features/installments/data/models/due_installments_response_model.dart';
+import 'package:insta_soft_app/features/installments/data/models/expected_revenue_model.dart';
 import 'package:insta_soft_app/features/installments/data/models/installment_statement_model.dart';
 import 'package:insta_soft_app/features/installments/data/models/installment_statements_response_model.dart';
 import 'package:insta_soft_app/features/installments/data/models/overdue_installment_model.dart';
@@ -34,6 +35,11 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
   bool _isLoadingMoreOverdue = false;
   final List<OverdueInstallmentModel> _overdueInstallments = [];
   OverdueInstallmentsTotalsModel? _overdueTotals;
+
+  int _expectedRevenueCurrentPage = 1;
+  int _expectedRevenueLastPage = 1;
+  bool _isLoadingMoreExpectedRevenue = false;
+  final List<ExpectedRevenueModel> _expectedRevenueItems = [];
 
   Future<void> loadDueInstallments() async {
     await _loadDueInstallmentsInitial();
@@ -98,6 +104,28 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
     _isLoadingMoreOverdue = false;
   }
 
+  Future<void> loadExpectedRevenue() async {
+    await _loadExpectedRevenueInitial();
+  }
+
+  Future<void> retryExpectedRevenue() => _loadExpectedRevenueInitial();
+
+  Future<void> loadMoreExpectedRevenue() async {
+    if (_isLoadingMoreExpectedRevenue) return;
+    if (_expectedRevenueCurrentPage >= _expectedRevenueLastPage) return;
+    if (state is! ExpectedRevenueSuccess) return;
+
+    _isLoadingMoreExpectedRevenue = true;
+    final currentState = state as ExpectedRevenueSuccess;
+    emit(currentState.copyWith(isLoadingMore: true));
+
+    await _fetchExpectedRevenuePage(
+      page: _expectedRevenueCurrentPage + 1,
+      append: true,
+    );
+    _isLoadingMoreExpectedRevenue = false;
+  }
+
   Future<void> _loadDueInstallmentsInitial() async {
     _dueCurrentPage = 1;
     _dueInstallments.clear();
@@ -120,6 +148,13 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
     _overdueTotals = null;
     emit(const OverdueInstallmentsLoading());
     await _fetchOverdueInstallmentsPage(page: 1, append: false);
+  }
+
+  Future<void> _loadExpectedRevenueInitial() async {
+    _expectedRevenueCurrentPage = 1;
+    _expectedRevenueItems.clear();
+    emit(const ExpectedRevenueLoading());
+    await _fetchExpectedRevenuePage(page: 1, append: false);
   }
 
   Future<void> _fetchDueInstallmentsPage({
@@ -283,6 +318,59 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
             installments: List.unmodifiable(_overdueInstallments),
             totals: _overdueTotals,
             hasReachedMax: _overdueCurrentPage >= _overdueLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _fetchExpectedRevenuePage({
+    required int page,
+    required bool append,
+  }) async {
+    final result = await _repo.getExpectedRevenue(
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _expectedRevenueItems.isNotEmpty) {
+          emit(
+            ExpectedRevenueSuccess(
+              items: List.unmodifiable(_expectedRevenueItems),
+              hasReachedMax:
+                  _expectedRevenueCurrentPage >= _expectedRevenueLastPage,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(ExpectedRevenueFailure(failure.message));
+      },
+      (response) {
+        _expectedRevenueCurrentPage = response.meta.currentPage;
+        _expectedRevenueLastPage = response.meta.lastPage;
+
+        if (append) {
+          _expectedRevenueItems.addAll(response.data);
+        } else {
+          _expectedRevenueItems
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_expectedRevenueItems.isEmpty) {
+          emit(const ExpectedRevenueEmpty());
+          return;
+        }
+
+        emit(
+          ExpectedRevenueSuccess(
+            items: List.unmodifiable(_expectedRevenueItems),
+            hasReachedMax:
+                _expectedRevenueCurrentPage >= _expectedRevenueLastPage,
             isLoadingMore: false,
           ),
         );

@@ -60,6 +60,8 @@ class EndPoints {
   static const String installmentsStatements =
       'reports/installments/statements';
   static const String installmentsOverdue = 'reports/installments/overdue';
+  static const String installmentsExpectedRevenue =
+      'reports/installments/expected-revenue';
 
   static String customerStatistics(String code) =>
       'reports/customers/$code/statistics';

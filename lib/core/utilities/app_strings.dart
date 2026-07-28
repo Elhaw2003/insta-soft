@@ -200,6 +200,11 @@ class AppStrings {
   static const String overdueTotalRemaining = 'إجمالي المتبقي';
   static const String installmentNumberLabel = 'رقم القسط';
   static const String daysOverdueUnit = 'يوم تأخير';
+  static const String expectedRevenueTitle = 'الإيراد المتوقع';
+  static const String noExpectedRevenue = 'لا يوجد إيراد متوقع';
+  static const String invalidExpectedRevenueResponse =
+      'استجابة الإيراد المتوقع غير صحيحة';
+  static const String expectedRevenueAmount = 'الإيراد المتوقع';
 
   // Purchases
   static const String purchasesMenuTitle = 'المشتريات';

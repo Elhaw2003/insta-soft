@@ -23,3 +23,26 @@ String formatInstallmentApiDate(String date) {
   }
   return date;
 }
+
+String formatInstallmentMonthYear(int month, int year) {
+  const monthNames = <String>[
+    'يناير',
+    'فبراير',
+    'مارس',
+    'أبريل',
+    'مايو',
+    'يونيو',
+    'يوليو',
+    'أغسطس',
+    'سبتمبر',
+    'أكتوبر',
+    'نوفمبر',
+    'ديسمبر',
+  ];
+
+  if (month < 1 || month > 12) {
+    return '$month $year';
+  }
+
+  return '${monthNames[month - 1]} $year';
+}
