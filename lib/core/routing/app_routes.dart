@@ -20,6 +20,19 @@ class AppRoutes {
   static const String accountsTax = '/accounts/tax';
   static const String accountJournalEntryDetail =
       '/accounts/journal-entries/detail';
+  static const String installmentsMenu = '/installments';
+  static const String dueInstallments = '/installments/due';
+  static const String installmentStatements = '/installments/statements';
+  static const String overdueInstallments = '/installments/overdue';
+  static const String expectedRevenue = '/installments/expected-revenue';
+  static const String activeContracts = '/installments/active-contracts';
+  static const String installmentProfit = '/installments/profit';
+  static const String guarantors = '/installments/guarantors';
+  static const String guarantorDetail =
+      '/installments/guarantors/:guarantorCode';
+
+  static String guarantorDetailPath(String guarantorCode) =>
+      '/installments/guarantors/$guarantorCode';
   static const String purchaseInvoices = '/purchases/invoices';
   static const String purchaseNet = '/purchases/net';
   static const String purchaseReturnInvoices = '/purchases/returns/invoices';

@@ -157,6 +157,85 @@ class AppStrings {
   static const String returnsTax = 'ضريبة المرتجعات';
   static const String taxPayable = 'الضريبة المستحقة';
 
+  // Installments
+  static const String installmentsMenuTitle = 'التقسيط';
+  static const String noInstallmentReportsYet = 'لا توجد تقارير تقسيط بعد';
+  static const String dueInstallmentsTitle = 'الأقساط المستحقة';
+  static const String noDueInstallments = 'لا توجد أقساط مستحقة حالياً';
+  static const String invalidDueInstallmentsResponse =
+      'استجابة الأقساط المستحقة غير صحيحة';
+  static const String amountToCollect = 'المطلوب تحصيله';
+  static const String installmentsCount = 'عدد الأقساط';
+  static const String installmentsAmountSum = 'إجمالي قيمة الأقساط';
+  static const String installmentsUnit = 'أقساط';
+  static const String contractNumberPrefix = 'عقد #';
+  static const String installmentNumberPrefix = 'القسط رقم ';
+  static const String dueDateLabel = 'تاريخ الاستحقاق';
+  static const String installmentAmount = 'قيمة القسط';
+  static const String remainingAmount = 'المتبقي';
+  static const String paidProgressPrefix = 'تم سداد';
+  static const String notPaidYet = 'لم يتم السداد';
+  static const String installmentStatementsTitle = 'كشف حساب التقسيط';
+  static const String noInstallmentStatements = 'لا توجد كشوف حساب تقسيط';
+  static const String invalidInstallmentStatementsResponse =
+      'استجابة كشف حساب التقسيط غير صحيحة';
+  static const String contractsCount = 'عدد العقود';
+  static const String totalPaid = 'إجمالي المدفوع';
+  static const String totalBalanceDue = 'إجمالي المتبقي';
+  static const String finalAmount = 'القيمة النهائية';
+  static const String downPayment = 'المقدم';
+  static const String paidTotal = 'إجمالي المدفوع';
+  static const String balanceDue = 'المتبقي المستحق';
+  static const String statementStatusNew = 'جديد';
+  static const String statementStatusInProgress = 'جارٍ';
+  static const String statementStatusCompleted = 'مكتمل';
+  static const String statementStatusUnknown = 'غير محدد';
+  static const String overdueInstallmentsTitle = 'الأقساط المتأخرة';
+  static const String noOverdueInstallments =
+      'لا توجد أقساط متأخرة';
+  static const String invalidOverdueInstallmentsResponse =
+      'استجابة الأقساط المتأخرة غير صحيحة';
+  static const String overdueInstallmentsCount = 'الأقساط المتأخرة';
+  static const String overdueTotalAmount = 'إجمالي المبلغ';
+  static const String overdueTotalRemaining = 'إجمالي المتبقي';
+  static const String installmentNumberLabel = 'رقم القسط';
+  static const String daysOverdueUnit = 'يوم تأخير';
+  static const String expectedRevenueTitle = 'الإيراد المتوقع';
+  static const String noExpectedRevenue = 'لا يوجد إيراد متوقع';
+  static const String invalidExpectedRevenueResponse =
+      'استجابة الإيراد المتوقع غير صحيحة';
+  static const String expectedRevenueAmount = 'الإيراد المتوقع';
+  static const String activeContractsTitle = 'العقود النشطة';
+  static const String noActiveContracts = 'لا توجد عقود نشطة';
+  static const String invalidActiveContractsResponse =
+      'استجابة العقود النشطة غير صحيحة';
+  static const String invoiceNumberPrefix = 'فاتورة #';
+  static const String guarantorName = 'الضامن';
+  static const String financialInfo = 'البيانات المالية';
+  static const String interestInfo = 'الفائدة';
+  static const String contractDuration = 'مدة العقد';
+  static const String monthlyAmount = 'القسط الشهري';
+  static const String monthsUnit = 'شهر';
+  static const String startDate = 'تاريخ البداية';
+  static const String endDate = 'تاريخ النهاية';
+  static const String installmentProfitTitle = 'تقرير الأرباح';
+  static const String noInstallmentProfit = 'لا توجد سجلات أرباح';
+  static const String invalidInstallmentProfitResponse =
+      'استجابة تقرير الأرباح غير صحيحة';
+  static const String totalProfit = 'إجمالي الأرباح';
+  static const String totalAmount = 'إجمالي المبلغ';
+  static const String guarantorsReportTitle = 'تقرير الضامنين';
+  static const String noGuarantors = 'لا يوجد ضامنون';
+  static const String invalidGuarantorsResponse =
+      'استجابة تقرير الضامنين غير صحيحة';
+  static const String guarantorDetailsTitle = 'تفاصيل الضامن';
+  static const String noGuarantorContracts = 'لا توجد عقود';
+  static const String invalidGuarantorDetailResponse =
+      'استجابة تفاصيل الضامن غير صحيحة';
+  static const String guarantorCodeLabel = 'كود الضامن';
+  static const String contractsUnit = 'عقود';
+  static const String guaranteedContracts = 'العقود المضمونة';
+
   // Purchases
   static const String purchasesMenuTitle = 'المشتريات';
   static const String purchaseInvoicesTitle = 'إجمالي المشتريات';
@@ -182,8 +261,7 @@ class AppStrings {
   static const String noPurchaseItemMovement = 'لا توجد حركة مشتريات أصناف';
   static const String invalidPurchaseItemMovementResponse =
       'استجابة حركة مشتريات الأصناف غير صحيحة';
-  static const String purchaseReturnItemMovementTitle =
-      'حركة مرتجع المشتريات';
+  static const String purchaseReturnItemMovementTitle = 'حركة مرتجع المشتريات';
   static const String noPurchaseReturnItemMovement =
       'لا توجد حركة مرتجع مشتريات أصناف';
   static const String invalidPurchaseReturnItemMovementResponse =

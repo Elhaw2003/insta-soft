@@ -56,6 +56,20 @@ class EndPoints {
   static const String accountsJournalEntries =
       'reports/accounts/journal-entries';
   static const String accountsTax = 'reports/accounts/tax';
+  static const String installmentsDue = 'reports/installments/due';
+  static const String installmentsStatements =
+      'reports/installments/statements';
+  static const String installmentsOverdue = 'reports/installments/overdue';
+  static const String installmentsExpectedRevenue =
+      'reports/installments/expected-revenue';
+  static const String installmentsActiveContracts =
+      'reports/installments/active-contracts';
+  static const String installmentsProfit = 'reports/installments/profit';
+  static const String installmentsGuarantors =
+      'reports/installments/guarantors';
+
+  static String installmentsGuarantorDetail(String guarantorCode) =>
+      'reports/installments/guarantors/$guarantorCode';
 
   static String customerStatistics(String code) =>
       'reports/customers/$code/statistics';
