@@ -30,6 +30,8 @@ import 'package:insta_soft_app/features/installments/presentation/cubit/installm
 import 'package:insta_soft_app/features/installments/presentation/view/active_contracts_screen.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/due_installments_screen.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/expected_revenue_screen.dart';
+import 'package:insta_soft_app/features/installments/presentation/view/guarantor_detail_screen.dart';
+import 'package:insta_soft_app/features/installments/presentation/view/guarantors_screen.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/installment_profit_screen.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/installment_statements_screen.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/installments_menu_screen.dart';
@@ -165,6 +167,26 @@ class RouterGenerationConfig {
             create: (_) => sl<InstallmentsCubit>(),
             child: const InstallmentProfitScreen(),
           ),
+        ),
+        GoRoute(
+          path: AppRoutes.guarantors,
+          name: AppRoutes.guarantors,
+          builder: (context, state) => BlocProvider(
+            create: (_) => sl<InstallmentsCubit>(),
+            child: const GuarantorsScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.guarantorDetail,
+          name: AppRoutes.guarantorDetail,
+          builder: (context, state) {
+            final guarantorCode =
+                state.pathParameters['guarantorCode'] ?? '';
+            return BlocProvider(
+              create: (_) => sl<InstallmentsCubit>(),
+              child: GuarantorDetailScreen(guarantorCode: guarantorCode),
+            );
+          },
         ),
         GoRoute(
           path: AppRoutes.accountsTrialBalance,

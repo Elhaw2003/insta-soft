@@ -4,6 +4,8 @@ import 'package:insta_soft_app/features/installments/data/models/active_contract
 import 'package:insta_soft_app/features/installments/data/models/due_installment_model.dart';
 import 'package:insta_soft_app/features/installments/data/models/due_installments_response_model.dart';
 import 'package:insta_soft_app/features/installments/data/models/expected_revenue_model.dart';
+import 'package:insta_soft_app/features/installments/data/models/guarantor_contract_model.dart';
+import 'package:insta_soft_app/features/installments/data/models/guarantor_model.dart';
 import 'package:insta_soft_app/features/installments/data/models/installment_profit_model.dart';
 import 'package:insta_soft_app/features/installments/data/models/installment_profit_response_model.dart';
 import 'package:insta_soft_app/features/installments/data/models/installment_statement_model.dart';
@@ -54,6 +56,18 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
   bool _isLoadingMoreProfit = false;
   final List<InstallmentProfitModel> _profitItems = [];
   InstallmentProfitTotalsModel? _profitTotals;
+
+  int _guarantorsCurrentPage = 1;
+  int _guarantorsLastPage = 1;
+  bool _isLoadingMoreGuarantors = false;
+  final List<GuarantorModel> _guarantors = [];
+
+  String _guarantorDetailCode = '';
+  int _guarantorDetailCurrentPage = 1;
+  int _guarantorDetailLastPage = 1;
+  bool _isLoadingMoreGuarantorDetail = false;
+  String _guarantorDetailName = '';
+  final List<GuarantorContractModel> _guarantorDetailContracts = [];
 
   Future<void> loadDueInstallments() async {
     await _loadDueInstallmentsInitial();
@@ -184,6 +198,53 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
     _isLoadingMoreProfit = false;
   }
 
+  Future<void> loadGuarantors() async {
+    await _loadGuarantorsInitial();
+  }
+
+  Future<void> retryGuarantors() => _loadGuarantorsInitial();
+
+  Future<void> loadMoreGuarantors() async {
+    if (_isLoadingMoreGuarantors) return;
+    if (_guarantorsCurrentPage >= _guarantorsLastPage) return;
+    if (state is! GuarantorsSuccess) return;
+
+    _isLoadingMoreGuarantors = true;
+    final currentState = state as GuarantorsSuccess;
+    emit(currentState.copyWith(isLoadingMore: true));
+
+    await _fetchGuarantorsPage(
+      page: _guarantorsCurrentPage + 1,
+      append: true,
+    );
+    _isLoadingMoreGuarantors = false;
+  }
+
+  Future<void> loadGuarantorDetail(String guarantorCode) async {
+    await _loadGuarantorDetailInitial(guarantorCode);
+  }
+
+  Future<void> retryGuarantorDetail() =>
+      _loadGuarantorDetailInitial(_guarantorDetailCode);
+
+  Future<void> loadMoreGuarantorDetail() async {
+    if (_isLoadingMoreGuarantorDetail) return;
+    if (_guarantorDetailCurrentPage >= _guarantorDetailLastPage) return;
+    if (state is! GuarantorDetailSuccess) return;
+    if (_guarantorDetailCode.isEmpty) return;
+
+    _isLoadingMoreGuarantorDetail = true;
+    final currentState = state as GuarantorDetailSuccess;
+    emit(currentState.copyWith(isLoadingMore: true));
+
+    await _fetchGuarantorDetailPage(
+      guarantorCode: _guarantorDetailCode,
+      page: _guarantorDetailCurrentPage + 1,
+      append: true,
+    );
+    _isLoadingMoreGuarantorDetail = false;
+  }
+
   Future<void> _loadDueInstallmentsInitial() async {
     _dueCurrentPage = 1;
     _dueInstallments.clear();
@@ -228,6 +289,26 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
     _profitTotals = null;
     emit(const InstallmentProfitLoading());
     await _fetchInstallmentProfitPage(page: 1, append: false);
+  }
+
+  Future<void> _loadGuarantorsInitial() async {
+    _guarantorsCurrentPage = 1;
+    _guarantors.clear();
+    emit(const GuarantorsLoading());
+    await _fetchGuarantorsPage(page: 1, append: false);
+  }
+
+  Future<void> _loadGuarantorDetailInitial(String guarantorCode) async {
+    _guarantorDetailCode = guarantorCode;
+    _guarantorDetailCurrentPage = 1;
+    _guarantorDetailName = '';
+    _guarantorDetailContracts.clear();
+    emit(const GuarantorDetailLoading());
+    await _fetchGuarantorDetailPage(
+      guarantorCode: guarantorCode,
+      page: 1,
+      append: false,
+    );
   }
 
   Future<void> _fetchDueInstallmentsPage({
@@ -553,6 +634,120 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
             items: List.unmodifiable(_profitItems),
             totals: _profitTotals,
             hasReachedMax: _profitCurrentPage >= _profitLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _fetchGuarantorsPage({
+    required int page,
+    required bool append,
+  }) async {
+    final result = await _repo.getGuarantors(page: page, perPage: _perPage);
+
+    result.fold(
+      (failure) {
+        if (append && _guarantors.isNotEmpty) {
+          emit(
+            GuarantorsSuccess(
+              guarantors: List.unmodifiable(_guarantors),
+              hasReachedMax: _guarantorsCurrentPage >= _guarantorsLastPage,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(GuarantorsFailure(failure.message));
+      },
+      (response) {
+        _guarantorsCurrentPage = response.meta.currentPage;
+        _guarantorsLastPage = response.meta.lastPage;
+
+        if (append) {
+          _guarantors.addAll(response.data);
+        } else {
+          _guarantors
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_guarantors.isEmpty) {
+          emit(const GuarantorsEmpty());
+          return;
+        }
+
+        emit(
+          GuarantorsSuccess(
+            guarantors: List.unmodifiable(_guarantors),
+            hasReachedMax: _guarantorsCurrentPage >= _guarantorsLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _fetchGuarantorDetailPage({
+    required String guarantorCode,
+    required int page,
+    required bool append,
+  }) async {
+    final result = await _repo.getGuarantorDetail(
+      guarantorCode: guarantorCode,
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _guarantorDetailContracts.isNotEmpty) {
+          emit(
+            GuarantorDetailSuccess(
+              guarantorName: _guarantorDetailName,
+              guarantorCode: _guarantorDetailCode,
+              contracts: List.unmodifiable(_guarantorDetailContracts),
+              hasReachedMax:
+                  _guarantorDetailCurrentPage >= _guarantorDetailLastPage,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(GuarantorDetailFailure(failure.message));
+      },
+      (response) {
+        _guarantorDetailCurrentPage = response.meta.currentPage;
+        _guarantorDetailLastPage = response.meta.lastPage;
+        _guarantorDetailName = response.data.guarantorName;
+        _guarantorDetailCode = response.data.guarantorCode;
+
+        if (append) {
+          _guarantorDetailContracts.addAll(response.data.contracts);
+        } else {
+          _guarantorDetailContracts
+            ..clear()
+            ..addAll(response.data.contracts);
+        }
+
+        if (_guarantorDetailContracts.isEmpty) {
+          emit(
+            GuarantorDetailEmpty(
+              guarantorName: _guarantorDetailName,
+              guarantorCode: _guarantorDetailCode,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          GuarantorDetailSuccess(
+            guarantorName: _guarantorDetailName,
+            guarantorCode: _guarantorDetailCode,
+            contracts: List.unmodifiable(_guarantorDetailContracts),
+            hasReachedMax:
+                _guarantorDetailCurrentPage >= _guarantorDetailLastPage,
             isLoadingMore: false,
           ),
         );

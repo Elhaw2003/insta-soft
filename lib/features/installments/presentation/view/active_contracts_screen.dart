@@ -9,7 +9,6 @@ import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/installments/presentation/cubit/installments_cubit.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/widgets/active_contract_card.dart';
-import 'package:insta_soft_app/features/installments/presentation/view/widgets/active_contracts_list_shimmer.dart';
 
 class ActiveContractsScreen extends StatefulWidget {
   const ActiveContractsScreen({super.key});
@@ -71,7 +70,9 @@ class _ActiveContractsScreenState extends State<ActiveContractsScreen> {
             current is InstallmentsInitial,
         builder: (context, state) {
           if (state is ActiveContractsLoading || state is InstallmentsInitial) {
-            return const ActiveContractsListShimmer();
+            return const Center(
+              child: CircularProgressIndicator(color: AppColors.primary),
+            );
           }
 
           if (state is ActiveContractsFailure) {

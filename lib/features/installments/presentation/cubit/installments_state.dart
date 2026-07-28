@@ -325,3 +325,114 @@ class InstallmentProfitFailure extends InstallmentsState {
   @override
   List<Object?> get props => [message];
 }
+
+class GuarantorsLoading extends InstallmentsState {
+  const GuarantorsLoading();
+}
+
+class GuarantorsSuccess extends InstallmentsState {
+  const GuarantorsSuccess({
+    required this.guarantors,
+    required this.hasReachedMax,
+    this.isLoadingMore = false,
+  });
+
+  final List<GuarantorModel> guarantors;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  GuarantorsSuccess copyWith({
+    List<GuarantorModel>? guarantors,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+  }) {
+    return GuarantorsSuccess(
+      guarantors: guarantors ?? this.guarantors,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [guarantors, hasReachedMax, isLoadingMore];
+}
+
+class GuarantorsEmpty extends InstallmentsState {
+  const GuarantorsEmpty();
+}
+
+class GuarantorsFailure extends InstallmentsState {
+  const GuarantorsFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}
+
+class GuarantorDetailLoading extends InstallmentsState {
+  const GuarantorDetailLoading();
+}
+
+class GuarantorDetailSuccess extends InstallmentsState {
+  const GuarantorDetailSuccess({
+    required this.guarantorName,
+    required this.guarantorCode,
+    required this.contracts,
+    required this.hasReachedMax,
+    this.isLoadingMore = false,
+  });
+
+  final String guarantorName;
+  final String guarantorCode;
+  final List<GuarantorContractModel> contracts;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  GuarantorDetailSuccess copyWith({
+    String? guarantorName,
+    String? guarantorCode,
+    List<GuarantorContractModel>? contracts,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+  }) {
+    return GuarantorDetailSuccess(
+      guarantorName: guarantorName ?? this.guarantorName,
+      guarantorCode: guarantorCode ?? this.guarantorCode,
+      contracts: contracts ?? this.contracts,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    guarantorName,
+    guarantorCode,
+    contracts,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class GuarantorDetailEmpty extends InstallmentsState {
+  const GuarantorDetailEmpty({
+    required this.guarantorName,
+    required this.guarantorCode,
+  });
+
+  final String guarantorName;
+  final String guarantorCode;
+
+  @override
+  List<Object?> get props => [guarantorName, guarantorCode];
+}
+
+class GuarantorDetailFailure extends InstallmentsState {
+  const GuarantorDetailFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}

@@ -224,6 +224,17 @@ class AppStrings {
       'استجابة تقرير الأرباح غير صحيحة';
   static const String totalProfit = 'إجمالي الأرباح';
   static const String totalAmount = 'إجمالي المبلغ';
+  static const String guarantorsReportTitle = 'تقرير الضامنين';
+  static const String noGuarantors = 'لا يوجد ضامنون';
+  static const String invalidGuarantorsResponse =
+      'استجابة تقرير الضامنين غير صحيحة';
+  static const String guarantorDetailsTitle = 'تفاصيل الضامن';
+  static const String noGuarantorContracts = 'لا توجد عقود';
+  static const String invalidGuarantorDetailResponse =
+      'استجابة تفاصيل الضامن غير صحيحة';
+  static const String guarantorCodeLabel = 'كود الضامن';
+  static const String contractsUnit = 'عقود';
+  static const String guaranteedContracts = 'العقود المضمونة';
 
   // Purchases
   static const String purchasesMenuTitle = 'المشتريات';

@@ -65,6 +65,11 @@ class EndPoints {
   static const String installmentsActiveContracts =
       'reports/installments/active-contracts';
   static const String installmentsProfit = 'reports/installments/profit';
+  static const String installmentsGuarantors =
+      'reports/installments/guarantors';
+
+  static String installmentsGuarantorDetail(String guarantorCode) =>
+      'reports/installments/guarantors/$guarantorCode';
 
   static String customerStatistics(String code) =>
       'reports/customers/$code/statistics';

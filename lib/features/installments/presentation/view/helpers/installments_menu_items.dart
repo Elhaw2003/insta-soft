@@ -45,4 +45,9 @@ const List<InstallmentsMenuItem> installmentsMenuItems = [
     emoji: '💰',
     route: AppRoutes.installmentProfit,
   ),
+  InstallmentsMenuItem(
+    title: AppStrings.guarantorsReportTitle,
+    emoji: '🤝',
+    route: AppRoutes.guarantors,
+  ),
 ];
