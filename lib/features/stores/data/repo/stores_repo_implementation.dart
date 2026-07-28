@@ -1,0 +1,71 @@
+import 'package:dartz/dartz.dart';
+import 'package:insta_soft_app/core/errors/exceptions.dart';
+import 'package:insta_soft_app/core/errors/failure.dart';
+import 'package:insta_soft_app/core/errors/failure_mapper.dart';
+import 'package:insta_soft_app/core/networking/api_consumer.dart';
+import 'package:insta_soft_app/core/networking/end_points.dart';
+import 'package:insta_soft_app/core/utilities/app_strings.dart';
+import 'package:insta_soft_app/features/stores/data/models/inventory_count_response_model.dart';
+import 'package:insta_soft_app/features/stores/data/models/stock_stores_response_model.dart';
+import 'package:insta_soft_app/features/stores/data/repo/stores_repo.dart';
+
+class StoresRepoImplementation implements StoresRepo {
+  StoresRepoImplementation({required this.apiConsumer});
+
+  final ApiConsumer apiConsumer;
+
+  @override
+  Future<Either<Failure, StockStoresResponseModel>> getStockStores() async {
+    try {
+      final response = await apiConsumer.get(EndPoints.stockStores);
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidStockStoresResponse);
+      }
+
+      return Right(
+        StockStoresResponseModel.fromJson(Map<String, dynamic>.from(response)),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, InventoryCountResponseModel>> getInventoryCount({
+    required String storeCode,
+    required String unit,
+    required bool includeZero,
+    int page = 1,
+    int perPage = 25,
+  }) async {
+    try {
+      final response = await apiConsumer.get(
+        EndPoints.stockInventoryCount,
+        queryParameters: {
+          'store_code': storeCode,
+          'unit': unit,
+          'include_zero': includeZero,
+          'page': page,
+          'per_page': perPage,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidInventoryCountResponse);
+      }
+
+      return Right(
+        InventoryCountResponseModel.fromJson(
+          Map<String, dynamic>.from(response),
+        ),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+}

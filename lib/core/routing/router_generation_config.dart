@@ -54,6 +54,8 @@ import 'package:insta_soft_app/features/sales/presentation/view/sales_net_screen
 import 'package:insta_soft_app/features/sales/presentation/view/sales_returns_screen.dart';
 import 'package:insta_soft_app/features/sales/presentation/view/sales_session_detail_screen.dart';
 import 'package:insta_soft_app/features/sales/presentation/view/sales_sessions_screen.dart';
+import 'package:insta_soft_app/features/stores/presentation/cubit/stores_cubit.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/store_inventory_screen.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/stores_menu_screen.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/stores_sub_menu_screen.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/stores_warehouses_menu_screen.dart';
@@ -136,9 +138,9 @@ class RouterGenerationConfig {
         GoRoute(
           path: AppRoutes.storeInventory,
           name: AppRoutes.storeInventory,
-          builder: (context, state) => const StoresSubMenuScreen(
-            title: AppStrings.storeInventoryTitle,
-            emptyMessage: AppStrings.storeReportComingSoon,
+          builder: (context, state) => BlocProvider(
+            create: (_) => sl<StoresCubit>(),
+            child: const StoreInventoryScreen(),
           ),
         ),
         GoRoute(

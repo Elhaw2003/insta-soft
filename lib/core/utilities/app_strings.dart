@@ -200,6 +200,31 @@ class AppStrings {
   static const String storeBalancesByStoreSubtitle =
       'عرض الأرصدة لكل مخزن';
   static const String storeReportComingSoon = 'التقرير قيد التجهيز';
+  static const String invalidStockStoresResponse =
+      'استجابة قائمة المخازن غير صحيحة';
+  static const String invalidInventoryCountResponse =
+      'استجابة جرد المخزن غير صحيحة';
+  static const String storeLabel = 'المخزن';
+  static const String selectStoreHint = 'اختر المخزن';
+  static const String storeRequiredError = 'يرجى اختيار المخزن';
+  static const String reportTypeLabel = 'نوع التقرير';
+  static const String reportTypeDetailed = 'مفصل';
+  static const String reportTypeSummary = 'مجمل';
+  static const String displayUnitLabel = 'وحدة العرض';
+  static const String unitLarge = 'الوحدة الكبرى';
+  static const String unitSmall = 'الوحدة الصغرى';
+  static const String includeZeroBalance =
+      'إظهار الأصناف ذات الرصيد صفر';
+  static const String reportFilters = 'فلاتر التقرير';
+  static const String showReport = 'عرض التقرير';
+  static const String selectFiltersThenShowReport =
+      'اختر الفلاتر ثم اضغط عرض التقرير';
+  static const String noInventoryDataTitle = 'لا توجد بيانات';
+  static const String noInventoryDataSubtitle =
+      'لا توجد أصناف مطابقة للفلاتر المحددة.';
+  static const String itemCodeLabel = 'الكود';
+  static const String unitLabel = 'الوحدة';
+  static const String rowNumberHeader = '#';
 
   // Installments
   static const String installmentsMenuTitle = 'التقسيط';
