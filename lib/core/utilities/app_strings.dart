@@ -175,6 +175,21 @@ class AppStrings {
   static const String remainingAmount = 'المتبقي';
   static const String paidProgressPrefix = 'تم سداد';
   static const String notPaidYet = 'لم يتم السداد';
+  static const String installmentStatementsTitle = 'كشف حساب التقسيط';
+  static const String noInstallmentStatements = 'لا توجد كشوف حساب تقسيط';
+  static const String invalidInstallmentStatementsResponse =
+      'استجابة كشف حساب التقسيط غير صحيحة';
+  static const String contractsCount = 'عدد العقود';
+  static const String totalPaid = 'إجمالي المدفوع';
+  static const String totalBalanceDue = 'إجمالي المتبقي';
+  static const String finalAmount = 'القيمة النهائية';
+  static const String downPayment = 'المقدم';
+  static const String paidTotal = 'إجمالي المدفوع';
+  static const String balanceDue = 'المتبقي المستحق';
+  static const String statementStatusNew = 'جديد';
+  static const String statementStatusInProgress = 'جارٍ';
+  static const String statementStatusCompleted = 'مكتمل';
+  static const String statementStatusUnknown = 'غير محدد';
 
   // Purchases
   static const String purchasesMenuTitle = 'المشتريات';

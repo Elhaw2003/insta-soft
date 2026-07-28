@@ -4,7 +4,6 @@ import 'package:insta_soft_app/core/di.dart';
 import 'package:insta_soft_app/core/routing/app_routes.dart';
 import 'package:insta_soft_app/core/routing/error_route_screen.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
-import 'package:insta_soft_app/features/accounts/data/repo/accounts_repo.dart';
 import 'package:insta_soft_app/features/accounts/data/models/journal_entry_model.dart';
 import 'package:insta_soft_app/features/accounts/presentation/cubit/accounts_cubit.dart';
 import 'package:insta_soft_app/features/accounts/presentation/view/account_trial_balance_screen.dart';
@@ -12,9 +11,7 @@ import 'package:insta_soft_app/features/accounts/presentation/view/accounts_menu
 import 'package:insta_soft_app/features/accounts/presentation/view/journal_entries_screen.dart';
 import 'package:insta_soft_app/features/accounts/presentation/view/journal_entry_detail_screen.dart';
 import 'package:insta_soft_app/features/accounts/presentation/view/tax_report_screen.dart';
-import 'package:insta_soft_app/features/auth/data/repo/auth_repo.dart';
 import 'package:insta_soft_app/features/auth/presentation/cubit/auth_cubit.dart';
-import 'package:insta_soft_app/features/customers/data/repo/customer_balances_repo.dart';
 import 'package:insta_soft_app/features/customers/presentation/cubit/customer_balances_cubit.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/customer_account_movement_screen.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/customer_balances_screen.dart';
@@ -27,15 +24,13 @@ import 'package:insta_soft_app/features/customers/presentation/view/customer_tri
 import 'package:insta_soft_app/features/customers/presentation/view/customers_menu_screen.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_item_movement_args.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_lifecycle_args.dart';
-import 'package:insta_soft_app/features/home/data/repo/home_repo.dart';
 import 'package:insta_soft_app/features/home/presentation/cubit/home_cubit.dart';
 import 'package:insta_soft_app/features/home/presentation/view/home_screen.dart';
-import 'package:insta_soft_app/features/installments/data/repo/installments_repo.dart';
 import 'package:insta_soft_app/features/installments/presentation/cubit/installments_cubit.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/due_installments_screen.dart';
+import 'package:insta_soft_app/features/installments/presentation/view/installment_statements_screen.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/installments_menu_screen.dart';
 import 'package:insta_soft_app/features/auth/presentation/view/login_screen.dart';
-import 'package:insta_soft_app/features/purchases/data/repo/purchases_repo.dart';
 import 'package:insta_soft_app/features/purchases/presentation/cubit/purchases_cubit.dart';
 import 'package:insta_soft_app/features/purchases/presentation/view/purchase_invoices_screen.dart';
 import 'package:insta_soft_app/features/purchases/presentation/view/purchase_item_movement_screen.dart';
@@ -45,7 +40,6 @@ import 'package:insta_soft_app/features/purchases/presentation/view/purchase_ret
 import 'package:insta_soft_app/features/purchases/presentation/view/purchase_return_item_movement_screen.dart';
 import 'package:insta_soft_app/features/purchases/presentation/view/purchase_returns_net_screen.dart';
 import 'package:insta_soft_app/features/purchases/presentation/view/purchases_menu_screen.dart';
-import 'package:insta_soft_app/features/sales/data/repo/sales_repo.dart';
 import 'package:insta_soft_app/features/sales/presentation/cubit/sales_cubit.dart';
 import 'package:insta_soft_app/features/sales/presentation/view/sales_invoices_screen.dart';
 import 'package:insta_soft_app/features/sales/presentation/view/sales_item_movement_screen.dart';
@@ -54,7 +48,6 @@ import 'package:insta_soft_app/features/sales/presentation/view/sales_net_screen
 import 'package:insta_soft_app/features/sales/presentation/view/sales_returns_screen.dart';
 import 'package:insta_soft_app/features/sales/presentation/view/sales_session_detail_screen.dart';
 import 'package:insta_soft_app/features/sales/presentation/view/sales_sessions_screen.dart';
-import 'package:insta_soft_app/features/suppliers/data/repo/supplier_balances_repo.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/cubit/supplier_balances_cubit.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/view/helpers/supplier_item_movement_args.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/view/helpers/supplier_lifecycle_args.dart';
@@ -76,7 +69,7 @@ class RouterGenerationConfig {
           path: AppRoutes.login,
           name: AppRoutes.login,
           builder: (context, state) => BlocProvider(
-            create: (_) => AuthCubit(sl<AuthRepo>()),
+            create: (_) => sl<AuthCubit>(),
             child: const LoginScreen(),
           ),
         ),
@@ -85,8 +78,8 @@ class RouterGenerationConfig {
           name: AppRoutes.home,
           builder: (context, state) => MultiBlocProvider(
             providers: [
-              BlocProvider(create: (_) => HomeCubit(sl<HomeRepo>())),
-              BlocProvider(create: (_) => AuthCubit(sl<AuthRepo>())),
+              BlocProvider(create: (_) => sl<HomeCubit>()),
+              BlocProvider(create: (_) => sl<AuthCubit>()),
             ],
             child: const HomeScreen(),
           ),
@@ -125,15 +118,23 @@ class RouterGenerationConfig {
           path: AppRoutes.dueInstallments,
           name: AppRoutes.dueInstallments,
           builder: (context, state) => BlocProvider(
-            create: (_) => InstallmentsCubit(sl<InstallmentsRepo>()),
+            create: (_) => sl<InstallmentsCubit>(),
             child: const DueInstallmentsScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.installmentStatements,
+          name: AppRoutes.installmentStatements,
+          builder: (context, state) => BlocProvider(
+            create: (_) => sl<InstallmentsCubit>(),
+            child: const InstallmentStatementsScreen(),
           ),
         ),
         GoRoute(
           path: AppRoutes.accountsTrialBalance,
           name: AppRoutes.accountsTrialBalance,
           builder: (context, state) => BlocProvider(
-            create: (_) => AccountsCubit(sl<AccountsRepo>()),
+            create: (_) => sl<AccountsCubit>(),
             child: const AccountTrialBalanceScreen(),
           ),
         ),
@@ -141,7 +142,7 @@ class RouterGenerationConfig {
           path: AppRoutes.accountsJournalEntries,
           name: AppRoutes.accountsJournalEntries,
           builder: (context, state) => BlocProvider(
-            create: (_) => AccountsCubit(sl<AccountsRepo>()),
+            create: (_) => sl<AccountsCubit>(),
             child: const JournalEntriesScreen(),
           ),
         ),
@@ -149,7 +150,7 @@ class RouterGenerationConfig {
           path: AppRoutes.accountsTax,
           name: AppRoutes.accountsTax,
           builder: (context, state) => BlocProvider(
-            create: (_) => AccountsCubit(sl<AccountsRepo>()),
+            create: (_) => sl<AccountsCubit>(),
             child: const TaxReportScreen(),
           ),
         ),
@@ -172,7 +173,7 @@ class RouterGenerationConfig {
           path: AppRoutes.purchaseInvoices,
           name: AppRoutes.purchaseInvoices,
           builder: (context, state) => BlocProvider(
-            create: (_) => PurchasesCubit(sl<PurchasesRepo>()),
+            create: (_) => sl<PurchasesCubit>(),
             child: const PurchaseInvoicesScreen(),
           ),
         ),
@@ -180,7 +181,7 @@ class RouterGenerationConfig {
           path: AppRoutes.purchaseNet,
           name: AppRoutes.purchaseNet,
           builder: (context, state) => BlocProvider(
-            create: (_) => PurchasesCubit(sl<PurchasesRepo>()),
+            create: (_) => sl<PurchasesCubit>(),
             child: const PurchaseNetScreen(),
           ),
         ),
@@ -188,7 +189,7 @@ class RouterGenerationConfig {
           path: AppRoutes.purchaseReturnInvoices,
           name: AppRoutes.purchaseReturnInvoices,
           builder: (context, state) => BlocProvider(
-            create: (_) => PurchasesCubit(sl<PurchasesRepo>()),
+            create: (_) => sl<PurchasesCubit>(),
             child: const PurchaseReturnInvoicesScreen(),
           ),
         ),
@@ -196,7 +197,7 @@ class RouterGenerationConfig {
           path: AppRoutes.purchaseReturnsNet,
           name: AppRoutes.purchaseReturnsNet,
           builder: (context, state) => BlocProvider(
-            create: (_) => PurchasesCubit(sl<PurchasesRepo>()),
+            create: (_) => sl<PurchasesCubit>(),
             child: const PurchaseReturnsNetScreen(),
           ),
         ),
@@ -204,7 +205,7 @@ class RouterGenerationConfig {
           path: AppRoutes.purchaseItemMovement,
           name: AppRoutes.purchaseItemMovement,
           builder: (context, state) => BlocProvider(
-            create: (_) => PurchasesCubit(sl<PurchasesRepo>()),
+            create: (_) => sl<PurchasesCubit>(),
             child: const PurchaseItemMovementScreen(),
           ),
         ),
@@ -212,7 +213,7 @@ class RouterGenerationConfig {
           path: AppRoutes.purchaseReturnItemMovement,
           name: AppRoutes.purchaseReturnItemMovement,
           builder: (context, state) => BlocProvider(
-            create: (_) => PurchasesCubit(sl<PurchasesRepo>()),
+            create: (_) => sl<PurchasesCubit>(),
             child: const PurchaseReturnItemMovementScreen(),
           ),
         ),
@@ -220,7 +221,7 @@ class RouterGenerationConfig {
           path: AppRoutes.purchaseItemTotals,
           name: AppRoutes.purchaseItemTotals,
           builder: (context, state) => BlocProvider(
-            create: (_) => PurchasesCubit(sl<PurchasesRepo>()),
+            create: (_) => sl<PurchasesCubit>(),
             child: const PurchaseItemTotalsScreen(),
           ),
         ),
@@ -228,7 +229,7 @@ class RouterGenerationConfig {
           path: AppRoutes.salesInvoices,
           name: AppRoutes.salesInvoices,
           builder: (context, state) => BlocProvider(
-            create: (_) => SalesCubit(sl<SalesRepo>()),
+            create: (_) => sl<SalesCubit>(),
             child: const SalesInvoicesScreen(),
           ),
         ),
@@ -236,7 +237,7 @@ class RouterGenerationConfig {
           path: AppRoutes.salesNet,
           name: AppRoutes.salesNet,
           builder: (context, state) => BlocProvider(
-            create: (_) => SalesCubit(sl<SalesRepo>()),
+            create: (_) => sl<SalesCubit>(),
             child: const SalesNetScreen(),
           ),
         ),
@@ -244,7 +245,7 @@ class RouterGenerationConfig {
           path: AppRoutes.salesReturns,
           name: AppRoutes.salesReturns,
           builder: (context, state) => BlocProvider(
-            create: (_) => SalesCubit(sl<SalesRepo>()),
+            create: (_) => sl<SalesCubit>(),
             child: const SalesReturnsScreen(),
           ),
         ),
@@ -252,7 +253,7 @@ class RouterGenerationConfig {
           path: AppRoutes.salesItemMovement,
           name: AppRoutes.salesItemMovement,
           builder: (context, state) => BlocProvider(
-            create: (_) => SalesCubit(sl<SalesRepo>()),
+            create: (_) => sl<SalesCubit>(),
             child: const SalesItemMovementScreen(),
           ),
         ),
@@ -260,7 +261,7 @@ class RouterGenerationConfig {
           path: AppRoutes.salesSessions,
           name: AppRoutes.salesSessions,
           builder: (context, state) => BlocProvider(
-            create: (_) => SalesCubit(sl<SalesRepo>()),
+            create: (_) => sl<SalesCubit>(),
             child: const SalesSessionsScreen(),
           ),
         ),
@@ -270,7 +271,7 @@ class RouterGenerationConfig {
           builder: (context, state) {
             final sessionNum = state.extra as String? ?? '';
             return BlocProvider(
-              create: (_) => SalesCubit(sl<SalesRepo>()),
+              create: (_) => sl<SalesCubit>(),
               child: SalesSessionDetailScreen(sessionNum: sessionNum),
             );
           },
@@ -279,7 +280,7 @@ class RouterGenerationConfig {
           path: AppRoutes.supplierBalances,
           name: AppRoutes.supplierBalances,
           builder: (context, state) => BlocProvider(
-            create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+            create: (_) => sl<SupplierBalancesCubit>(),
             child: SupplierBalancesScreen(
               title: AppStrings.supplierBalancesTitle,
               onLoad: (cubit) => cubit.loadSupplierBalances(),
@@ -290,7 +291,7 @@ class RouterGenerationConfig {
           path: AppRoutes.supplierDebtors,
           name: AppRoutes.supplierDebtors,
           builder: (context, state) => BlocProvider(
-            create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+            create: (_) => sl<SupplierBalancesCubit>(),
             child: SupplierBalancesScreen(
               title: AppStrings.supplierDebtorsTitle,
               onLoad: (cubit) => cubit.loadSupplierDebtors(),
@@ -301,7 +302,7 @@ class RouterGenerationConfig {
           path: AppRoutes.supplierCreditors,
           name: AppRoutes.supplierCreditors,
           builder: (context, state) => BlocProvider(
-            create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+            create: (_) => sl<SupplierBalancesCubit>(),
             child: SupplierBalancesScreen(
               title: AppStrings.supplierCreditorsTitle,
               onLoad: (cubit) => cubit.loadSupplierCreditors(),
@@ -312,7 +313,7 @@ class RouterGenerationConfig {
           path: AppRoutes.supplierOverCredit,
           name: AppRoutes.supplierOverCredit,
           builder: (context, state) => BlocProvider(
-            create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+            create: (_) => sl<SupplierBalancesCubit>(),
             child: SupplierBalancesScreen(
               title: AppStrings.supplierOverCreditTitle,
               onLoad: (cubit) => cubit.loadSupplierOverCredit(),
@@ -323,7 +324,7 @@ class RouterGenerationConfig {
           path: AppRoutes.supplierTrialBalance,
           name: AppRoutes.supplierTrialBalance,
           builder: (context, state) => BlocProvider(
-            create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+            create: (_) => sl<SupplierBalancesCubit>(),
             child: const SupplierTrialBalanceScreen(),
           ),
         ),
@@ -333,7 +334,7 @@ class RouterGenerationConfig {
           builder: (context, state) {
             final supplierCode = state.extra as String? ?? '';
             return BlocProvider(
-              create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+              create: (_) => sl<SupplierBalancesCubit>(),
               child: SupplierAccountMovementScreen(supplierCode: supplierCode),
             );
           },
@@ -346,7 +347,7 @@ class RouterGenerationConfig {
                 ? state.extra as SupplierItemMovementArgs
                 : const SupplierItemMovementArgs(supplierCode: '');
             return BlocProvider(
-              create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+              create: (_) => sl<SupplierBalancesCubit>(),
               child: SupplierItemMovementScreen(args: args),
             );
           },
@@ -359,7 +360,7 @@ class RouterGenerationConfig {
                 ? state.extra as SupplierItemMovementArgs
                 : const SupplierItemMovementArgs(supplierCode: '');
             return BlocProvider(
-              create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+              create: (_) => sl<SupplierBalancesCubit>(),
               child: SupplierItemMovementScreen(args: args),
             );
           },
@@ -372,7 +373,7 @@ class RouterGenerationConfig {
                 ? state.extra as SupplierLifecycleArgs
                 : const SupplierLifecycleArgs(supplierCode: '', itemCode: '');
             return BlocProvider(
-              create: (_) => SupplierBalancesCubit(sl<SupplierBalancesRepo>()),
+              create: (_) => sl<SupplierBalancesCubit>(),
               child: SupplierLifecycleScreen(args: args),
             );
           },
@@ -381,7 +382,7 @@ class RouterGenerationConfig {
           path: AppRoutes.customerBalances,
           name: AppRoutes.customerBalances,
           builder: (context, state) => BlocProvider(
-            create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+            create: (_) => sl<CustomerBalancesCubit>(),
             child: CustomerBalancesScreen(
               title: AppStrings.customerBalancesTitle,
               onLoad: (cubit) => cubit.loadCustomerBalances(),
@@ -392,7 +393,7 @@ class RouterGenerationConfig {
           path: AppRoutes.customerDebtors,
           name: AppRoutes.customerDebtors,
           builder: (context, state) => BlocProvider(
-            create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+            create: (_) => sl<CustomerBalancesCubit>(),
             child: CustomerBalancesScreen(
               title: AppStrings.customerDebtorsTitle,
               onLoad: (cubit) => cubit.loadCustomerDebtors(),
@@ -403,7 +404,7 @@ class RouterGenerationConfig {
           path: AppRoutes.customerCreditors,
           name: AppRoutes.customerCreditors,
           builder: (context, state) => BlocProvider(
-            create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+            create: (_) => sl<CustomerBalancesCubit>(),
             child: CustomerBalancesScreen(
               title: AppStrings.customerCreditorsTitle,
               onLoad: (cubit) => cubit.loadCustomerCreditors(),
@@ -414,7 +415,7 @@ class RouterGenerationConfig {
           path: AppRoutes.customerOverCredit,
           name: AppRoutes.customerOverCredit,
           builder: (context, state) => BlocProvider(
-            create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+            create: (_) => sl<CustomerBalancesCubit>(),
             child: CustomerBalancesScreen(
               title: AppStrings.customerOverCreditTitle,
               onLoad: (cubit) => cubit.loadCustomerOverCredit(),
@@ -425,7 +426,7 @@ class RouterGenerationConfig {
           path: AppRoutes.customerEarnings,
           name: AppRoutes.customerEarnings,
           builder: (context, state) => BlocProvider(
-            create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+            create: (_) => sl<CustomerBalancesCubit>(),
             child: const CustomerEarningsScreen(),
           ),
         ),
@@ -433,7 +434,7 @@ class RouterGenerationConfig {
           path: AppRoutes.customerStagnant,
           name: AppRoutes.customerStagnant,
           builder: (context, state) => BlocProvider(
-            create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+            create: (_) => sl<CustomerBalancesCubit>(),
             child: const CustomerStagnantScreen(),
           ),
         ),
@@ -441,7 +442,7 @@ class RouterGenerationConfig {
           path: AppRoutes.customerTrialBalance,
           name: AppRoutes.customerTrialBalance,
           builder: (context, state) => BlocProvider(
-            create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+            create: (_) => sl<CustomerBalancesCubit>(),
             child: const CustomerTrialBalanceScreen(),
           ),
         ),
@@ -451,7 +452,7 @@ class RouterGenerationConfig {
           builder: (context, state) {
             final customerCode = state.extra as String? ?? '';
             return BlocProvider(
-              create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+              create: (_) => sl<CustomerBalancesCubit>(),
               child: CustomerDetailsScreen(customerCode: customerCode),
             );
           },
@@ -462,7 +463,7 @@ class RouterGenerationConfig {
           builder: (context, state) {
             final customerCode = state.extra as String? ?? '';
             return BlocProvider(
-              create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+              create: (_) => sl<CustomerBalancesCubit>(),
               child: CustomerAccountMovementScreen(customerCode: customerCode),
             );
           },
@@ -477,7 +478,7 @@ class RouterGenerationConfig {
                     customerCode: state.extra as String? ?? '',
                   );
             return BlocProvider(
-              create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+              create: (_) => sl<CustomerBalancesCubit>(),
               child: CustomerItemMovementScreen(args: args),
             );
           },
@@ -490,7 +491,7 @@ class RouterGenerationConfig {
                 ? state.extra as CustomerItemMovementArgs
                 : const CustomerItemMovementArgs(customerCode: '');
             return BlocProvider(
-              create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+              create: (_) => sl<CustomerBalancesCubit>(),
               child: CustomerItemMovementScreen(args: args),
             );
           },
@@ -503,7 +504,7 @@ class RouterGenerationConfig {
                 ? state.extra as CustomerLifecycleArgs
                 : const CustomerLifecycleArgs(customerCode: '', itemCode: '');
             return BlocProvider(
-              create: (_) => CustomerBalancesCubit(sl<CustomerBalancesRepo>()),
+              create: (_) => sl<CustomerBalancesCubit>(),
               child: CustomerLifecycleScreen(args: args),
             );
           },

@@ -68,3 +68,58 @@ class DueInstallmentsFailure extends InstallmentsState {
   @override
   List<Object?> get props => [message];
 }
+
+class InstallmentStatementsLoading extends InstallmentsState {
+  const InstallmentStatementsLoading();
+}
+
+class InstallmentStatementsSuccess extends InstallmentsState {
+  const InstallmentStatementsSuccess({
+    required this.statements,
+    required this.summary,
+    required this.hasReachedMax,
+    this.isLoadingMore = false,
+  });
+
+  final List<InstallmentStatementModel> statements;
+  final InstallmentStatementsSummary summary;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  InstallmentStatementsSuccess copyWith({
+    List<InstallmentStatementModel>? statements,
+    InstallmentStatementsSummary? summary,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+  }) {
+    return InstallmentStatementsSuccess(
+      statements: statements ?? this.statements,
+      summary: summary ?? this.summary,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    statements,
+    summary.contractsCount,
+    summary.totalPaid,
+    summary.totalBalanceDue,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class InstallmentStatementsEmpty extends InstallmentsState {
+  const InstallmentStatementsEmpty();
+}
+
+class InstallmentStatementsFailure extends InstallmentsState {
+  const InstallmentStatementsFailure(this.message);
+
+  final String message;
+
+  @override
+  List<Object?> get props => [message];
+}

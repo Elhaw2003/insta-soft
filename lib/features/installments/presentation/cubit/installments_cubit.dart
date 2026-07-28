@@ -2,6 +2,8 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:insta_soft_app/features/installments/data/models/due_installment_model.dart';
 import 'package:insta_soft_app/features/installments/data/models/due_installments_response_model.dart';
+import 'package:insta_soft_app/features/installments/data/models/installment_statement_model.dart';
+import 'package:insta_soft_app/features/installments/data/models/installment_statements_response_model.dart';
 import 'package:insta_soft_app/features/installments/data/repo/installments_repo.dart';
 
 part 'installments_state.dart';
@@ -18,6 +20,11 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
   bool _isLoadingMoreDue = false;
   final List<DueInstallmentModel> _dueInstallments = [];
   DueInstallmentsTotalsModel? _dueTotals;
+
+  int _statementsCurrentPage = 1;
+  int _statementsLastPage = 1;
+  bool _isLoadingMoreStatements = false;
+  final List<InstallmentStatementModel> _statements = [];
 
   Future<void> loadDueInstallments() async {
     await _loadDueInstallmentsInitial();
@@ -38,12 +45,38 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
     _isLoadingMoreDue = false;
   }
 
+  Future<void> loadInstallmentStatements() async {
+    await _loadStatementsInitial();
+  }
+
+  Future<void> retryInstallmentStatements() => _loadStatementsInitial();
+
+  Future<void> loadMoreInstallmentStatements() async {
+    if (_isLoadingMoreStatements) return;
+    if (_statementsCurrentPage >= _statementsLastPage) return;
+    if (state is! InstallmentStatementsSuccess) return;
+
+    _isLoadingMoreStatements = true;
+    final currentState = state as InstallmentStatementsSuccess;
+    emit(currentState.copyWith(isLoadingMore: true));
+
+    await _fetchStatementsPage(page: _statementsCurrentPage + 1, append: true);
+    _isLoadingMoreStatements = false;
+  }
+
   Future<void> _loadDueInstallmentsInitial() async {
     _dueCurrentPage = 1;
     _dueInstallments.clear();
     _dueTotals = null;
     emit(const DueInstallmentsLoading());
     await _fetchDueInstallmentsPage(page: 1, append: false);
+  }
+
+  Future<void> _loadStatementsInitial() async {
+    _statementsCurrentPage = 1;
+    _statements.clear();
+    emit(const InstallmentStatementsLoading());
+    await _fetchStatementsPage(page: 1, append: false);
   }
 
   Future<void> _fetchDueInstallmentsPage({
@@ -95,6 +128,59 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
             installments: List.unmodifiable(_dueInstallments),
             totals: _dueTotals,
             hasReachedMax: _dueCurrentPage >= _dueLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _fetchStatementsPage({
+    required int page,
+    required bool append,
+  }) async {
+    final result = await _repo.getInstallmentStatements(
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _statements.isNotEmpty) {
+          emit(
+            InstallmentStatementsSuccess(
+              statements: List.unmodifiable(_statements),
+              summary: InstallmentStatementsSummary.fromStatements(_statements),
+              hasReachedMax: _statementsCurrentPage >= _statementsLastPage,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(InstallmentStatementsFailure(failure.message));
+      },
+      (response) {
+        _statementsCurrentPage = response.meta.currentPage;
+        _statementsLastPage = response.meta.lastPage;
+
+        if (append) {
+          _statements.addAll(response.data);
+        } else {
+          _statements
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_statements.isEmpty) {
+          emit(const InstallmentStatementsEmpty());
+          return;
+        }
+
+        emit(
+          InstallmentStatementsSuccess(
+            statements: List.unmodifiable(_statements),
+            summary: InstallmentStatementsSummary.fromStatements(_statements),
+            hasReachedMax: _statementsCurrentPage >= _statementsLastPage,
             isLoadingMore: false,
           ),
         );
