@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:insta_soft_app/core/errors/failure.dart';
 import 'package:insta_soft_app/features/installments/data/models/due_installments_response_model.dart';
 import 'package:insta_soft_app/features/installments/data/models/installment_statements_response_model.dart';
+import 'package:insta_soft_app/features/installments/data/models/overdue_installments_response_model.dart';
 
 abstract class InstallmentsRepo {
   Future<Either<Failure, DueInstallmentsResponseModel>> getDueInstallments({
@@ -11,4 +12,7 @@ abstract class InstallmentsRepo {
 
   Future<Either<Failure, InstallmentStatementsResponseModel>>
   getInstallmentStatements({int page = 1, int perPage = 25});
+
+  Future<Either<Failure, OverdueInstallmentsResponseModel>>
+  getOverdueInstallments({int page = 1, int perPage = 25});
 }

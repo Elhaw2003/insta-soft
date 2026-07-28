@@ -7,6 +7,7 @@ import 'package:insta_soft_app/core/networking/end_points.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/installments/data/models/due_installments_response_model.dart';
 import 'package:insta_soft_app/features/installments/data/models/installment_statements_response_model.dart';
+import 'package:insta_soft_app/features/installments/data/models/overdue_installments_response_model.dart';
 import 'package:insta_soft_app/features/installments/data/repo/installments_repo.dart';
 
 class InstallmentsRepoImplementation implements InstallmentsRepo {
@@ -56,6 +57,31 @@ class InstallmentsRepoImplementation implements InstallmentsRepo {
 
       return Right(
         InstallmentStatementsResponseModel.fromJson(
+          Map<String, dynamic>.from(response),
+        ),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, OverdueInstallmentsResponseModel>>
+  getOverdueInstallments({int page = 1, int perPage = 25}) async {
+    try {
+      final response = await apiConsumer.get(
+        EndPoints.installmentsOverdue,
+        queryParameters: {'page': page, 'per_page': perPage},
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidOverdueInstallmentsResponse);
+      }
+
+      return Right(
+        OverdueInstallmentsResponseModel.fromJson(
           Map<String, dynamic>.from(response),
         ),
       );

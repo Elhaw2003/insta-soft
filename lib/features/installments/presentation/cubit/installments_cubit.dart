@@ -4,6 +4,8 @@ import 'package:insta_soft_app/features/installments/data/models/due_installment
 import 'package:insta_soft_app/features/installments/data/models/due_installments_response_model.dart';
 import 'package:insta_soft_app/features/installments/data/models/installment_statement_model.dart';
 import 'package:insta_soft_app/features/installments/data/models/installment_statements_response_model.dart';
+import 'package:insta_soft_app/features/installments/data/models/overdue_installment_model.dart';
+import 'package:insta_soft_app/features/installments/data/models/overdue_installments_response_model.dart';
 import 'package:insta_soft_app/features/installments/data/repo/installments_repo.dart';
 
 part 'installments_state.dart';
@@ -26,6 +28,12 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
   bool _isLoadingMoreStatements = false;
   final List<InstallmentStatementModel> _statements = [];
   InstallmentStatementsTotalsModel? _statementsTotals;
+
+  int _overdueCurrentPage = 1;
+  int _overdueLastPage = 1;
+  bool _isLoadingMoreOverdue = false;
+  final List<OverdueInstallmentModel> _overdueInstallments = [];
+  OverdueInstallmentsTotalsModel? _overdueTotals;
 
   Future<void> loadDueInstallments() async {
     await _loadDueInstallmentsInitial();
@@ -68,6 +76,28 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
     _isLoadingMoreStatements = false;
   }
 
+  Future<void> loadOverdueInstallments() async {
+    await _loadOverdueInstallmentsInitial();
+  }
+
+  Future<void> retryOverdueInstallments() => _loadOverdueInstallmentsInitial();
+
+  Future<void> loadMoreOverdueInstallments() async {
+    if (_isLoadingMoreOverdue) return;
+    if (_overdueCurrentPage >= _overdueLastPage) return;
+    if (state is! OverdueInstallmentsSuccess) return;
+
+    _isLoadingMoreOverdue = true;
+    final currentState = state as OverdueInstallmentsSuccess;
+    emit(currentState.copyWith(isLoadingMore: true));
+
+    await _fetchOverdueInstallmentsPage(
+      page: _overdueCurrentPage + 1,
+      append: true,
+    );
+    _isLoadingMoreOverdue = false;
+  }
+
   Future<void> _loadDueInstallmentsInitial() async {
     _dueCurrentPage = 1;
     _dueInstallments.clear();
@@ -82,6 +112,14 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
     _statementsTotals = null;
     emit(const InstallmentStatementsLoading());
     await _fetchStatementsPage(page: 1, append: false);
+  }
+
+  Future<void> _loadOverdueInstallmentsInitial() async {
+    _overdueCurrentPage = 1;
+    _overdueInstallments.clear();
+    _overdueTotals = null;
+    emit(const OverdueInstallmentsLoading());
+    await _fetchOverdueInstallmentsPage(page: 1, append: false);
   }
 
   Future<void> _fetchDueInstallmentsPage({
@@ -189,6 +227,62 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
             statements: List.unmodifiable(_statements),
             totals: _statementsTotals,
             hasReachedMax: _statementsCurrentPage >= _statementsLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _fetchOverdueInstallmentsPage({
+    required int page,
+    required bool append,
+  }) async {
+    final result = await _repo.getOverdueInstallments(
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _overdueInstallments.isNotEmpty) {
+          emit(
+            OverdueInstallmentsSuccess(
+              installments: List.unmodifiable(_overdueInstallments),
+              totals: _overdueTotals,
+              hasReachedMax: _overdueCurrentPage >= _overdueLastPage,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(OverdueInstallmentsFailure(failure.message));
+      },
+      (response) {
+        _overdueCurrentPage = response.meta.currentPage;
+        _overdueLastPage = response.meta.lastPage;
+        if (!append || _overdueTotals == null) {
+          _overdueTotals = response.totals;
+        }
+
+        if (append) {
+          _overdueInstallments.addAll(response.data);
+        } else {
+          _overdueInstallments
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_overdueInstallments.isEmpty) {
+          emit(OverdueInstallmentsEmpty(totals: _overdueTotals));
+          return;
+        }
+
+        emit(
+          OverdueInstallmentsSuccess(
+            installments: List.unmodifiable(_overdueInstallments),
+            totals: _overdueTotals,
+            hasReachedMax: _overdueCurrentPage >= _overdueLastPage,
             isLoadingMore: false,
           ),
         );

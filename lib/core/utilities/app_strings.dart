@@ -190,6 +190,16 @@ class AppStrings {
   static const String statementStatusInProgress = 'جارٍ';
   static const String statementStatusCompleted = 'مكتمل';
   static const String statementStatusUnknown = 'غير محدد';
+  static const String overdueInstallmentsTitle = 'الأقساط المتأخرة';
+  static const String noOverdueInstallments =
+      'لا توجد أقساط متأخرة';
+  static const String invalidOverdueInstallmentsResponse =
+      'استجابة الأقساط المتأخرة غير صحيحة';
+  static const String overdueInstallmentsCount = 'الأقساط المتأخرة';
+  static const String overdueTotalAmount = 'إجمالي المبلغ';
+  static const String overdueTotalRemaining = 'إجمالي المتبقي';
+  static const String installmentNumberLabel = 'رقم القسط';
+  static const String daysOverdueUnit = 'يوم تأخير';
 
   // Purchases
   static const String purchasesMenuTitle = 'المشتريات';

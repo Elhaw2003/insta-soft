@@ -23,6 +23,7 @@ class AppRoutes {
   static const String installmentsMenu = '/installments';
   static const String dueInstallments = '/installments/due';
   static const String installmentStatements = '/installments/statements';
+  static const String overdueInstallments = '/installments/overdue';
   static const String purchaseInvoices = '/purchases/invoices';
   static const String purchaseNet = '/purchases/net';
   static const String purchaseReturnInvoices = '/purchases/returns/invoices';
