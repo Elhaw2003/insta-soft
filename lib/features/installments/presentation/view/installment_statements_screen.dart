@@ -135,9 +135,11 @@ class _InstallmentStatementsScreenState
                       AppSpacing.sm,
                     ),
                     sliver: SliverToBoxAdapter(
-                      child: InstallmentStatementsSummarySection(
-                        summary: state.summary,
-                      ),
+                      child: state.totals == null
+                          ? const SizedBox.shrink()
+                          : InstallmentStatementsSummarySection(
+                              totals: state.totals!,
+                            ),
                     ),
                   ),
                   SliverPadding(

@@ -25,6 +25,7 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
   int _statementsLastPage = 1;
   bool _isLoadingMoreStatements = false;
   final List<InstallmentStatementModel> _statements = [];
+  InstallmentStatementsTotalsModel? _statementsTotals;
 
   Future<void> loadDueInstallments() async {
     await _loadDueInstallmentsInitial();
@@ -60,7 +61,10 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
     final currentState = state as InstallmentStatementsSuccess;
     emit(currentState.copyWith(isLoadingMore: true));
 
-    await _fetchStatementsPage(page: _statementsCurrentPage + 1, append: true);
+    await _fetchStatementsPage(
+      page: _statementsCurrentPage + 1,
+      append: true,
+    );
     _isLoadingMoreStatements = false;
   }
 
@@ -75,6 +79,7 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
   Future<void> _loadStatementsInitial() async {
     _statementsCurrentPage = 1;
     _statements.clear();
+    _statementsTotals = null;
     emit(const InstallmentStatementsLoading());
     await _fetchStatementsPage(page: 1, append: false);
   }
@@ -150,7 +155,7 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
           emit(
             InstallmentStatementsSuccess(
               statements: List.unmodifiable(_statements),
-              summary: InstallmentStatementsSummary.fromStatements(_statements),
+              totals: _statementsTotals,
               hasReachedMax: _statementsCurrentPage >= _statementsLastPage,
               isLoadingMore: false,
             ),
@@ -162,6 +167,9 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
       (response) {
         _statementsCurrentPage = response.meta.currentPage;
         _statementsLastPage = response.meta.lastPage;
+        if (!append || _statementsTotals == null) {
+          _statementsTotals = response.totals;
+        }
 
         if (append) {
           _statements.addAll(response.data);
@@ -172,14 +180,14 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
         }
 
         if (_statements.isEmpty) {
-          emit(const InstallmentStatementsEmpty());
+          emit(InstallmentStatementsEmpty(totals: _statementsTotals));
           return;
         }
 
         emit(
           InstallmentStatementsSuccess(
             statements: List.unmodifiable(_statements),
-            summary: InstallmentStatementsSummary.fromStatements(_statements),
+            totals: _statementsTotals,
             hasReachedMax: _statementsCurrentPage >= _statementsLastPage,
             isLoadingMore: false,
           ),

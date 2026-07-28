@@ -9,9 +9,9 @@ import 'package:insta_soft_app/features/installments/data/models/installment_sta
 import 'package:insta_soft_app/features/installments/presentation/view/helpers/installments_formatters.dart';
 
 class InstallmentStatementsSummarySection extends StatelessWidget {
-  const InstallmentStatementsSummarySection({super.key, required this.summary});
+  const InstallmentStatementsSummarySection({super.key, required this.totals});
 
-  final InstallmentStatementsSummary summary;
+  final InstallmentStatementsTotalsModel totals;
 
   @override
   Widget build(BuildContext context) {
@@ -20,21 +20,21 @@ class InstallmentStatementsSummarySection extends StatelessWidget {
         Expanded(
           child: _SummaryCard(
             label: AppStrings.contractsCount,
-            value: '${summary.contractsCount}',
+            value: '${totals.contractsCount}',
           ),
         ),
         SizedBox(width: AppSpacing.sm),
         Expanded(
           child: _SummaryCard(
             label: AppStrings.totalPaid,
-            value: formatInstallmentMoney(summary.totalPaid),
+            value: formatInstallmentMoney(totals.paidTotalSum),
           ),
         ),
         SizedBox(width: AppSpacing.sm),
         Expanded(
           child: _SummaryCard(
             label: AppStrings.totalBalanceDue,
-            value: formatInstallmentMoney(summary.totalBalanceDue),
+            value: formatInstallmentMoney(totals.balanceDueSum),
             emphasize: true,
           ),
         ),

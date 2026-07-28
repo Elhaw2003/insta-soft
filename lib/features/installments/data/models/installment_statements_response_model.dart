@@ -8,10 +8,12 @@ class InstallmentStatementsResponseModel {
   const InstallmentStatementsResponseModel({
     required this.data,
     required this.meta,
+    required this.totals,
   });
 
   final List<InstallmentStatementModel> data;
   final InstallmentStatementsMetaModel meta;
+  final InstallmentStatementsTotalsModel totals;
 
   factory InstallmentStatementsResponseModel.fromJson(
     Map<String, dynamic> json,
@@ -42,40 +44,45 @@ class InstallmentStatementsMetaModel {
   factory InstallmentStatementsMetaModel.fromJson(Map<String, dynamic> json) =>
       _$InstallmentStatementsMetaModelFromJson(json);
 
-  Map<String, dynamic> toJson() => _$InstallmentStatementsMetaModelToJson(this);
+  Map<String, dynamic> toJson() =>
+      _$InstallmentStatementsMetaModelToJson(this);
 }
 
-class InstallmentStatementsSummary {
-  const InstallmentStatementsSummary({
+@JsonSerializable()
+class InstallmentStatementsTotalsModel {
+  const InstallmentStatementsTotalsModel({
     required this.contractsCount,
-    required this.totalPaid,
-    required this.totalBalanceDue,
+    required this.finalAmountSum,
+    required this.paidTotalSum,
+    required this.balanceDueSum,
   });
 
+  @JsonKey(name: 'contracts_count', fromJson: _intFromJson)
   final int contractsCount;
-  final num totalPaid;
-  final num totalBalanceDue;
+  @JsonKey(name: 'final_amount_sum', fromJson: _numFromJson)
+  final num finalAmountSum;
+  @JsonKey(name: 'paid_total_sum', fromJson: _numFromJson)
+  final num paidTotalSum;
+  @JsonKey(name: 'balance_due_sum', fromJson: _numFromJson)
+  final num balanceDueSum;
 
-  factory InstallmentStatementsSummary.fromStatements(
-    List<InstallmentStatementModel> statements,
-  ) {
-    num totalPaid = 0;
-    num totalBalanceDue = 0;
-    for (final statement in statements) {
-      totalPaid += statement.paidTotal;
-      totalBalanceDue += statement.balanceDue;
-    }
-    return InstallmentStatementsSummary(
-      contractsCount: statements.length,
-      totalPaid: totalPaid,
-      totalBalanceDue: totalBalanceDue,
-    );
-  }
+  factory InstallmentStatementsTotalsModel.fromJson(
+    Map<String, dynamic> json,
+  ) => _$InstallmentStatementsTotalsModelFromJson(json);
+
+  Map<String, dynamic> toJson() =>
+      _$InstallmentStatementsTotalsModelToJson(this);
 }
 
 int _intFromJson(dynamic value) {
   if (value is int) return value;
   if (value is num) return value.toInt();
   if (value is String) return int.tryParse(value) ?? 0;
+  return 0;
+}
+
+num _numFromJson(dynamic value) {
+  if (value is num) return value;
+  if (value is String) return num.tryParse(value) ?? 0;
   return 0;
 }

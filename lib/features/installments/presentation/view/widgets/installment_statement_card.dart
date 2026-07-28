@@ -16,7 +16,9 @@ class InstallmentStatementCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final statusColor = _statusColor(statement.status);
-    final statusLabel = _statusLabel(statement.status);
+    final statusLabel = statement.statusLabel.isNotEmpty
+        ? statement.statusLabel
+        : _statusLabel(statement.status);
     final progress = statement.progress;
     final progressPercent = (progress * 100).round();
 

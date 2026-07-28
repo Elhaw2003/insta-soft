@@ -76,25 +76,25 @@ class InstallmentStatementsLoading extends InstallmentsState {
 class InstallmentStatementsSuccess extends InstallmentsState {
   const InstallmentStatementsSuccess({
     required this.statements,
-    required this.summary,
     required this.hasReachedMax,
+    this.totals,
     this.isLoadingMore = false,
   });
 
   final List<InstallmentStatementModel> statements;
-  final InstallmentStatementsSummary summary;
+  final InstallmentStatementsTotalsModel? totals;
   final bool hasReachedMax;
   final bool isLoadingMore;
 
   InstallmentStatementsSuccess copyWith({
     List<InstallmentStatementModel>? statements,
-    InstallmentStatementsSummary? summary,
+    InstallmentStatementsTotalsModel? totals,
     bool? hasReachedMax,
     bool? isLoadingMore,
   }) {
     return InstallmentStatementsSuccess(
       statements: statements ?? this.statements,
-      summary: summary ?? this.summary,
+      totals: totals ?? this.totals,
       hasReachedMax: hasReachedMax ?? this.hasReachedMax,
       isLoadingMore: isLoadingMore ?? this.isLoadingMore,
     );
@@ -103,16 +103,19 @@ class InstallmentStatementsSuccess extends InstallmentsState {
   @override
   List<Object?> get props => [
     statements,
-    summary.contractsCount,
-    summary.totalPaid,
-    summary.totalBalanceDue,
+    totals,
     hasReachedMax,
     isLoadingMore,
   ];
 }
 
 class InstallmentStatementsEmpty extends InstallmentsState {
-  const InstallmentStatementsEmpty();
+  const InstallmentStatementsEmpty({this.totals});
+
+  final InstallmentStatementsTotalsModel? totals;
+
+  @override
+  List<Object?> get props => [totals];
 }
 
 class InstallmentStatementsFailure extends InstallmentsState {

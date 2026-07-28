@@ -8,12 +8,16 @@ InstallmentStatementsResponseModel _$InstallmentStatementsResponseModelFromJson(
   data: (json['data'] as List? ?? const [])
       .whereType<Map>()
       .map(
-        (item) =>
-            InstallmentStatementModel.fromJson(Map<String, dynamic>.from(item)),
+        (item) => InstallmentStatementModel.fromJson(
+          Map<String, dynamic>.from(item),
+        ),
       )
       .toList(),
   meta: InstallmentStatementsMetaModel.fromJson(
     Map<String, dynamic>.from(json['meta'] as Map? ?? const {}),
+  ),
+  totals: InstallmentStatementsTotalsModel.fromJson(
+    Map<String, dynamic>.from(json['totals'] as Map? ?? const {}),
   ),
 );
 
@@ -22,6 +26,7 @@ Map<String, dynamic> _$InstallmentStatementsResponseModelToJson(
 ) => <String, dynamic>{
   'data': instance.data.map((e) => e.toJson()).toList(),
   'meta': instance.meta.toJson(),
+  'totals': instance.totals.toJson(),
 };
 
 InstallmentStatementsMetaModel _$InstallmentStatementsMetaModelFromJson(
@@ -40,4 +45,22 @@ Map<String, dynamic> _$InstallmentStatementsMetaModelToJson(
   'last_page': instance.lastPage,
   'per_page': instance.perPage,
   'total': instance.total,
+};
+
+InstallmentStatementsTotalsModel _$InstallmentStatementsTotalsModelFromJson(
+  Map<String, dynamic> json,
+) => InstallmentStatementsTotalsModel(
+  contractsCount: _intFromJson(json['contracts_count']),
+  finalAmountSum: _numFromJson(json['final_amount_sum']),
+  paidTotalSum: _numFromJson(json['paid_total_sum']),
+  balanceDueSum: _numFromJson(json['balance_due_sum']),
+);
+
+Map<String, dynamic> _$InstallmentStatementsTotalsModelToJson(
+  InstallmentStatementsTotalsModel instance,
+) => <String, dynamic>{
+  'contracts_count': instance.contractsCount,
+  'final_amount_sum': instance.finalAmountSum,
+  'paid_total_sum': instance.paidTotalSum,
+  'balance_due_sum': instance.balanceDueSum,
 };

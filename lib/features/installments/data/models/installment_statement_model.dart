@@ -8,6 +8,7 @@ class InstallmentStatementModel {
     required this.contractId,
     required this.customerName,
     required this.status,
+    required this.statusLabel,
     required this.finalAmount,
     required this.downPayment,
     required this.remainingAmount,
@@ -21,6 +22,8 @@ class InstallmentStatementModel {
   final String customerName;
   @JsonKey(fromJson: _intFromJson)
   final int status;
+  @JsonKey(name: 'status_label', fromJson: _stringFromJson)
+  final String statusLabel;
   @JsonKey(name: 'final_amount', fromJson: _numFromJson)
   final num finalAmount;
   @JsonKey(name: 'down_payment', fromJson: _numFromJson)
