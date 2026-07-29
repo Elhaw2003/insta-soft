@@ -7,9 +7,14 @@ import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 
 class InventoryCostTotalCard extends StatelessWidget {
-  const InventoryCostTotalCard({super.key, required this.costSum});
+  const InventoryCostTotalCard({
+    super.key,
+    required this.costSum,
+    this.title,
+  });
 
   final String costSum;
+  final String? title;
 
   @override
   Widget build(BuildContext context) {
@@ -51,7 +56,7 @@ class InventoryCostTotalCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  AppStrings.inventoryCostTotalLabel,
+                  title ?? AppStrings.inventoryCostTotalLabel,
                   style: AppTextStyles.subtitle.copyWith(
                     color: AppColors.white.withValues(alpha: 0.85),
                     fontSize: AppFontSize.sm,

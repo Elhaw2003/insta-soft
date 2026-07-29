@@ -22,4 +22,26 @@ abstract class StoresRepo {
     int page = 1,
     int perPage = 25,
   });
+
+  Future<Either<Failure, InventoryCountResponseModel>> getInventoryDatedCount({
+    required String storeCode,
+    required String unit,
+    required bool includeZero,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
+  });
+
+  Future<Either<Failure, InventoryCostResponseModel>> getInventoryDatedCost({
+    required String storeCode,
+    required String unit,
+    required bool includeZero,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
+  });
 }

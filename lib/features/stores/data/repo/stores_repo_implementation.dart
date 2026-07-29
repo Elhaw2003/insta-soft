@@ -105,4 +105,98 @@ class StoresRepoImplementation implements StoresRepo {
       return Left(UnexpectedFailure(error.toString()));
     }
   }
+
+  @override
+  Future<Either<Failure, InventoryCountResponseModel>> getInventoryDatedCount({
+    required String storeCode,
+    required String unit,
+    required bool includeZero,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
+  }) async {
+    try {
+      final params = <String, dynamic>{
+        'store_code': storeCode,
+        'unit': unit,
+        'include_zero': includeZero,
+        'page': page,
+        'per_page': perPage,
+      };
+      if (dateFrom != null && dateTo != null) {
+        params['date_from'] = dateFrom;
+        params['date_to'] = dateTo;
+      } else if (period != null) {
+        params['period'] = period;
+      }
+
+      final response = await apiConsumer.get(
+        EndPoints.stockInventoryDatedCount,
+        queryParameters: params,
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidInventoryCountResponse);
+      }
+
+      return Right(
+        InventoryCountResponseModel.fromJson(
+          Map<String, dynamic>.from(response),
+        ),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, InventoryCostResponseModel>> getInventoryDatedCost({
+    required String storeCode,
+    required String unit,
+    required bool includeZero,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
+  }) async {
+    try {
+      final params = <String, dynamic>{
+        'store_code': storeCode,
+        'unit': unit,
+        'include_zero': includeZero,
+        'page': page,
+        'per_page': perPage,
+      };
+      if (dateFrom != null && dateTo != null) {
+        params['date_from'] = dateFrom;
+        params['date_to'] = dateTo;
+      } else if (period != null) {
+        params['period'] = period;
+      }
+
+      final response = await apiConsumer.get(
+        EndPoints.stockInventoryDatedCost,
+        queryParameters: params,
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidInventoryCostResponse);
+      }
+
+      return Right(
+        InventoryCostResponseModel.fromJson(
+          Map<String, dynamic>.from(response),
+        ),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
 }

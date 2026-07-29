@@ -1,6 +1,7 @@
 import 'package:equatable/equatable.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_period_helper.dart';
 import 'package:insta_soft_app/features/stores/data/models/inventory_cost_item_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/inventory_item_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/stock_store_model.dart';
@@ -463,4 +464,583 @@ class StoresCubit extends Cubit<StoresState> {
     unit: _costUnit,
     includeZero: _costIncludeZero,
   );
+
+  // ─── Inventory Dated Count ────────────────────────────────────────────────
+
+  List<StockStoreModel> _datedStores = const [];
+  String? _datedSelectedStoreCode;
+  InventoryReportType _datedReportType = InventoryReportType.detailed;
+  InventoryUnit _datedUnit = InventoryUnit.small;
+  bool _datedIncludeZero = false;
+  int _datedPeriod = CustomerPeriodHelper.defaultPeriod;
+  String? _datedDateFrom;
+  String? _datedDateTo;
+  int _datedCurrentPage = 1;
+  int _datedLastPage = 1;
+  bool _isDatedLoadingMore = false;
+  final List<InventoryItemModel> _datedItems = [];
+
+  Future<void> loadDatedStores() async {
+    emit(
+      StoreInventoryDatedLoading(
+        stores: const [],
+        selectedStoreCode: null,
+        reportType: _datedReportType,
+        unit: _datedUnit,
+        includeZero: _datedIncludeZero,
+        period: _datedPeriod,
+        isLoadingStores: true,
+      ),
+    );
+
+    final result = await _repo.getStockStores();
+    await result.fold(
+      (failure) async {
+        emit(
+          StoreInventoryDatedFailure(
+            stores: const [],
+            selectedStoreCode: null,
+            reportType: _datedReportType,
+            unit: _datedUnit,
+            includeZero: _datedIncludeZero,
+            period: _datedPeriod,
+            storesError: failure.message,
+            message: failure.message,
+          ),
+        );
+      },
+      (response) async {
+        _datedStores = List.unmodifiable(response.data);
+        _datedSelectedStoreCode =
+            _datedStores.isNotEmpty ? _datedStores.first.code : null;
+
+        if (_datedSelectedStoreCode == null) {
+          emit(_datedFilterState());
+          return;
+        }
+
+        emit(
+          StoreInventoryDatedLoading(
+            stores: _datedStores,
+            selectedStoreCode: _datedSelectedStoreCode,
+            reportType: _datedReportType,
+            unit: _datedUnit,
+            includeZero: _datedIncludeZero,
+            period: _datedPeriod,
+          ),
+        );
+        await submitDatedReport();
+      },
+    );
+  }
+
+  void selectDatedStore(String? code) {
+    _datedSelectedStoreCode = code;
+    emit(_datedFilterState());
+  }
+
+  void changeDatedReportType(InventoryReportType type) {
+    _datedReportType = type;
+    final s = state;
+    if (s is StoreInventoryDatedSuccess) {
+      emit(s.copyWithSuccess(reportType: type));
+    } else {
+      emit(_datedFilterState());
+    }
+  }
+
+  void changeDatedUnit(InventoryUnit unit) {
+    _datedUnit = unit;
+    final s = state;
+    if (s is StoreInventoryDatedSuccess) {
+      emit(s.copyWithSuccess(unit: unit));
+    } else {
+      emit(_datedFilterState());
+    }
+  }
+
+  void changeDatedIncludeZero(bool value) {
+    _datedIncludeZero = value;
+    final s = state;
+    if (s is StoreInventoryDatedSuccess) {
+      emit(s.copyWithSuccess(includeZero: value));
+    } else {
+      emit(_datedFilterState());
+    }
+  }
+
+  void selectDatedPeriod(int period) {
+    _datedPeriod = period;
+    _datedDateFrom = null;
+    _datedDateTo = null;
+    final s = state;
+    if (s is StoreInventoryDatedSuccess) {
+      emit(s.copyWithSuccess(period: period, clearCustomDates: true));
+    } else {
+      emit(_datedFilterState());
+    }
+  }
+
+  void selectDatedCustomRange(String dateFrom, String dateTo) {
+    _datedDateFrom = dateFrom;
+    _datedDateTo = dateTo;
+    final s = state;
+    if (s is StoreInventoryDatedSuccess) {
+      emit(s.copyWithSuccess(dateFrom: dateFrom, dateTo: dateTo));
+    } else {
+      emit(_datedFilterState());
+    }
+  }
+
+  Future<void> submitDatedReport() async {
+    if (_datedSelectedStoreCode == null || _datedSelectedStoreCode!.isEmpty) {
+      emit(
+        StoreInventoryDatedFailure(
+          stores: _datedStores,
+          selectedStoreCode: _datedSelectedStoreCode,
+          reportType: _datedReportType,
+          unit: _datedUnit,
+          includeZero: _datedIncludeZero,
+          period: _datedPeriod,
+          dateFrom: _datedDateFrom,
+          dateTo: _datedDateTo,
+          message: AppStrings.storeRequiredError,
+        ),
+      );
+      return;
+    }
+
+    _datedCurrentPage = 1;
+    _datedItems.clear();
+    emit(
+      StoreInventoryDatedLoading(
+        stores: _datedStores,
+        selectedStoreCode: _datedSelectedStoreCode,
+        reportType: _datedReportType,
+        unit: _datedUnit,
+        includeZero: _datedIncludeZero,
+        period: _datedPeriod,
+        dateFrom: _datedDateFrom,
+        dateTo: _datedDateTo,
+      ),
+    );
+
+    await _fetchDatedPage(page: 1, append: false);
+  }
+
+  Future<void> retryDatedReport() => submitDatedReport();
+
+  Future<void> loadMoreDated() async {
+    if (_isDatedLoadingMore) return;
+    if (_datedCurrentPage >= _datedLastPage) return;
+    final s = state;
+    if (s is! StoreInventoryDatedSuccess) return;
+
+    _isDatedLoadingMore = true;
+    emit(s.copyWithSuccess(isLoadingMore: true));
+    await _fetchDatedPage(page: _datedCurrentPage + 1, append: true);
+    _isDatedLoadingMore = false;
+  }
+
+  Future<void> _fetchDatedPage({
+    required int page,
+    required bool append,
+  }) async {
+    final result = await _repo.getInventoryDatedCount(
+      storeCode: _datedSelectedStoreCode!,
+      unit: _datedUnit.apiValue,
+      includeZero: _datedIncludeZero,
+      period: (_datedDateFrom != null && _datedDateTo != null)
+          ? null
+          : _datedPeriod,
+      dateFrom: _datedDateFrom,
+      dateTo: _datedDateTo,
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _datedItems.isNotEmpty) {
+          emit(
+            StoreInventoryDatedSuccess(
+              stores: _datedStores,
+              selectedStoreCode: _datedSelectedStoreCode,
+              reportType: _datedReportType,
+              unit: _datedUnit,
+              includeZero: _datedIncludeZero,
+              period: _datedPeriod,
+              dateFrom: _datedDateFrom,
+              dateTo: _datedDateTo,
+              items: List.unmodifiable(_datedItems),
+              hasReachedMax: true,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(
+          StoreInventoryDatedFailure(
+            stores: _datedStores,
+            selectedStoreCode: _datedSelectedStoreCode,
+            reportType: _datedReportType,
+            unit: _datedUnit,
+            includeZero: _datedIncludeZero,
+            period: _datedPeriod,
+            dateFrom: _datedDateFrom,
+            dateTo: _datedDateTo,
+            message: failure.message,
+          ),
+        );
+      },
+      (response) {
+        _datedCurrentPage = response.meta.currentPage;
+        _datedLastPage = response.meta.lastPage;
+
+        if (append) {
+          _datedItems.addAll(response.data);
+        } else {
+          _datedItems
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_datedItems.isEmpty) {
+          emit(
+            StoreInventoryDatedEmpty(
+              stores: _datedStores,
+              selectedStoreCode: _datedSelectedStoreCode,
+              reportType: _datedReportType,
+              unit: _datedUnit,
+              includeZero: _datedIncludeZero,
+              period: _datedPeriod,
+              dateFrom: _datedDateFrom,
+              dateTo: _datedDateTo,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          StoreInventoryDatedSuccess(
+            stores: _datedStores,
+            selectedStoreCode: _datedSelectedStoreCode,
+            reportType: _datedReportType,
+            unit: _datedUnit,
+            includeZero: _datedIncludeZero,
+            period: _datedPeriod,
+            dateFrom: _datedDateFrom,
+            dateTo: _datedDateTo,
+            items: List.unmodifiable(_datedItems),
+            hasReachedMax: _datedCurrentPage >= _datedLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  StoreDatedFilterState _datedFilterState() => StoreDatedFilterState(
+    stores: _datedStores,
+    selectedStoreCode: _datedSelectedStoreCode,
+    reportType: _datedReportType,
+    unit: _datedUnit,
+    includeZero: _datedIncludeZero,
+    period: _datedPeriod,
+    dateFrom: _datedDateFrom,
+    dateTo: _datedDateTo,
+  );
+
+  // ─── Inventory Dated Cost ─────────────────────────────────────────────────
+
+  List<StockStoreModel> _datedCostStores = const [];
+  String? _datedCostSelectedStoreCode;
+  InventoryReportType _datedCostReportType = InventoryReportType.detailed;
+  InventoryUnit _datedCostUnit = InventoryUnit.small;
+  bool _datedCostIncludeZero = false;
+  int _datedCostPeriod = CustomerPeriodHelper.defaultPeriod;
+  String? _datedCostDateFrom;
+  String? _datedCostDateTo;
+  int _datedCostCurrentPage = 1;
+  int _datedCostLastPage = 1;
+  bool _isDatedCostLoadingMore = false;
+  final List<InventoryCostItemModel> _datedCostItems = [];
+  String _datedCostSum = '';
+
+  Future<void> loadDatedCostStores() async {
+    emit(
+      StoreInventoryDatedCostLoading(
+        stores: const [],
+        selectedStoreCode: null,
+        reportType: _datedCostReportType,
+        unit: _datedCostUnit,
+        includeZero: _datedCostIncludeZero,
+        period: _datedCostPeriod,
+        isLoadingStores: true,
+      ),
+    );
+
+    final result = await _repo.getStockStores();
+    await result.fold(
+      (failure) async {
+        emit(
+          StoreInventoryDatedCostFailure(
+            stores: const [],
+            selectedStoreCode: null,
+            reportType: _datedCostReportType,
+            unit: _datedCostUnit,
+            includeZero: _datedCostIncludeZero,
+            period: _datedCostPeriod,
+            storesError: failure.message,
+            message: failure.message,
+          ),
+        );
+      },
+      (response) async {
+        _datedCostStores = List.unmodifiable(response.data);
+        _datedCostSelectedStoreCode =
+            _datedCostStores.isNotEmpty ? _datedCostStores.first.code : null;
+
+        if (_datedCostSelectedStoreCode == null) {
+          emit(_datedCostFilterState());
+          return;
+        }
+
+        emit(
+          StoreInventoryDatedCostLoading(
+            stores: _datedCostStores,
+            selectedStoreCode: _datedCostSelectedStoreCode,
+            reportType: _datedCostReportType,
+            unit: _datedCostUnit,
+            includeZero: _datedCostIncludeZero,
+            period: _datedCostPeriod,
+          ),
+        );
+        await submitDatedCostReport();
+      },
+    );
+  }
+
+  void selectDatedCostStore(String? code) {
+    _datedCostSelectedStoreCode = code;
+    emit(_datedCostFilterState());
+  }
+
+  void changeDatedCostReportType(InventoryReportType type) {
+    _datedCostReportType = type;
+    final s = state;
+    if (s is StoreInventoryDatedCostSuccess) {
+      emit(s.copyWithSuccess(reportType: type));
+    } else {
+      emit(_datedCostFilterState());
+    }
+  }
+
+  void changeDatedCostUnit(InventoryUnit unit) {
+    _datedCostUnit = unit;
+    final s = state;
+    if (s is StoreInventoryDatedCostSuccess) {
+      emit(s.copyWithSuccess(unit: unit));
+    } else {
+      emit(_datedCostFilterState());
+    }
+  }
+
+  void changeDatedCostIncludeZero(bool value) {
+    _datedCostIncludeZero = value;
+    final s = state;
+    if (s is StoreInventoryDatedCostSuccess) {
+      emit(s.copyWithSuccess(includeZero: value));
+    } else {
+      emit(_datedCostFilterState());
+    }
+  }
+
+  void selectDatedCostPeriod(int period) {
+    _datedCostPeriod = period;
+    _datedCostDateFrom = null;
+    _datedCostDateTo = null;
+    final s = state;
+    if (s is StoreInventoryDatedCostSuccess) {
+      emit(s.copyWithSuccess(period: period, clearCustomDates: true));
+    } else {
+      emit(_datedCostFilterState());
+    }
+  }
+
+  void selectDatedCostCustomRange(String dateFrom, String dateTo) {
+    _datedCostDateFrom = dateFrom;
+    _datedCostDateTo = dateTo;
+    final s = state;
+    if (s is StoreInventoryDatedCostSuccess) {
+      emit(s.copyWithSuccess(dateFrom: dateFrom, dateTo: dateTo));
+    } else {
+      emit(_datedCostFilterState());
+    }
+  }
+
+  Future<void> submitDatedCostReport() async {
+    if (_datedCostSelectedStoreCode == null ||
+        _datedCostSelectedStoreCode!.isEmpty) {
+      emit(
+        StoreInventoryDatedCostFailure(
+          stores: _datedCostStores,
+          selectedStoreCode: _datedCostSelectedStoreCode,
+          reportType: _datedCostReportType,
+          unit: _datedCostUnit,
+          includeZero: _datedCostIncludeZero,
+          period: _datedCostPeriod,
+          dateFrom: _datedCostDateFrom,
+          dateTo: _datedCostDateTo,
+          message: AppStrings.storeRequiredError,
+        ),
+      );
+      return;
+    }
+
+    _datedCostCurrentPage = 1;
+    _datedCostItems.clear();
+    _datedCostSum = '';
+    emit(
+      StoreInventoryDatedCostLoading(
+        stores: _datedCostStores,
+        selectedStoreCode: _datedCostSelectedStoreCode,
+        reportType: _datedCostReportType,
+        unit: _datedCostUnit,
+        includeZero: _datedCostIncludeZero,
+        period: _datedCostPeriod,
+        dateFrom: _datedCostDateFrom,
+        dateTo: _datedCostDateTo,
+      ),
+    );
+
+    await _fetchDatedCostPage(page: 1, append: false);
+  }
+
+  Future<void> retryDatedCostReport() => submitDatedCostReport();
+
+  Future<void> loadMoreDatedCost() async {
+    if (_isDatedCostLoadingMore) return;
+    if (_datedCostCurrentPage >= _datedCostLastPage) return;
+    final s = state;
+    if (s is! StoreInventoryDatedCostSuccess) return;
+
+    _isDatedCostLoadingMore = true;
+    emit(s.copyWithSuccess(isLoadingMore: true));
+    await _fetchDatedCostPage(page: _datedCostCurrentPage + 1, append: true);
+    _isDatedCostLoadingMore = false;
+  }
+
+  Future<void> _fetchDatedCostPage({
+    required int page,
+    required bool append,
+  }) async {
+    final result = await _repo.getInventoryDatedCost(
+      storeCode: _datedCostSelectedStoreCode!,
+      unit: _datedCostUnit.apiValue,
+      includeZero: _datedCostIncludeZero,
+      period: (_datedCostDateFrom != null && _datedCostDateTo != null)
+          ? null
+          : _datedCostPeriod,
+      dateFrom: _datedCostDateFrom,
+      dateTo: _datedCostDateTo,
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _datedCostItems.isNotEmpty) {
+          emit(
+            StoreInventoryDatedCostSuccess(
+              stores: _datedCostStores,
+              selectedStoreCode: _datedCostSelectedStoreCode,
+              reportType: _datedCostReportType,
+              unit: _datedCostUnit,
+              includeZero: _datedCostIncludeZero,
+              period: _datedCostPeriod,
+              dateFrom: _datedCostDateFrom,
+              dateTo: _datedCostDateTo,
+              items: List.unmodifiable(_datedCostItems),
+              costSum: _datedCostSum,
+              hasReachedMax: true,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(
+          StoreInventoryDatedCostFailure(
+            stores: _datedCostStores,
+            selectedStoreCode: _datedCostSelectedStoreCode,
+            reportType: _datedCostReportType,
+            unit: _datedCostUnit,
+            includeZero: _datedCostIncludeZero,
+            period: _datedCostPeriod,
+            dateFrom: _datedCostDateFrom,
+            dateTo: _datedCostDateTo,
+            message: failure.message,
+          ),
+        );
+      },
+      (response) {
+        _datedCostCurrentPage = response.meta.currentPage;
+        _datedCostLastPage = response.meta.lastPage;
+        _datedCostSum = response.totals.costSum;
+
+        if (append) {
+          _datedCostItems.addAll(response.data);
+        } else {
+          _datedCostItems
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_datedCostItems.isEmpty) {
+          emit(
+            StoreInventoryDatedCostEmpty(
+              stores: _datedCostStores,
+              selectedStoreCode: _datedCostSelectedStoreCode,
+              reportType: _datedCostReportType,
+              unit: _datedCostUnit,
+              includeZero: _datedCostIncludeZero,
+              period: _datedCostPeriod,
+              dateFrom: _datedCostDateFrom,
+              dateTo: _datedCostDateTo,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          StoreInventoryDatedCostSuccess(
+            stores: _datedCostStores,
+            selectedStoreCode: _datedCostSelectedStoreCode,
+            reportType: _datedCostReportType,
+            unit: _datedCostUnit,
+            includeZero: _datedCostIncludeZero,
+            period: _datedCostPeriod,
+            dateFrom: _datedCostDateFrom,
+            dateTo: _datedCostDateTo,
+            items: List.unmodifiable(_datedCostItems),
+            costSum: _datedCostSum,
+            hasReachedMax: _datedCostCurrentPage >= _datedCostLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  StoreDatedCostFilterState _datedCostFilterState() =>
+      StoreDatedCostFilterState(
+        stores: _datedCostStores,
+        selectedStoreCode: _datedCostSelectedStoreCode,
+        reportType: _datedCostReportType,
+        unit: _datedCostUnit,
+        includeZero: _datedCostIncludeZero,
+        period: _datedCostPeriod,
+        dateFrom: _datedCostDateFrom,
+        dateTo: _datedCostDateTo,
+      );
 }

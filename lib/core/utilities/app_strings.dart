@@ -229,6 +229,8 @@ class AppStrings {
   static const String unitCostLabel = 'سعر الوحدة';
   static const String totalCostLabel = 'إجمالي التكلفة';
   static const String inventoryCostTotalLabel = 'إجمالي تكلفة المخزون';
+  static const String inventoryDatedCostTotalLabel =
+      'إجمالي تكلفة المخزون خلال الفترة';
   static const String invalidInventoryCostResponse =
       'استجابة جرد التكلفة غير صحيحة';
 

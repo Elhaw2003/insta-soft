@@ -278,6 +278,367 @@ class StoreInventoryCostSuccess extends StoreCostFilterState {
   ];
 }
 
+// ─── Inventory Dated Count (جرد المخزن خلال فترة) ────────────────────────
+
+class StoreDatedFilterState extends StoresState {
+  const StoreDatedFilterState({
+    required this.stores,
+    required this.selectedStoreCode,
+    required this.reportType,
+    required this.unit,
+    required this.includeZero,
+    required this.period,
+    this.dateFrom,
+    this.dateTo,
+    this.isLoadingStores = false,
+    this.storesError,
+  });
+
+  final List<StockStoreModel> stores;
+  final String? selectedStoreCode;
+  final InventoryReportType reportType;
+  final InventoryUnit unit;
+  final bool includeZero;
+  final int period;
+  final String? dateFrom;
+  final String? dateTo;
+  final bool isLoadingStores;
+  final String? storesError;
+
+  StoreDatedFilterState copyWith({
+    List<StockStoreModel>? stores,
+    String? selectedStoreCode,
+    InventoryReportType? reportType,
+    InventoryUnit? unit,
+    bool? includeZero,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    bool clearCustomDates = false,
+    bool? isLoadingStores,
+    String? storesError,
+  }) {
+    return StoreDatedFilterState(
+      stores: stores ?? this.stores,
+      selectedStoreCode: selectedStoreCode ?? this.selectedStoreCode,
+      reportType: reportType ?? this.reportType,
+      unit: unit ?? this.unit,
+      includeZero: includeZero ?? this.includeZero,
+      period: period ?? this.period,
+      dateFrom: clearCustomDates ? null : (dateFrom ?? this.dateFrom),
+      dateTo: clearCustomDates ? null : (dateTo ?? this.dateTo),
+      isLoadingStores: isLoadingStores ?? this.isLoadingStores,
+      storesError: storesError ?? this.storesError,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    stores,
+    selectedStoreCode,
+    reportType,
+    unit,
+    includeZero,
+    period,
+    dateFrom,
+    dateTo,
+    isLoadingStores,
+    storesError,
+  ];
+}
+
+class StoreInventoryDatedLoading extends StoreDatedFilterState {
+  const StoreInventoryDatedLoading({
+    required super.stores,
+    required super.selectedStoreCode,
+    required super.reportType,
+    required super.unit,
+    required super.includeZero,
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+    super.isLoadingStores,
+    super.storesError,
+  });
+}
+
+class StoreInventoryDatedSuccess extends StoreDatedFilterState {
+  const StoreInventoryDatedSuccess({
+    required super.stores,
+    required super.selectedStoreCode,
+    required super.reportType,
+    required super.unit,
+    required super.includeZero,
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+    super.isLoadingStores,
+    super.storesError,
+    required this.items,
+    required this.hasReachedMax,
+    this.isLoadingMore = false,
+  });
+
+  final List<InventoryItemModel> items;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  StoreInventoryDatedSuccess copyWithSuccess({
+    List<InventoryItemModel>? items,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+    InventoryReportType? reportType,
+    String? selectedStoreCode,
+    InventoryUnit? unit,
+    bool? includeZero,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    bool clearCustomDates = false,
+  }) {
+    return StoreInventoryDatedSuccess(
+      stores: stores,
+      selectedStoreCode: selectedStoreCode ?? this.selectedStoreCode,
+      reportType: reportType ?? this.reportType,
+      unit: unit ?? this.unit,
+      includeZero: includeZero ?? this.includeZero,
+      period: period ?? this.period,
+      dateFrom: clearCustomDates ? null : (dateFrom ?? this.dateFrom),
+      dateTo: clearCustomDates ? null : (dateTo ?? this.dateTo),
+      items: items ?? this.items,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    ...super.props,
+    items,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class StoreInventoryDatedEmpty extends StoreDatedFilterState {
+  const StoreInventoryDatedEmpty({
+    required super.stores,
+    required super.selectedStoreCode,
+    required super.reportType,
+    required super.unit,
+    required super.includeZero,
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+    super.isLoadingStores,
+    super.storesError,
+  });
+}
+
+class StoreInventoryDatedFailure extends StoreDatedFilterState {
+  const StoreInventoryDatedFailure({
+    required super.stores,
+    required super.selectedStoreCode,
+    required super.reportType,
+    required super.unit,
+    required super.includeZero,
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+    super.isLoadingStores,
+    super.storesError,
+    required this.message,
+  });
+
+  final String message;
+
+  @override
+  List<Object?> get props => [...super.props, message];
+}
+
+// ─── Inventory Dated Cost (جرد المخزن بالتكلفة خلال فترة) ───────────────
+
+class StoreDatedCostFilterState extends StoresState {
+  const StoreDatedCostFilterState({
+    required this.stores,
+    required this.selectedStoreCode,
+    required this.reportType,
+    required this.unit,
+    required this.includeZero,
+    required this.period,
+    this.dateFrom,
+    this.dateTo,
+    this.isLoadingStores = false,
+    this.storesError,
+  });
+
+  final List<StockStoreModel> stores;
+  final String? selectedStoreCode;
+  final InventoryReportType reportType;
+  final InventoryUnit unit;
+  final bool includeZero;
+  final int period;
+  final String? dateFrom;
+  final String? dateTo;
+  final bool isLoadingStores;
+  final String? storesError;
+
+  StoreDatedCostFilterState copyWith({
+    List<StockStoreModel>? stores,
+    String? selectedStoreCode,
+    InventoryReportType? reportType,
+    InventoryUnit? unit,
+    bool? includeZero,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    bool clearCustomDates = false,
+    bool? isLoadingStores,
+    String? storesError,
+  }) {
+    return StoreDatedCostFilterState(
+      stores: stores ?? this.stores,
+      selectedStoreCode: selectedStoreCode ?? this.selectedStoreCode,
+      reportType: reportType ?? this.reportType,
+      unit: unit ?? this.unit,
+      includeZero: includeZero ?? this.includeZero,
+      period: period ?? this.period,
+      dateFrom: clearCustomDates ? null : (dateFrom ?? this.dateFrom),
+      dateTo: clearCustomDates ? null : (dateTo ?? this.dateTo),
+      isLoadingStores: isLoadingStores ?? this.isLoadingStores,
+      storesError: storesError ?? this.storesError,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    stores,
+    selectedStoreCode,
+    reportType,
+    unit,
+    includeZero,
+    period,
+    dateFrom,
+    dateTo,
+    isLoadingStores,
+    storesError,
+  ];
+}
+
+class StoreInventoryDatedCostLoading extends StoreDatedCostFilterState {
+  const StoreInventoryDatedCostLoading({
+    required super.stores,
+    required super.selectedStoreCode,
+    required super.reportType,
+    required super.unit,
+    required super.includeZero,
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+    super.isLoadingStores,
+    super.storesError,
+  });
+}
+
+class StoreInventoryDatedCostSuccess extends StoreDatedCostFilterState {
+  const StoreInventoryDatedCostSuccess({
+    required super.stores,
+    required super.selectedStoreCode,
+    required super.reportType,
+    required super.unit,
+    required super.includeZero,
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+    super.isLoadingStores,
+    super.storesError,
+    required this.items,
+    required this.costSum,
+    required this.hasReachedMax,
+    this.isLoadingMore = false,
+  });
+
+  final List<InventoryCostItemModel> items;
+  final String costSum;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  StoreInventoryDatedCostSuccess copyWithSuccess({
+    List<InventoryCostItemModel>? items,
+    String? costSum,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+    InventoryReportType? reportType,
+    String? selectedStoreCode,
+    InventoryUnit? unit,
+    bool? includeZero,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    bool clearCustomDates = false,
+  }) {
+    return StoreInventoryDatedCostSuccess(
+      stores: stores,
+      selectedStoreCode: selectedStoreCode ?? this.selectedStoreCode,
+      reportType: reportType ?? this.reportType,
+      unit: unit ?? this.unit,
+      includeZero: includeZero ?? this.includeZero,
+      period: period ?? this.period,
+      dateFrom: clearCustomDates ? null : (dateFrom ?? this.dateFrom),
+      dateTo: clearCustomDates ? null : (dateTo ?? this.dateTo),
+      items: items ?? this.items,
+      costSum: costSum ?? this.costSum,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    ...super.props,
+    items,
+    costSum,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class StoreInventoryDatedCostEmpty extends StoreDatedCostFilterState {
+  const StoreInventoryDatedCostEmpty({
+    required super.stores,
+    required super.selectedStoreCode,
+    required super.reportType,
+    required super.unit,
+    required super.includeZero,
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+    super.isLoadingStores,
+    super.storesError,
+  });
+}
+
+class StoreInventoryDatedCostFailure extends StoreDatedCostFilterState {
+  const StoreInventoryDatedCostFailure({
+    required super.stores,
+    required super.selectedStoreCode,
+    required super.reportType,
+    required super.unit,
+    required super.includeZero,
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+    super.isLoadingStores,
+    super.storesError,
+    required this.message,
+  });
+
+  final String message;
+
+  @override
+  List<Object?> get props => [...super.props, message];
+}
+
 class StoreInventoryCostEmpty extends StoreCostFilterState {
   const StoreInventoryCostEmpty({
     required super.stores,

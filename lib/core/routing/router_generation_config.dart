@@ -55,7 +55,9 @@ import 'package:insta_soft_app/features/sales/presentation/view/sales_returns_sc
 import 'package:insta_soft_app/features/sales/presentation/view/sales_session_detail_screen.dart';
 import 'package:insta_soft_app/features/sales/presentation/view/sales_sessions_screen.dart';
 import 'package:insta_soft_app/features/stores/presentation/cubit/stores_cubit.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/store_inventory_cost_period_screen.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/store_inventory_cost_screen.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/store_inventory_period_screen.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/store_inventory_screen.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/stores_menu_screen.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/stores_sub_menu_screen.dart';
@@ -155,17 +157,17 @@ class RouterGenerationConfig {
         GoRoute(
           path: AppRoutes.storeInventoryPeriod,
           name: AppRoutes.storeInventoryPeriod,
-          builder: (context, state) => const StoresSubMenuScreen(
-            title: AppStrings.storeInventoryPeriodTitle,
-            emptyMessage: AppStrings.storeReportComingSoon,
+          builder: (context, state) => BlocProvider(
+            create: (_) => sl<StoresCubit>(),
+            child: const StoreInventoryPeriodScreen(),
           ),
         ),
         GoRoute(
           path: AppRoutes.storeInventoryCostPeriod,
           name: AppRoutes.storeInventoryCostPeriod,
-          builder: (context, state) => const StoresSubMenuScreen(
-            title: AppStrings.storeInventoryCostPeriodTitle,
-            emptyMessage: AppStrings.storeReportComingSoon,
+          builder: (context, state) => BlocProvider(
+            create: (_) => sl<StoresCubit>(),
+            child: const StoreInventoryCostPeriodScreen(),
           ),
         ),
         GoRoute(
