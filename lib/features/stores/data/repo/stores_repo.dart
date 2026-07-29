@@ -2,6 +2,8 @@ import 'package:dartz/dartz.dart';
 import 'package:insta_soft_app/core/errors/failure.dart';
 import 'package:insta_soft_app/features/stores/data/models/inventory_cost_response_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/inventory_count_response_model.dart';
+import 'package:insta_soft_app/features/stores/data/models/store_movement_cost_response_model.dart';
+import 'package:insta_soft_app/features/stores/data/models/store_movement_response_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/stock_stores_response_model.dart';
 
 abstract class StoresRepo {
@@ -35,6 +37,28 @@ abstract class StoresRepo {
   });
 
   Future<Either<Failure, InventoryCostResponseModel>> getInventoryDatedCost({
+    required String storeCode,
+    required String unit,
+    required bool includeZero,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
+  });
+
+  Future<Either<Failure, StoreMovementResponseModel>> getStoreMovementCount({
+    required String storeCode,
+    required String unit,
+    required bool includeZero,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
+  });
+
+  Future<Either<Failure, StoreMovementCostResponseModel>> getStoreMovementCost({
     required String storeCode,
     required String unit,
     required bool includeZero,

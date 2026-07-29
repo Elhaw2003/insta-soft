@@ -639,6 +639,293 @@ class StoreInventoryDatedCostFailure extends StoreDatedCostFilterState {
   List<Object?> get props => [...super.props, message];
 }
 
+// ─── Store Movement Count (حركة المخزن) ───────────────────────────────────
+
+class StoreMovementFilterState extends StoresState {
+  const StoreMovementFilterState({
+    required this.stores,
+    required this.selectedStoreCode,
+    required this.unit,
+    required this.includeZero,
+    required this.period,
+    this.dateFrom,
+    this.dateTo,
+    this.isLoadingStores = false,
+    this.storesError,
+  });
+
+  final List<StockStoreModel> stores;
+  final String? selectedStoreCode;
+  final InventoryUnit unit;
+  final bool includeZero;
+  final int period;
+  final String? dateFrom;
+  final String? dateTo;
+  final bool isLoadingStores;
+  final String? storesError;
+
+  @override
+  List<Object?> get props => [
+    stores,
+    selectedStoreCode,
+    unit,
+    includeZero,
+    period,
+    dateFrom,
+    dateTo,
+    isLoadingStores,
+    storesError,
+  ];
+}
+
+class StoreMovementLoading extends StoreMovementFilterState {
+  const StoreMovementLoading({
+    required super.stores,
+    required super.selectedStoreCode,
+    required super.unit,
+    required super.includeZero,
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+    super.isLoadingStores,
+    super.storesError,
+  });
+}
+
+class StoreMovementSuccess extends StoreMovementFilterState {
+  const StoreMovementSuccess({
+    required super.stores,
+    required super.selectedStoreCode,
+    required super.unit,
+    required super.includeZero,
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+    super.isLoadingStores,
+    super.storesError,
+    required this.items,
+    required this.hasReachedMax,
+    this.isLoadingMore = false,
+  });
+
+  final List<StoreMovementItemModel> items;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  StoreMovementSuccess copyWithSuccess({
+    List<StoreMovementItemModel>? items,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+    String? selectedStoreCode,
+    InventoryUnit? unit,
+    bool? includeZero,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    bool clearCustomDates = false,
+  }) {
+    return StoreMovementSuccess(
+      stores: stores,
+      selectedStoreCode: selectedStoreCode ?? this.selectedStoreCode,
+      unit: unit ?? this.unit,
+      includeZero: includeZero ?? this.includeZero,
+      period: period ?? this.period,
+      dateFrom: clearCustomDates ? null : (dateFrom ?? this.dateFrom),
+      dateTo: clearCustomDates ? null : (dateTo ?? this.dateTo),
+      items: items ?? this.items,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    ...super.props,
+    items,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class StoreMovementEmpty extends StoreMovementFilterState {
+  const StoreMovementEmpty({
+    required super.stores,
+    required super.selectedStoreCode,
+    required super.unit,
+    required super.includeZero,
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+    super.isLoadingStores,
+    super.storesError,
+  });
+}
+
+class StoreMovementFailure extends StoreMovementFilterState {
+  const StoreMovementFailure({
+    required super.stores,
+    required super.selectedStoreCode,
+    required super.unit,
+    required super.includeZero,
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+    super.isLoadingStores,
+    super.storesError,
+    required this.message,
+  });
+
+  final String message;
+
+  @override
+  List<Object?> get props => [...super.props, message];
+}
+
+class StoreMovementCostFilterState extends StoresState {
+  const StoreMovementCostFilterState({
+    required this.stores,
+    required this.selectedStoreCode,
+    required this.unit,
+    required this.includeZero,
+    required this.period,
+    this.dateFrom,
+    this.dateTo,
+    this.isLoadingStores = false,
+    this.storesError,
+  });
+
+  final List<StockStoreModel> stores;
+  final String? selectedStoreCode;
+  final InventoryUnit unit;
+  final bool includeZero;
+  final int period;
+  final String? dateFrom;
+  final String? dateTo;
+  final bool isLoadingStores;
+  final String? storesError;
+
+  @override
+  List<Object?> get props => [
+    stores,
+    selectedStoreCode,
+    unit,
+    includeZero,
+    period,
+    dateFrom,
+    dateTo,
+    isLoadingStores,
+    storesError,
+  ];
+}
+
+class StoreMovementCostLoading extends StoreMovementCostFilterState {
+  const StoreMovementCostLoading({
+    required super.stores,
+    required super.selectedStoreCode,
+    required super.unit,
+    required super.includeZero,
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+    super.isLoadingStores,
+    super.storesError,
+  });
+}
+
+class StoreMovementCostSuccess extends StoreMovementCostFilterState {
+  const StoreMovementCostSuccess({
+    required super.stores,
+    required super.selectedStoreCode,
+    required super.unit,
+    required super.includeZero,
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+    super.isLoadingStores,
+    super.storesError,
+    required this.items,
+    required this.costSum,
+    required this.hasReachedMax,
+    this.isLoadingMore = false,
+  });
+
+  final List<StoreMovementCostItemModel> items;
+  final String costSum;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  StoreMovementCostSuccess copyWithSuccess({
+    List<StoreMovementCostItemModel>? items,
+    String? costSum,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+    String? selectedStoreCode,
+    InventoryUnit? unit,
+    bool? includeZero,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    bool clearCustomDates = false,
+  }) {
+    return StoreMovementCostSuccess(
+      stores: stores,
+      selectedStoreCode: selectedStoreCode ?? this.selectedStoreCode,
+      unit: unit ?? this.unit,
+      includeZero: includeZero ?? this.includeZero,
+      period: period ?? this.period,
+      dateFrom: clearCustomDates ? null : (dateFrom ?? this.dateFrom),
+      dateTo: clearCustomDates ? null : (dateTo ?? this.dateTo),
+      items: items ?? this.items,
+      costSum: costSum ?? this.costSum,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    ...super.props,
+    items,
+    costSum,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class StoreMovementCostEmpty extends StoreMovementCostFilterState {
+  const StoreMovementCostEmpty({
+    required super.stores,
+    required super.selectedStoreCode,
+    required super.unit,
+    required super.includeZero,
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+    super.isLoadingStores,
+    super.storesError,
+  });
+}
+
+class StoreMovementCostFailure extends StoreMovementCostFilterState {
+  const StoreMovementCostFailure({
+    required super.stores,
+    required super.selectedStoreCode,
+    required super.unit,
+    required super.includeZero,
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+    super.isLoadingStores,
+    super.storesError,
+    required this.message,
+  });
+
+  final String message;
+
+  @override
+  List<Object?> get props => [...super.props, message];
+}
+
 class StoreInventoryCostEmpty extends StoreCostFilterState {
   const StoreInventoryCostEmpty({
     required super.stores,

@@ -4,6 +4,8 @@ import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_period_helper.dart';
 import 'package:insta_soft_app/features/stores/data/models/inventory_cost_item_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/inventory_item_model.dart';
+import 'package:insta_soft_app/features/stores/data/models/store_movement_cost_item_model.dart';
+import 'package:insta_soft_app/features/stores/data/models/store_movement_item_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/stock_store_model.dart';
 import 'package:insta_soft_app/features/stores/data/repo/stores_repo.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/helpers/inventory_filter_enums.dart';
@@ -1042,5 +1044,528 @@ class StoresCubit extends Cubit<StoresState> {
         period: _datedCostPeriod,
         dateFrom: _datedCostDateFrom,
         dateTo: _datedCostDateTo,
+      );
+
+  // ─── Store Movement Count ────────────────────────────────────────────────
+
+  List<StockStoreModel> _movementStores = const [];
+  String? _movementSelectedStoreCode;
+  InventoryUnit _movementUnit = InventoryUnit.small;
+  bool _movementIncludeZero = false;
+  int _movementPeriod = CustomerPeriodHelper.defaultPeriod;
+  String? _movementDateFrom;
+  String? _movementDateTo;
+  int _movementCurrentPage = 1;
+  int _movementLastPage = 1;
+  bool _isMovementLoadingMore = false;
+  final List<StoreMovementItemModel> _movementItems = [];
+
+  Future<void> loadMovementStores() async {
+    emit(
+      StoreMovementLoading(
+        stores: const [],
+        selectedStoreCode: null,
+        unit: _movementUnit,
+        includeZero: _movementIncludeZero,
+        period: _movementPeriod,
+        isLoadingStores: true,
+      ),
+    );
+
+    final result = await _repo.getStockStores();
+    await result.fold(
+      (failure) async {
+        emit(
+          StoreMovementFailure(
+            stores: const [],
+            selectedStoreCode: null,
+            unit: _movementUnit,
+            includeZero: _movementIncludeZero,
+            period: _movementPeriod,
+            storesError: failure.message,
+            message: failure.message,
+          ),
+        );
+      },
+      (response) async {
+        _movementStores = List.unmodifiable(response.data);
+        _movementSelectedStoreCode = _movementStores.isNotEmpty
+            ? _movementStores.first.code
+            : null;
+
+        if (_movementSelectedStoreCode == null) {
+          emit(_movementFilterState());
+          return;
+        }
+
+        await submitMovementReport();
+      },
+    );
+  }
+
+  void selectMovementStore(String? code) {
+    _movementSelectedStoreCode = code;
+    emit(_movementFilterState());
+  }
+
+  void changeMovementUnit(InventoryUnit unit) {
+    _movementUnit = unit;
+    final s = state;
+    if (s is StoreMovementSuccess) {
+      emit(s.copyWithSuccess(unit: unit));
+    } else {
+      emit(_movementFilterState());
+    }
+  }
+
+  void changeMovementIncludeZero(bool value) {
+    _movementIncludeZero = value;
+    final s = state;
+    if (s is StoreMovementSuccess) {
+      emit(s.copyWithSuccess(includeZero: value));
+    } else {
+      emit(_movementFilterState());
+    }
+  }
+
+  void selectMovementPeriod(int period) {
+    _movementPeriod = period;
+    _movementDateFrom = null;
+    _movementDateTo = null;
+    final s = state;
+    if (s is StoreMovementSuccess) {
+      emit(s.copyWithSuccess(period: period, clearCustomDates: true));
+    } else {
+      emit(_movementFilterState());
+    }
+  }
+
+  void selectMovementCustomRange(String dateFrom, String dateTo) {
+    _movementDateFrom = dateFrom;
+    _movementDateTo = dateTo;
+    final s = state;
+    if (s is StoreMovementSuccess) {
+      emit(s.copyWithSuccess(dateFrom: dateFrom, dateTo: dateTo));
+    } else {
+      emit(_movementFilterState());
+    }
+  }
+
+  Future<void> submitMovementReport() async {
+    if (_movementSelectedStoreCode == null ||
+        _movementSelectedStoreCode!.isEmpty) {
+      emit(
+        StoreMovementFailure(
+          stores: _movementStores,
+          selectedStoreCode: _movementSelectedStoreCode,
+          unit: _movementUnit,
+          includeZero: _movementIncludeZero,
+          period: _movementPeriod,
+          dateFrom: _movementDateFrom,
+          dateTo: _movementDateTo,
+          message: AppStrings.storeRequiredError,
+        ),
+      );
+      return;
+    }
+
+    _movementCurrentPage = 1;
+    _movementItems.clear();
+    emit(
+      StoreMovementLoading(
+        stores: _movementStores,
+        selectedStoreCode: _movementSelectedStoreCode,
+        unit: _movementUnit,
+        includeZero: _movementIncludeZero,
+        period: _movementPeriod,
+        dateFrom: _movementDateFrom,
+        dateTo: _movementDateTo,
+      ),
+    );
+
+    await _fetchMovementPage(page: 1, append: false);
+  }
+
+  Future<void> retryMovementReport() => submitMovementReport();
+
+  Future<void> loadMoreMovement() async {
+    if (_isMovementLoadingMore) return;
+    if (_movementCurrentPage >= _movementLastPage) return;
+    final s = state;
+    if (s is! StoreMovementSuccess) return;
+
+    _isMovementLoadingMore = true;
+    emit(s.copyWithSuccess(isLoadingMore: true));
+    await _fetchMovementPage(page: _movementCurrentPage + 1, append: true);
+    _isMovementLoadingMore = false;
+  }
+
+  Future<void> _fetchMovementPage({
+    required int page,
+    required bool append,
+  }) async {
+    final result = await _repo.getStoreMovementCount(
+      storeCode: _movementSelectedStoreCode!,
+      unit: _movementUnit.apiValue,
+      includeZero: _movementIncludeZero,
+      period: (_movementDateFrom != null && _movementDateTo != null)
+          ? null
+          : _movementPeriod,
+      dateFrom: _movementDateFrom,
+      dateTo: _movementDateTo,
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _movementItems.isNotEmpty) {
+          emit(
+            StoreMovementSuccess(
+              stores: _movementStores,
+              selectedStoreCode: _movementSelectedStoreCode,
+              unit: _movementUnit,
+              includeZero: _movementIncludeZero,
+              period: _movementPeriod,
+              dateFrom: _movementDateFrom,
+              dateTo: _movementDateTo,
+              items: List.unmodifiable(_movementItems),
+              hasReachedMax: true,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(
+          StoreMovementFailure(
+            stores: _movementStores,
+            selectedStoreCode: _movementSelectedStoreCode,
+            unit: _movementUnit,
+            includeZero: _movementIncludeZero,
+            period: _movementPeriod,
+            dateFrom: _movementDateFrom,
+            dateTo: _movementDateTo,
+            message: failure.message,
+          ),
+        );
+      },
+      (response) {
+        _movementCurrentPage = response.meta.currentPage;
+        _movementLastPage = response.meta.lastPage;
+
+        if (append) {
+          _movementItems.addAll(response.data);
+        } else {
+          _movementItems
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_movementItems.isEmpty) {
+          emit(
+            StoreMovementEmpty(
+              stores: _movementStores,
+              selectedStoreCode: _movementSelectedStoreCode,
+              unit: _movementUnit,
+              includeZero: _movementIncludeZero,
+              period: _movementPeriod,
+              dateFrom: _movementDateFrom,
+              dateTo: _movementDateTo,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          StoreMovementSuccess(
+            stores: _movementStores,
+            selectedStoreCode: _movementSelectedStoreCode,
+            unit: _movementUnit,
+            includeZero: _movementIncludeZero,
+            period: _movementPeriod,
+            dateFrom: _movementDateFrom,
+            dateTo: _movementDateTo,
+            items: List.unmodifiable(_movementItems),
+            hasReachedMax: _movementCurrentPage >= _movementLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  StoreMovementFilterState _movementFilterState() => StoreMovementFilterState(
+    stores: _movementStores,
+    selectedStoreCode: _movementSelectedStoreCode,
+    unit: _movementUnit,
+    includeZero: _movementIncludeZero,
+    period: _movementPeriod,
+    dateFrom: _movementDateFrom,
+    dateTo: _movementDateTo,
+  );
+
+  List<StockStoreModel> _movementCostStores = const [];
+  String? _movementCostSelectedStoreCode;
+  InventoryUnit _movementCostUnit = InventoryUnit.small;
+  bool _movementCostIncludeZero = false;
+  int _movementCostPeriod = CustomerPeriodHelper.defaultPeriod;
+  String? _movementCostDateFrom;
+  String? _movementCostDateTo;
+  int _movementCostCurrentPage = 1;
+  int _movementCostLastPage = 1;
+  bool _isMovementCostLoadingMore = false;
+  final List<StoreMovementCostItemModel> _movementCostItems = [];
+  String _movementCostSum = '';
+
+  Future<void> loadMovementCostStores() async {
+    emit(
+      StoreMovementCostLoading(
+        stores: const [],
+        selectedStoreCode: null,
+        unit: _movementCostUnit,
+        includeZero: _movementCostIncludeZero,
+        period: _movementCostPeriod,
+        isLoadingStores: true,
+      ),
+    );
+
+    final result = await _repo.getStockStores();
+    await result.fold(
+      (failure) async {
+        emit(
+          StoreMovementCostFailure(
+            stores: const [],
+            selectedStoreCode: null,
+            unit: _movementCostUnit,
+            includeZero: _movementCostIncludeZero,
+            period: _movementCostPeriod,
+            storesError: failure.message,
+            message: failure.message,
+          ),
+        );
+      },
+      (response) async {
+        _movementCostStores = List.unmodifiable(response.data);
+        _movementCostSelectedStoreCode = _movementCostStores.isNotEmpty
+            ? _movementCostStores.first.code
+            : null;
+
+        if (_movementCostSelectedStoreCode == null) {
+          emit(_movementCostFilterState());
+          return;
+        }
+
+        await submitMovementCostReport();
+      },
+    );
+  }
+
+  void selectMovementCostStore(String? code) {
+    _movementCostSelectedStoreCode = code;
+    emit(_movementCostFilterState());
+  }
+
+  void changeMovementCostUnit(InventoryUnit unit) {
+    _movementCostUnit = unit;
+    final s = state;
+    if (s is StoreMovementCostSuccess) {
+      emit(s.copyWithSuccess(unit: unit));
+    } else {
+      emit(_movementCostFilterState());
+    }
+  }
+
+  void changeMovementCostIncludeZero(bool value) {
+    _movementCostIncludeZero = value;
+    final s = state;
+    if (s is StoreMovementCostSuccess) {
+      emit(s.copyWithSuccess(includeZero: value));
+    } else {
+      emit(_movementCostFilterState());
+    }
+  }
+
+  void selectMovementCostPeriod(int period) {
+    _movementCostPeriod = period;
+    _movementCostDateFrom = null;
+    _movementCostDateTo = null;
+    final s = state;
+    if (s is StoreMovementCostSuccess) {
+      emit(s.copyWithSuccess(period: period, clearCustomDates: true));
+    } else {
+      emit(_movementCostFilterState());
+    }
+  }
+
+  void selectMovementCostCustomRange(String dateFrom, String dateTo) {
+    _movementCostDateFrom = dateFrom;
+    _movementCostDateTo = dateTo;
+    final s = state;
+    if (s is StoreMovementCostSuccess) {
+      emit(s.copyWithSuccess(dateFrom: dateFrom, dateTo: dateTo));
+    } else {
+      emit(_movementCostFilterState());
+    }
+  }
+
+  Future<void> submitMovementCostReport() async {
+    if (_movementCostSelectedStoreCode == null ||
+        _movementCostSelectedStoreCode!.isEmpty) {
+      emit(
+        StoreMovementCostFailure(
+          stores: _movementCostStores,
+          selectedStoreCode: _movementCostSelectedStoreCode,
+          unit: _movementCostUnit,
+          includeZero: _movementCostIncludeZero,
+          period: _movementCostPeriod,
+          dateFrom: _movementCostDateFrom,
+          dateTo: _movementCostDateTo,
+          message: AppStrings.storeRequiredError,
+        ),
+      );
+      return;
+    }
+
+    _movementCostCurrentPage = 1;
+    _movementCostItems.clear();
+    _movementCostSum = '';
+    emit(
+      StoreMovementCostLoading(
+        stores: _movementCostStores,
+        selectedStoreCode: _movementCostSelectedStoreCode,
+        unit: _movementCostUnit,
+        includeZero: _movementCostIncludeZero,
+        period: _movementCostPeriod,
+        dateFrom: _movementCostDateFrom,
+        dateTo: _movementCostDateTo,
+      ),
+    );
+
+    await _fetchMovementCostPage(page: 1, append: false);
+  }
+
+  Future<void> retryMovementCostReport() => submitMovementCostReport();
+
+  Future<void> loadMoreMovementCost() async {
+    if (_isMovementCostLoadingMore) return;
+    if (_movementCostCurrentPage >= _movementCostLastPage) return;
+    final s = state;
+    if (s is! StoreMovementCostSuccess) return;
+
+    _isMovementCostLoadingMore = true;
+    emit(s.copyWithSuccess(isLoadingMore: true));
+    await _fetchMovementCostPage(
+      page: _movementCostCurrentPage + 1,
+      append: true,
+    );
+    _isMovementCostLoadingMore = false;
+  }
+
+  Future<void> _fetchMovementCostPage({
+    required int page,
+    required bool append,
+  }) async {
+    final result = await _repo.getStoreMovementCost(
+      storeCode: _movementCostSelectedStoreCode!,
+      unit: _movementCostUnit.apiValue,
+      includeZero: _movementCostIncludeZero,
+      period: (_movementCostDateFrom != null && _movementCostDateTo != null)
+          ? null
+          : _movementCostPeriod,
+      dateFrom: _movementCostDateFrom,
+      dateTo: _movementCostDateTo,
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _movementCostItems.isNotEmpty) {
+          emit(
+            StoreMovementCostSuccess(
+              stores: _movementCostStores,
+              selectedStoreCode: _movementCostSelectedStoreCode,
+              unit: _movementCostUnit,
+              includeZero: _movementCostIncludeZero,
+              period: _movementCostPeriod,
+              dateFrom: _movementCostDateFrom,
+              dateTo: _movementCostDateTo,
+              items: List.unmodifiable(_movementCostItems),
+              costSum: _movementCostSum,
+              hasReachedMax: true,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(
+          StoreMovementCostFailure(
+            stores: _movementCostStores,
+            selectedStoreCode: _movementCostSelectedStoreCode,
+            unit: _movementCostUnit,
+            includeZero: _movementCostIncludeZero,
+            period: _movementCostPeriod,
+            dateFrom: _movementCostDateFrom,
+            dateTo: _movementCostDateTo,
+            message: failure.message,
+          ),
+        );
+      },
+      (response) {
+        _movementCostCurrentPage = response.meta.currentPage;
+        _movementCostLastPage = response.meta.lastPage;
+        _movementCostSum = response.totals.costSum;
+
+        if (append) {
+          _movementCostItems.addAll(response.data);
+        } else {
+          _movementCostItems
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_movementCostItems.isEmpty) {
+          emit(
+            StoreMovementCostEmpty(
+              stores: _movementCostStores,
+              selectedStoreCode: _movementCostSelectedStoreCode,
+              unit: _movementCostUnit,
+              includeZero: _movementCostIncludeZero,
+              period: _movementCostPeriod,
+              dateFrom: _movementCostDateFrom,
+              dateTo: _movementCostDateTo,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          StoreMovementCostSuccess(
+            stores: _movementCostStores,
+            selectedStoreCode: _movementCostSelectedStoreCode,
+            unit: _movementCostUnit,
+            includeZero: _movementCostIncludeZero,
+            period: _movementCostPeriod,
+            dateFrom: _movementCostDateFrom,
+            dateTo: _movementCostDateTo,
+            items: List.unmodifiable(_movementCostItems),
+            costSum: _movementCostSum,
+            hasReachedMax: _movementCostCurrentPage >= _movementCostLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  StoreMovementCostFilterState _movementCostFilterState() =>
+      StoreMovementCostFilterState(
+        stores: _movementCostStores,
+        selectedStoreCode: _movementCostSelectedStoreCode,
+        unit: _movementCostUnit,
+        includeZero: _movementCostIncludeZero,
+        period: _movementCostPeriod,
+        dateFrom: _movementCostDateFrom,
+        dateTo: _movementCostDateTo,
       );
 }

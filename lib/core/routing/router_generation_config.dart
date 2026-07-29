@@ -59,6 +59,8 @@ import 'package:insta_soft_app/features/stores/presentation/view/store_inventory
 import 'package:insta_soft_app/features/stores/presentation/view/store_inventory_cost_screen.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/store_inventory_period_screen.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/store_inventory_screen.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/store_movement_cost_screen.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/store_movement_screen.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/stores_menu_screen.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/stores_sub_menu_screen.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/stores_warehouses_menu_screen.dart';
@@ -173,17 +175,17 @@ class RouterGenerationConfig {
         GoRoute(
           path: AppRoutes.storeMovement,
           name: AppRoutes.storeMovement,
-          builder: (context, state) => const StoresSubMenuScreen(
-            title: AppStrings.storeMovementTitle,
-            emptyMessage: AppStrings.storeReportComingSoon,
+          builder: (context, state) => BlocProvider(
+            create: (_) => sl<StoresCubit>(),
+            child: const StoreMovementScreen(),
           ),
         ),
         GoRoute(
           path: AppRoutes.storeMovementCost,
           name: AppRoutes.storeMovementCost,
-          builder: (context, state) => const StoresSubMenuScreen(
-            title: AppStrings.storeMovementCostTitle,
-            emptyMessage: AppStrings.storeReportComingSoon,
+          builder: (context, state) => BlocProvider(
+            create: (_) => sl<StoresCubit>(),
+            child: const StoreMovementCostScreen(),
           ),
         ),
         GoRoute(

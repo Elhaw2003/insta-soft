@@ -233,6 +233,18 @@ class AppStrings {
       'إجمالي تكلفة المخزون خلال الفترة';
   static const String invalidInventoryCostResponse =
       'استجابة جرد التكلفة غير صحيحة';
+  static const String invalidStoreMovementResponse =
+      'استجابة حركة المخزن غير صحيحة';
+  static const String invalidStoreMovementCostResponse =
+      'استجابة حركة المخزن بالتكلفة غير صحيحة';
+  static const String openingBalanceLabel = 'الرصيد الافتتاحي';
+  static const String incomingQuantityLabel = 'الوارد';
+  static const String outgoingQuantityLabel = 'المنصرف';
+  static const String currentBalanceLabel = 'الرصيد الحالي';
+  static const String openingCostLabel = 'التكلفة الافتتاحية';
+  static const String incomingCostLabel = 'تكلفة الوارد';
+  static const String outgoingCostLabel = 'تكلفة المنصرف';
+  static const String currentCostLabel = 'التكلفة الحالية';
 
   // Installments
   static const String installmentsMenuTitle = 'التقسيط';
