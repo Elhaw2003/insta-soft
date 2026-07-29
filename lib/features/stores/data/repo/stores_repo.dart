@@ -84,4 +84,13 @@ abstract class StoresRepo {
     int page = 1,
     int perPage = 25,
   });
+
+  Future<Either<Failure, ItemSalesTotalsResponseModel>>
+  getItemSalesTotalsByUnit({
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
+  });
 }

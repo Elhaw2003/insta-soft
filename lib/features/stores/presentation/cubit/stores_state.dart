@@ -1140,3 +1140,92 @@ class ItemSalesTotalsFailure extends ItemSalesTotalsFilterState {
   @override
   List<Object?> get props => [...super.props, message];
 }
+
+// ─── Item Sales Totals By Unit (إجمالي مبيعات الأصناف بالوحدة) ──────────
+
+class ItemSalesTotalsByUnitFilterState extends StoresState {
+  const ItemSalesTotalsByUnitFilterState({
+    required this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final int period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [period, dateFrom, dateTo];
+}
+
+class ItemSalesTotalsByUnitLoading extends ItemSalesTotalsByUnitFilterState {
+  const ItemSalesTotalsByUnitLoading({
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+  });
+}
+
+class ItemSalesTotalsByUnitSuccess extends ItemSalesTotalsByUnitFilterState {
+  const ItemSalesTotalsByUnitSuccess({
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+    required this.items,
+    required this.hasReachedMax,
+    this.isLoadingMore = false,
+  });
+
+  final List<ItemSalesTotalModel> items;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  ItemSalesTotalsByUnitSuccess copyWithSuccess({
+    List<ItemSalesTotalModel>? items,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    bool clearCustomDates = false,
+  }) {
+    return ItemSalesTotalsByUnitSuccess(
+      period: period ?? this.period,
+      dateFrom: clearCustomDates ? null : (dateFrom ?? this.dateFrom),
+      dateTo: clearCustomDates ? null : (dateTo ?? this.dateTo),
+      items: items ?? this.items,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    ...super.props,
+    items,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class ItemSalesTotalsByUnitEmpty extends ItemSalesTotalsByUnitFilterState {
+  const ItemSalesTotalsByUnitEmpty({
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+  });
+}
+
+class ItemSalesTotalsByUnitFailure extends ItemSalesTotalsByUnitFilterState {
+  const ItemSalesTotalsByUnitFailure({
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+    required this.message,
+  });
+
+  final String message;
+
+  @override
+  List<Object?> get props => [...super.props, message];
+}

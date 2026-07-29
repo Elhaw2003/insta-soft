@@ -25,6 +25,8 @@ class AppRoutes {
   static const String storesWarehousesMenu = '/stores/warehouses';
   static const String storesItemsMenu = '/stores/items';
   static const String itemSalesTotals = '/stores/items/sales-totals';
+  static const String itemSalesTotalsByUnit =
+      '/stores/items/sales-totals/by-unit';
   static const String storesAlertsMenu = '/stores/alerts';
   static const String storeInventory = '/stores/warehouses/inventory';
   static const String storeInventoryCost = '/stores/warehouses/inventory-cost';

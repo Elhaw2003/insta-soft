@@ -13,6 +13,12 @@ const List<StoresReportMenuSection> storesItemsMenuSections = [
         icon: Icons.point_of_sale_outlined,
         route: AppRoutes.itemSalesTotals,
       ),
+      StoresReportMenuItem(
+        title: AppStrings.itemSalesTotalsByUnitTitle,
+        subtitle: AppStrings.itemSalesTotalsByUnitSubtitle,
+        icon: Icons.scale_outlined,
+        route: AppRoutes.itemSalesTotalsByUnit,
+      ),
     ],
   ),
 ];

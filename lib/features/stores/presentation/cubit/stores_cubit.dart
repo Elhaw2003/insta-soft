@@ -1863,4 +1863,140 @@ class StoresCubit extends Cubit<StoresState> {
       },
     );
   }
+
+  // ─── Item Sales Totals By Unit ───────────────────────────────────────────
+  int _itemSalesByUnitPeriod = CustomerPeriodHelper.defaultPeriod;
+  String? _itemSalesByUnitDateFrom;
+  String? _itemSalesByUnitDateTo;
+  int _itemSalesByUnitCurrentPage = 1;
+  int _itemSalesByUnitLastPage = 1;
+  bool _isItemSalesByUnitLoadingMore = false;
+  final List<ItemSalesTotalModel> _itemSalesByUnitItems = [];
+
+  Future<void> loadItemSalesTotalsByUnit() async {
+    await submitItemSalesTotalsByUnit();
+  }
+
+  Future<void> selectItemSalesByUnitPeriod(int period) async {
+    _itemSalesByUnitPeriod = period;
+    _itemSalesByUnitDateFrom = null;
+    _itemSalesByUnitDateTo = null;
+    await submitItemSalesTotalsByUnit();
+  }
+
+  Future<void> selectItemSalesByUnitCustomRange(
+    String dateFrom,
+    String dateTo,
+  ) async {
+    _itemSalesByUnitDateFrom = dateFrom;
+    _itemSalesByUnitDateTo = dateTo;
+    await submitItemSalesTotalsByUnit();
+  }
+
+  Future<void> submitItemSalesTotalsByUnit() async {
+    _itemSalesByUnitCurrentPage = 1;
+    _itemSalesByUnitItems.clear();
+    emit(
+      ItemSalesTotalsByUnitLoading(
+        period: _itemSalesByUnitPeriod,
+        dateFrom: _itemSalesByUnitDateFrom,
+        dateTo: _itemSalesByUnitDateTo,
+      ),
+    );
+    await _fetchItemSalesByUnitPage(page: 1, append: false);
+  }
+
+  Future<void> retryItemSalesTotalsByUnit() => submitItemSalesTotalsByUnit();
+
+  Future<void> loadMoreItemSalesTotalsByUnit() async {
+    if (_isItemSalesByUnitLoadingMore) return;
+    if (_itemSalesByUnitCurrentPage >= _itemSalesByUnitLastPage) return;
+    final s = state;
+    if (s is! ItemSalesTotalsByUnitSuccess) return;
+
+    _isItemSalesByUnitLoadingMore = true;
+    emit(s.copyWithSuccess(isLoadingMore: true));
+    await _fetchItemSalesByUnitPage(
+      page: _itemSalesByUnitCurrentPage + 1,
+      append: true,
+    );
+    _isItemSalesByUnitLoadingMore = false;
+  }
+
+  Future<void> _fetchItemSalesByUnitPage({
+    required int page,
+    required bool append,
+  }) async {
+    final result = await _repo.getItemSalesTotalsByUnit(
+      period:
+          (_itemSalesByUnitDateFrom != null && _itemSalesByUnitDateTo != null)
+          ? null
+          : _itemSalesByUnitPeriod,
+      dateFrom: _itemSalesByUnitDateFrom,
+      dateTo: _itemSalesByUnitDateTo,
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _itemSalesByUnitItems.isNotEmpty) {
+          emit(
+            ItemSalesTotalsByUnitSuccess(
+              period: _itemSalesByUnitPeriod,
+              dateFrom: _itemSalesByUnitDateFrom,
+              dateTo: _itemSalesByUnitDateTo,
+              items: List.unmodifiable(_itemSalesByUnitItems),
+              hasReachedMax: true,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(
+          ItemSalesTotalsByUnitFailure(
+            period: _itemSalesByUnitPeriod,
+            dateFrom: _itemSalesByUnitDateFrom,
+            dateTo: _itemSalesByUnitDateTo,
+            message: failure.message,
+          ),
+        );
+      },
+      (response) {
+        _itemSalesByUnitCurrentPage = response.meta.currentPage;
+        _itemSalesByUnitLastPage = response.meta.lastPage;
+
+        if (append) {
+          _itemSalesByUnitItems.addAll(response.data);
+        } else {
+          _itemSalesByUnitItems
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_itemSalesByUnitItems.isEmpty) {
+          emit(
+            ItemSalesTotalsByUnitEmpty(
+              period: _itemSalesByUnitPeriod,
+              dateFrom: _itemSalesByUnitDateFrom,
+              dateTo: _itemSalesByUnitDateTo,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          ItemSalesTotalsByUnitSuccess(
+            period: _itemSalesByUnitPeriod,
+            dateFrom: _itemSalesByUnitDateFrom,
+            dateTo: _itemSalesByUnitDateTo,
+            items: List.unmodifiable(_itemSalesByUnitItems),
+            hasReachedMax:
+                _itemSalesByUnitCurrentPage >= _itemSalesByUnitLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
 }

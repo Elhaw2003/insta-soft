@@ -173,9 +173,17 @@ class AppStrings {
   static const String itemSalesTotalsTitle = 'إجمالي مبيعات الأصناف';
   static const String itemSalesTotalsSubtitle =
       'عرض كميات ومبالغ مبيعات الأصناف';
+  static const String itemSalesTotalsByUnitTitle =
+      'إجمالي مبيعات الأصناف بالوحدة';
+  static const String itemSalesTotalsByUnitSubtitle =
+      'عرض مبيعات الأصناف حسب الوحدة';
   static const String invalidItemSalesTotalsResponse =
       'استجابة إجمالي مبيعات الأصناف غير صحيحة';
+  static const String invalidItemSalesTotalsByUnitResponse =
+      'استجابة إجمالي مبيعات الأصناف بالوحدة غير صحيحة';
   static const String noItemSalesTotals = 'لا توجد بيانات مبيعات أصناف';
+  static const String noItemSalesTotalsByUnit =
+      'لا توجد بيانات مبيعات أصناف بالوحدة';
   static const String quantitiesSectionTitle = 'الكميات';
   static const String salesAmountsSectionTitle = 'مبالغ المبيعات';
   static const String soldQuantityLabel = 'الكمية المباعة';

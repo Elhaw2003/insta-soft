@@ -53,6 +53,8 @@ class EndPoints {
       'reports/purchases/returns/items-movement';
   static const String itemsPurchaseTotals = 'reports/items/purchase-totals';
   static const String itemsSalesTotals = 'reports/items/sales-totals';
+  static const String itemsSalesTotalsByUnit =
+      'reports/items/sales-totals/by-unit';
   static const String accountsTrialBalance = 'reports/accounts/trial-balance';
   static const String accountsJournalEntries =
       'reports/accounts/journal-entries';

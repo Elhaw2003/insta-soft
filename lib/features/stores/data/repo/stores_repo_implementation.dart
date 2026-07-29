@@ -337,6 +337,47 @@ class StoresRepoImplementation implements StoresRepo {
     String? dateTo,
     int page = 1,
     int perPage = 25,
+  }) {
+    return _getItemSalesTotalsReport(
+      endpoint: EndPoints.itemsSalesTotals,
+      invalidResponseMessage: AppStrings.invalidItemSalesTotalsResponse,
+      period: period,
+      dateFrom: dateFrom,
+      dateTo: dateTo,
+      page: page,
+      perPage: perPage,
+    );
+  }
+
+  @override
+  Future<Either<Failure, ItemSalesTotalsResponseModel>>
+  getItemSalesTotalsByUnit({
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
+  }) {
+    return _getItemSalesTotalsReport(
+      endpoint: EndPoints.itemsSalesTotalsByUnit,
+      invalidResponseMessage: AppStrings.invalidItemSalesTotalsByUnitResponse,
+      period: period,
+      dateFrom: dateFrom,
+      dateTo: dateTo,
+      page: page,
+      perPage: perPage,
+    );
+  }
+
+  Future<Either<Failure, ItemSalesTotalsResponseModel>>
+  _getItemSalesTotalsReport({
+    required String endpoint,
+    required String invalidResponseMessage,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
   }) async {
     try {
       final params = <String, dynamic>{
@@ -351,12 +392,12 @@ class StoresRepoImplementation implements StoresRepo {
       }
 
       final response = await apiConsumer.get(
-        EndPoints.itemsSalesTotals,
+        endpoint,
         queryParameters: params,
       );
 
       if (response is! Map) {
-        throw ServerException(AppStrings.invalidItemSalesTotalsResponse);
+        throw ServerException(invalidResponseMessage);
       }
 
       return Right(
