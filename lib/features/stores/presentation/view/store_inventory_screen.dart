@@ -66,31 +66,22 @@ class _StoreInventoryScreenState extends State<StoreInventoryScreen> {
         ),
       ),
       body: BlocBuilder<StoresCubit, StoresState>(
+        buildWhen: (_, s) =>
+            s is StoreFilterState ||
+            s is StoreInventoryLoading ||
+            s is StoreInventorySuccess ||
+            s is StoreInventoryEmpty ||
+            s is StoreInventoryFailure,
         builder: (context, state) {
-          if (state is! StoreInventoryReady && state is! StoresInitial) {
-            return const SizedBox.shrink();
-          }
+          // show nothing until we have inventory-related state
+          if (state is! StoreFilterState) return const SizedBox.shrink();
 
-          final ready = state is StoreInventoryReady
-              ? state
-              : const StoreInventoryReady(
-                  isLoadingStores: true,
-                  stores: [],
-                  reportType: InventoryReportType.detailed,
-                  unit: InventoryUnit.small,
-                  includeZero: false,
-                  reportStatus: InventoryReportStatus.idle,
-                );
+          final filter = state;
 
           return RefreshIndicator(
             color: AppColors.primary,
-            onRefresh: () async {
-              if (ready.reportStatus == InventoryReportStatus.idle) {
-                await context.read<StoresCubit>().loadStores();
-              } else {
-                await context.read<StoresCubit>().retryInventoryReport();
-              }
-            },
+            onRefresh: () async =>
+                context.read<StoresCubit>().loadStores(),
             child: CustomScrollView(
               controller: _scrollController,
               physics: const AlwaysScrollableScrollPhysics(),
@@ -104,30 +95,24 @@ class _StoreInventoryScreenState extends State<StoreInventoryScreen> {
                   ),
                   sliver: SliverToBoxAdapter(
                     child: InventoryFilterCard(
-                      stores: ready.stores,
-                      selectedStoreCode: ready.selectedStoreCode,
-                      isLoadingStores: ready.isLoadingStores,
-                      storesError: ready.storesError,
-                      reportType: ready.reportType,
-                      unit: ready.unit,
-                      includeZero: ready.includeZero,
-                      isSubmitting:
-                          ready.reportStatus == InventoryReportStatus.loading,
-                      onStoreChanged: (code) {
-                        context.read<StoresCubit>().selectStore(code);
-                      },
-                      onReportTypeChanged: (type) {
-                        context.read<StoresCubit>().changeReportType(type);
-                      },
-                      onUnitChanged: (unit) {
-                        context.read<StoresCubit>().changeUnit(unit);
-                      },
-                      onIncludeZeroChanged: (value) {
-                        context.read<StoresCubit>().changeIncludeZero(value);
-                      },
-                      onSubmit: () {
-                        context.read<StoresCubit>().submitInventoryReport();
-                      },
+                      stores: filter.stores,
+                      selectedStoreCode: filter.selectedStoreCode,
+                      isLoadingStores: filter.isLoadingStores,
+                      storesError: filter.storesError,
+                      reportType: filter.reportType,
+                      unit: filter.unit,
+                      includeZero: filter.includeZero,
+                      isSubmitting: state is StoreInventoryLoading,
+                      onStoreChanged: (code) =>
+                          context.read<StoresCubit>().selectStore(code),
+                      onReportTypeChanged: (type) =>
+                          context.read<StoresCubit>().changeReportType(type),
+                      onUnitChanged: (unit) =>
+                          context.read<StoresCubit>().changeUnit(unit),
+                      onIncludeZeroChanged: (value) =>
+                          context.read<StoresCubit>().changeIncludeZero(value),
+                      onSubmit: () =>
+                          context.read<StoresCubit>().submitInventoryReport(),
                     ),
                   ),
                 ),
@@ -138,7 +123,7 @@ class _StoreInventoryScreenState extends State<StoreInventoryScreen> {
                     AppSpacing.lg,
                     AppSpacing.xl,
                   ),
-                  sliver: _buildResultSliver(ready),
+                  sliver: _buildResultSliver(state),
                 ),
               ],
             ),
@@ -148,61 +133,67 @@ class _StoreInventoryScreenState extends State<StoreInventoryScreen> {
     );
   }
 
-  Widget _buildResultSliver(StoreInventoryReady ready) {
-    switch (ready.reportStatus) {
-      case InventoryReportStatus.idle:
-        return SliverToBoxAdapter(
-          child: Padding(
-            padding: EdgeInsets.symmetric(vertical: AppSpacing.xxxl),
-            child: Text(
-              AppStrings.selectFiltersThenShowReport,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.subtitle.copyWith(
-                color: AppColors.secondaryText,
-              ),
-            ),
-          ),
-        );
-      case InventoryReportStatus.loading:
-        return const SliverToBoxAdapter(child: InventorySkeleton());
-      case InventoryReportStatus.empty:
-        return const SliverToBoxAdapter(child: InventoryEmptyState());
-      case InventoryReportStatus.failure:
-        return SliverToBoxAdapter(
-          child: InventoryErrorState(
-            message: ready.reportError ?? AppStrings.unexpectedError,
-            onRetry: () => context.read<StoresCubit>().retryInventoryReport(),
-          ),
-        );
-      case InventoryReportStatus.success:
-        final isDetailed = ready.reportType == InventoryReportType.detailed;
-        return SliverList.separated(
-          itemCount: ready.items.length + (ready.isLoadingMore ? 1 : 0),
-          separatorBuilder: (_, _) => SizedBox(height: AppSpacing.md),
-          itemBuilder: (context, index) {
-            if (index >= ready.items.length) {
-              return Padding(
-                padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
-                child: Center(
-                  child: SizedBox(
-                    width: AppSpacing.xxl,
-                    height: AppSpacing.xxl,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: AppColors.primary,
-                    ),
+  Widget _buildResultSliver(StoreFilterState state) {
+    if (state is StoreInventoryLoading) {
+      return const SliverToBoxAdapter(child: InventorySkeleton());
+    }
+
+    if (state is StoreInventoryFailure) {
+      return SliverToBoxAdapter(
+        child: InventoryErrorState(
+          message: state.message,
+          onRetry: () =>
+              context.read<StoresCubit>().retryInventoryReport(),
+        ),
+      );
+    }
+
+    if (state is StoreInventoryEmpty) {
+      return const SliverToBoxAdapter(child: InventoryEmptyState());
+    }
+
+    if (state is StoreInventorySuccess) {
+      final isDetailed =
+          state.reportType == InventoryReportType.detailed;
+      return SliverList.separated(
+        itemCount: state.items.length + (state.isLoadingMore ? 1 : 0),
+        separatorBuilder: (_, _) => SizedBox(height: AppSpacing.md),
+        itemBuilder: (context, index) {
+          if (index >= state.items.length) {
+            return Padding(
+              padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+              child: Center(
+                child: SizedBox(
+                  width: AppSpacing.xxl,
+                  height: AppSpacing.xxl,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: AppColors.primary,
                   ),
                 ),
-              );
-            }
-
-            final item = ready.items[index];
-            if (isDetailed) {
-              return InventoryItemCard(item: item);
-            }
-            return InventorySummaryTile(item: item);
-          },
-        );
+              ),
+            );
+          }
+          final item = state.items[index];
+          return isDetailed
+              ? InventoryItemCard(item: item)
+              : InventorySummaryTile(item: item);
+        },
+      );
     }
+
+    // idle / filter-only state
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: EdgeInsets.symmetric(vertical: AppSpacing.xxxl),
+        child: Text(
+          AppStrings.selectFiltersThenShowReport,
+          textAlign: TextAlign.center,
+          style: AppTextStyles.subtitle.copyWith(
+            color: AppColors.secondaryText,
+          ),
+        ),
+      ),
+    );
   }
 }

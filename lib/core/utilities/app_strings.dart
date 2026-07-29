@@ -225,6 +225,12 @@ class AppStrings {
   static const String itemCodeLabel = 'الكود';
   static const String unitLabel = 'الوحدة';
   static const String rowNumberHeader = '#';
+  static const String quantityLabel = 'الكمية';
+  static const String unitCostLabel = 'سعر الوحدة';
+  static const String totalCostLabel = 'إجمالي التكلفة';
+  static const String inventoryCostTotalLabel = 'إجمالي تكلفة المخزون';
+  static const String invalidInventoryCostResponse =
+      'استجابة جرد التكلفة غير صحيحة';
 
   // Installments
   static const String installmentsMenuTitle = 'التقسيط';
