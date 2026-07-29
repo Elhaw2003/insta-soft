@@ -184,14 +184,25 @@ class AppStrings {
   static const String noItemSalesTotals = 'لا توجد بيانات مبيعات أصناف';
   static const String noItemSalesTotalsByUnit =
       'لا توجد بيانات مبيعات أصناف بالوحدة';
+  static const String itemPurchaseTotalsTitle = 'إجمالي مشتريات الأصناف';
+  static const String itemPurchaseTotalsSubtitle =
+      'عرض كميات ومبالغ مشتريات الأصناف';
+  static const String invalidItemPurchaseTotalsResponse =
+      'استجابة إجمالي مشتريات الأصناف غير صحيحة';
+  static const String noItemPurchaseTotals = 'لا توجد بيانات مشتريات أصناف';
   static const String quantitiesSectionTitle = 'الكميات';
   static const String salesAmountsSectionTitle = 'مبالغ المبيعات';
+  static const String purchaseAmountsSectionTitle = 'مبالغ المشتريات';
   static const String soldQuantityLabel = 'الكمية المباعة';
+  static const String purchasedQuantityLabel = 'الكمية المشتراة';
   static const String returnedQuantityLabel = 'الكمية المرتجعة';
   static const String netQuantityLabel = 'صافي الكمية';
   static const String totalSalesLabel = 'إجمالي المبيعات';
   static const String returnedSalesLabel = 'مبيعات المرتجع';
   static const String netSalesLabel = 'صافي المبيعات';
+  static const String totalPurchasesLabel = 'إجمالي المشتريات';
+  static const String returnedPurchasesLabel = 'مشتريات المرتجع';
+  static const String netPurchasesLabel = 'صافي المشتريات';
   static const String storesAlertsCategoryTitle = 'التنبيهات';
   static const String storesAlertsCategorySubtitle =
       'تقارير التنبيهات والأرصدة';

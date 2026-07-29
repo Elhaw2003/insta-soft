@@ -8,7 +8,7 @@ import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/widgets/customer_period_selector_widget.dart';
 
-class ItemPeriodFilterCard extends StatelessWidget {
+class ItemPeriodFilterCard extends StatefulWidget {
   const ItemPeriodFilterCard({
     super.key,
     required this.period,
@@ -27,6 +27,26 @@ class ItemPeriodFilterCard extends StatelessWidget {
   final ValueChanged<int> onPeriodSelected;
   final void Function(String dateFrom, String dateTo) onCustomRangeSelected;
   final VoidCallback onSubmit;
+
+  @override
+  State<ItemPeriodFilterCard> createState() => _ItemPeriodFilterCardState();
+}
+
+class _ItemPeriodFilterCardState extends State<ItemPeriodFilterCard> {
+  bool _buttonPressed = false;
+
+  @override
+  void didUpdateWidget(covariant ItemPeriodFilterCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isSubmitting && !widget.isSubmitting && _buttonPressed) {
+      setState(() => _buttonPressed = false);
+    }
+  }
+
+  void _handleSubmit() {
+    setState(() => _buttonPressed = true);
+    widget.onSubmit();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -65,17 +85,17 @@ class ItemPeriodFilterCard extends StatelessWidget {
             ),
             SizedBox(height: AppSpacing.lg),
             CustomerPeriodSelectorWidget(
-              period: period,
-              dateFrom: dateFrom,
-              dateTo: dateTo,
-              onPeriodSelected: onPeriodSelected,
-              onCustomRangeSelected: onCustomRangeSelected,
+              period: widget.period,
+              dateFrom: widget.dateFrom,
+              dateTo: widget.dateTo,
+              onPeriodSelected: widget.onPeriodSelected,
+              onCustomRangeSelected: widget.onCustomRangeSelected,
             ),
             SizedBox(height: AppSpacing.lg),
             CustomButtonWidget(
               title: AppStrings.showReport,
-              isLoading: isSubmitting,
-              onPressed: onSubmit,
+              isLoading: _buttonPressed && widget.isSubmitting,
+              onPressed: _handleSubmit,
             ),
           ],
         ),

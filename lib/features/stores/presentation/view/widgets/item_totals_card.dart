@@ -5,6 +5,7 @@ import 'package:insta_soft_app/core/theme/sizes/app_radius.dart';
 import 'package:insta_soft_app/core/theme/sizes/app_spacing.dart';
 import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
+import 'package:insta_soft_app/features/stores/data/models/item_purchase_total_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/item_sales_total_model.dart';
 
 class ItemTotalsCard extends StatelessWidget {
@@ -40,6 +41,25 @@ class ItemTotalsCard extends StatelessWidget {
       total: item.total,
       returnTotal: item.returnTotal,
       netTotal: item.netTotal,
+    );
+  }
+
+  factory ItemTotalsCard.fromPurchaseTotal(ItemPurchaseTotalModel item) {
+    return ItemTotalsCard(
+      itemCode: item.itemCode,
+      name: item.name,
+      unit: item.unit,
+      qty: item.qty,
+      returnQty: item.returnQty,
+      netQty: item.netQty,
+      total: item.total,
+      returnTotal: item.returnTotal,
+      netTotal: item.netTotal,
+      amountsSectionTitle: AppStrings.purchaseAmountsSectionTitle,
+      soldQtyLabel: AppStrings.purchasedQuantityLabel,
+      totalAmountLabel: AppStrings.totalPurchasesLabel,
+      returnedAmountLabel: AppStrings.returnedPurchasesLabel,
+      netAmountLabel: AppStrings.netPurchasesLabel,
     );
   }
 

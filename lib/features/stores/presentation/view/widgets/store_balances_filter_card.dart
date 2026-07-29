@@ -9,7 +9,7 @@ import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/stores/data/models/stock_store_model.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/widgets/store_dropdown_field.dart';
 
-class StoreBalancesFilterCard extends StatelessWidget {
+class StoreBalancesFilterCard extends StatefulWidget {
   const StoreBalancesFilterCard({
     super.key,
     required this.stores,
@@ -28,6 +28,27 @@ class StoreBalancesFilterCard extends StatelessWidget {
   final bool isSubmitting;
   final ValueChanged<String?> onStoreChanged;
   final VoidCallback onSubmit;
+
+  @override
+  State<StoreBalancesFilterCard> createState() =>
+      _StoreBalancesFilterCardState();
+}
+
+class _StoreBalancesFilterCardState extends State<StoreBalancesFilterCard> {
+  bool _buttonPressed = false;
+
+  @override
+  void didUpdateWidget(covariant StoreBalancesFilterCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isSubmitting && !widget.isSubmitting && _buttonPressed) {
+      setState(() => _buttonPressed = false);
+    }
+  }
+
+  void _handleSubmit() {
+    setState(() => _buttonPressed = true);
+    widget.onSubmit();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,25 +85,25 @@ class StoreBalancesFilterCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (storesError != null) ...[
+            if (widget.storesError != null) ...[
               SizedBox(height: AppSpacing.md),
               Text(
-                storesError!,
+                widget.storesError!,
                 style: AppTextStyles.subtitle.copyWith(color: AppColors.error),
               ),
             ],
             SizedBox(height: AppSpacing.lg),
             StoreDropdownField(
-              stores: stores,
-              selectedStoreCode: selectedStoreCode,
-              isLoading: isLoadingStores,
-              onChanged: onStoreChanged,
+              stores: widget.stores,
+              selectedStoreCode: widget.selectedStoreCode,
+              isLoading: widget.isLoadingStores,
+              onChanged: widget.onStoreChanged,
             ),
             SizedBox(height: AppSpacing.lg),
             CustomButtonWidget(
               title: AppStrings.showReport,
-              isLoading: isSubmitting,
-              onPressed: isLoadingStores ? null : onSubmit,
+              isLoading: _buttonPressed && widget.isSubmitting,
+              onPressed: widget.isLoadingStores ? null : _handleSubmit,
             ),
           ],
         ),

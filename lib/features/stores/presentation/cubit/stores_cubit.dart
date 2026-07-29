@@ -4,6 +4,7 @@ import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_period_helper.dart';
 import 'package:insta_soft_app/features/stores/data/models/inventory_cost_item_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/inventory_item_model.dart';
+import 'package:insta_soft_app/features/stores/data/models/item_purchase_total_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/item_sales_total_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/store_balance_item_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/store_movement_cost_item_model.dart';
@@ -1993,6 +1994,140 @@ class StoresCubit extends Cubit<StoresState> {
             items: List.unmodifiable(_itemSalesByUnitItems),
             hasReachedMax:
                 _itemSalesByUnitCurrentPage >= _itemSalesByUnitLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  // ─── Item Purchase Totals ────────────────────────────────────────────────
+  int _itemPurchasePeriod = CustomerPeriodHelper.defaultPeriod;
+  String? _itemPurchaseDateFrom;
+  String? _itemPurchaseDateTo;
+  int _itemPurchaseCurrentPage = 1;
+  int _itemPurchaseLastPage = 1;
+  bool _isItemPurchaseLoadingMore = false;
+  final List<ItemPurchaseTotalModel> _itemPurchaseItems = [];
+
+  Future<void> loadItemPurchaseTotals() async {
+    await submitItemPurchaseTotals();
+  }
+
+  Future<void> selectItemPurchasePeriod(int period) async {
+    _itemPurchasePeriod = period;
+    _itemPurchaseDateFrom = null;
+    _itemPurchaseDateTo = null;
+    await submitItemPurchaseTotals();
+  }
+
+  Future<void> selectItemPurchaseCustomRange(
+    String dateFrom,
+    String dateTo,
+  ) async {
+    _itemPurchaseDateFrom = dateFrom;
+    _itemPurchaseDateTo = dateTo;
+    await submitItemPurchaseTotals();
+  }
+
+  Future<void> submitItemPurchaseTotals() async {
+    _itemPurchaseCurrentPage = 1;
+    _itemPurchaseItems.clear();
+    emit(
+      ItemPurchaseTotalsLoading(
+        period: _itemPurchasePeriod,
+        dateFrom: _itemPurchaseDateFrom,
+        dateTo: _itemPurchaseDateTo,
+      ),
+    );
+    await _fetchItemPurchasePage(page: 1, append: false);
+  }
+
+  Future<void> retryItemPurchaseTotals() => submitItemPurchaseTotals();
+
+  Future<void> loadMoreItemPurchaseTotals() async {
+    if (_isItemPurchaseLoadingMore) return;
+    if (_itemPurchaseCurrentPage >= _itemPurchaseLastPage) return;
+    final s = state;
+    if (s is! ItemPurchaseTotalsSuccess) return;
+
+    _isItemPurchaseLoadingMore = true;
+    emit(s.copyWithSuccess(isLoadingMore: true));
+    await _fetchItemPurchasePage(
+      page: _itemPurchaseCurrentPage + 1,
+      append: true,
+    );
+    _isItemPurchaseLoadingMore = false;
+  }
+
+  Future<void> _fetchItemPurchasePage({
+    required int page,
+    required bool append,
+  }) async {
+    final result = await _repo.getItemPurchaseTotals(
+      period: (_itemPurchaseDateFrom != null && _itemPurchaseDateTo != null)
+          ? null
+          : _itemPurchasePeriod,
+      dateFrom: _itemPurchaseDateFrom,
+      dateTo: _itemPurchaseDateTo,
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _itemPurchaseItems.isNotEmpty) {
+          emit(
+            ItemPurchaseTotalsSuccess(
+              period: _itemPurchasePeriod,
+              dateFrom: _itemPurchaseDateFrom,
+              dateTo: _itemPurchaseDateTo,
+              items: List.unmodifiable(_itemPurchaseItems),
+              hasReachedMax: true,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(
+          ItemPurchaseTotalsFailure(
+            period: _itemPurchasePeriod,
+            dateFrom: _itemPurchaseDateFrom,
+            dateTo: _itemPurchaseDateTo,
+            message: failure.message,
+          ),
+        );
+      },
+      (response) {
+        _itemPurchaseCurrentPage = response.meta.currentPage;
+        _itemPurchaseLastPage = response.meta.lastPage;
+
+        if (append) {
+          _itemPurchaseItems.addAll(response.data);
+        } else {
+          _itemPurchaseItems
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_itemPurchaseItems.isEmpty) {
+          emit(
+            ItemPurchaseTotalsEmpty(
+              period: _itemPurchasePeriod,
+              dateFrom: _itemPurchaseDateFrom,
+              dateTo: _itemPurchaseDateTo,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          ItemPurchaseTotalsSuccess(
+            period: _itemPurchasePeriod,
+            dateFrom: _itemPurchaseDateFrom,
+            dateTo: _itemPurchaseDateTo,
+            items: List.unmodifiable(_itemPurchaseItems),
+            hasReachedMax: _itemPurchaseCurrentPage >= _itemPurchaseLastPage,
             isLoadingMore: false,
           ),
         );

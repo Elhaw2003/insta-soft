@@ -13,7 +13,7 @@ import 'package:insta_soft_app/features/stores/presentation/view/widgets/report_
 import 'package:insta_soft_app/features/stores/presentation/view/widgets/store_dropdown_field.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/widgets/unit_segment.dart';
 
-class InventoryFilterCard extends StatelessWidget {
+class InventoryFilterCard extends StatefulWidget {
   const InventoryFilterCard({
     super.key,
     required this.stores,
@@ -44,6 +44,26 @@ class InventoryFilterCard extends StatelessWidget {
   final ValueChanged<InventoryUnit> onUnitChanged;
   final ValueChanged<bool> onIncludeZeroChanged;
   final VoidCallback onSubmit;
+
+  @override
+  State<InventoryFilterCard> createState() => _InventoryFilterCardState();
+}
+
+class _InventoryFilterCardState extends State<InventoryFilterCard> {
+  bool _buttonPressed = false;
+
+  @override
+  void didUpdateWidget(covariant InventoryFilterCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isSubmitting && !widget.isSubmitting && _buttonPressed) {
+      setState(() => _buttonPressed = false);
+    }
+  }
+
+  void _handleSubmit() {
+    setState(() => _buttonPressed = true);
+    widget.onSubmit();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -80,37 +100,37 @@ class InventoryFilterCard extends StatelessWidget {
                 ),
               ],
             ),
-            if (storesError != null) ...[
+            if (widget.storesError != null) ...[
               SizedBox(height: AppSpacing.md),
               Text(
-                storesError!,
+                widget.storesError!,
                 style: AppTextStyles.subtitle.copyWith(color: AppColors.error),
               ),
             ],
             SizedBox(height: AppSpacing.lg),
             StoreDropdownField(
-              stores: stores,
-              selectedStoreCode: selectedStoreCode,
-              isLoading: isLoadingStores,
-              onChanged: onStoreChanged,
+              stores: widget.stores,
+              selectedStoreCode: widget.selectedStoreCode,
+              isLoading: widget.isLoadingStores,
+              onChanged: widget.onStoreChanged,
             ),
             SizedBox(height: AppSpacing.lg),
-            UnitSegment(value: unit, onChanged: onUnitChanged),
+            UnitSegment(value: widget.unit, onChanged: widget.onUnitChanged),
             SizedBox(height: AppSpacing.lg),
             ReportTypeSegment(
-              value: reportType,
-              onChanged: onReportTypeChanged,
+              value: widget.reportType,
+              onChanged: widget.onReportTypeChanged,
             ),
             SizedBox(height: AppSpacing.lg),
             IncludeZeroSwitch(
-              value: includeZero,
-              onChanged: onIncludeZeroChanged,
+              value: widget.includeZero,
+              onChanged: widget.onIncludeZeroChanged,
             ),
             SizedBox(height: AppSpacing.lg),
             CustomButtonWidget(
               title: AppStrings.showReport,
-              isLoading: isSubmitting,
-              onPressed: isLoadingStores ? null : onSubmit,
+              isLoading: _buttonPressed && widget.isSubmitting,
+              onPressed: widget.isLoadingStores ? null : _handleSubmit,
             ),
           ],
         ),
