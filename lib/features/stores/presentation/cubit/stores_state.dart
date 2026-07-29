@@ -1051,3 +1051,92 @@ class StoreBalancesFailure extends StoreBalancesFilterState {
   @override
   List<Object?> get props => [...super.props, message];
 }
+
+// ─── Item Sales Totals (إجمالي مبيعات الأصناف) ─────────────────────────
+
+class ItemSalesTotalsFilterState extends StoresState {
+  const ItemSalesTotalsFilterState({
+    required this.period,
+    this.dateFrom,
+    this.dateTo,
+  });
+
+  final int period;
+  final String? dateFrom;
+  final String? dateTo;
+
+  @override
+  List<Object?> get props => [period, dateFrom, dateTo];
+}
+
+class ItemSalesTotalsLoading extends ItemSalesTotalsFilterState {
+  const ItemSalesTotalsLoading({
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+  });
+}
+
+class ItemSalesTotalsSuccess extends ItemSalesTotalsFilterState {
+  const ItemSalesTotalsSuccess({
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+    required this.items,
+    required this.hasReachedMax,
+    this.isLoadingMore = false,
+  });
+
+  final List<ItemSalesTotalModel> items;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  ItemSalesTotalsSuccess copyWithSuccess({
+    List<ItemSalesTotalModel>? items,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    bool clearCustomDates = false,
+  }) {
+    return ItemSalesTotalsSuccess(
+      period: period ?? this.period,
+      dateFrom: clearCustomDates ? null : (dateFrom ?? this.dateFrom),
+      dateTo: clearCustomDates ? null : (dateTo ?? this.dateTo),
+      items: items ?? this.items,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    ...super.props,
+    items,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class ItemSalesTotalsEmpty extends ItemSalesTotalsFilterState {
+  const ItemSalesTotalsEmpty({
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+  });
+}
+
+class ItemSalesTotalsFailure extends ItemSalesTotalsFilterState {
+  const ItemSalesTotalsFailure({
+    required super.period,
+    super.dateFrom,
+    super.dateTo,
+    required this.message,
+  });
+
+  final String message;
+
+  @override
+  List<Object?> get props => [...super.props, message];
+}

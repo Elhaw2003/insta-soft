@@ -7,6 +7,7 @@ import 'package:insta_soft_app/core/networking/end_points.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/stores/data/models/inventory_cost_response_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/inventory_count_response_model.dart';
+import 'package:insta_soft_app/features/stores/data/models/item_sales_totals_response_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/store_balance_response_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/store_movement_cost_response_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/store_movement_response_model.dart';
@@ -319,6 +320,47 @@ class StoresRepoImplementation implements StoresRepo {
 
       return Right(
         StoreBalanceResponseModel.fromJson(
+          Map<String, dynamic>.from(response),
+        ),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, ItemSalesTotalsResponseModel>> getItemSalesTotals({
+    int? period,
+    String? dateFrom,
+    String? dateTo,
+    int page = 1,
+    int perPage = 25,
+  }) async {
+    try {
+      final params = <String, dynamic>{
+        'page': page,
+        'per_page': perPage,
+      };
+      if (dateFrom != null && dateTo != null) {
+        params['date_from'] = dateFrom;
+        params['date_to'] = dateTo;
+      } else if (period != null) {
+        params['period'] = period;
+      }
+
+      final response = await apiConsumer.get(
+        EndPoints.itemsSalesTotals,
+        queryParameters: params,
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidItemSalesTotalsResponse);
+      }
+
+      return Right(
+        ItemSalesTotalsResponseModel.fromJson(
           Map<String, dynamic>.from(response),
         ),
       );

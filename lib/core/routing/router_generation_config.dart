@@ -55,6 +55,7 @@ import 'package:insta_soft_app/features/sales/presentation/view/sales_returns_sc
 import 'package:insta_soft_app/features/sales/presentation/view/sales_session_detail_screen.dart';
 import 'package:insta_soft_app/features/sales/presentation/view/sales_sessions_screen.dart';
 import 'package:insta_soft_app/features/stores/presentation/cubit/stores_cubit.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/item_sales_totals_screen.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/store_balances_by_store_screen.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/store_inventory_cost_period_screen.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/store_inventory_cost_screen.dart';
@@ -62,6 +63,7 @@ import 'package:insta_soft_app/features/stores/presentation/view/store_inventory
 import 'package:insta_soft_app/features/stores/presentation/view/store_inventory_screen.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/store_movement_cost_screen.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/store_movement_screen.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/stores_items_menu_screen.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/stores_menu_screen.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/stores_sub_menu_screen.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/stores_warehouses_menu_screen.dart';
@@ -200,9 +202,14 @@ class RouterGenerationConfig {
         GoRoute(
           path: AppRoutes.storesItemsMenu,
           name: AppRoutes.storesItemsMenu,
-          builder: (context, state) => const StoresSubMenuScreen(
-            title: AppStrings.storesItemsMenuTitle,
-            emptyMessage: AppStrings.noStoresItemsReportsYet,
+          builder: (context, state) => const StoresItemsMenuScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.itemSalesTotals,
+          name: AppRoutes.itemSalesTotals,
+          builder: (context, state) => BlocProvider(
+            create: (_) => sl<StoresCubit>(),
+            child: const ItemSalesTotalsScreen(),
           ),
         ),
         GoRoute(

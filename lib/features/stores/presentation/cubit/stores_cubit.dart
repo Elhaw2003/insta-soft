@@ -4,6 +4,7 @@ import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_period_helper.dart';
 import 'package:insta_soft_app/features/stores/data/models/inventory_cost_item_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/inventory_item_model.dart';
+import 'package:insta_soft_app/features/stores/data/models/item_sales_total_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/store_balance_item_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/store_movement_cost_item_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/store_movement_item_model.dart';
@@ -1730,4 +1731,136 @@ class StoresCubit extends Cubit<StoresState> {
     stores: _balancesStores,
     selectedStoreCode: _balancesSelectedStoreCode,
   );
+
+  // ─── Item Sales Totals ────────────────────────────────────────────────────
+
+  int _itemSalesPeriod = CustomerPeriodHelper.defaultPeriod;
+  String? _itemSalesDateFrom;
+  String? _itemSalesDateTo;
+  int _itemSalesCurrentPage = 1;
+  int _itemSalesLastPage = 1;
+  bool _isItemSalesLoadingMore = false;
+  final List<ItemSalesTotalModel> _itemSalesItems = [];
+
+  Future<void> loadItemSalesTotals() async {
+    await submitItemSalesTotals();
+  }
+
+  Future<void> selectItemSalesPeriod(int period) async {
+    _itemSalesPeriod = period;
+    _itemSalesDateFrom = null;
+    _itemSalesDateTo = null;
+    await submitItemSalesTotals();
+  }
+
+  Future<void> selectItemSalesCustomRange(
+    String dateFrom,
+    String dateTo,
+  ) async {
+    _itemSalesDateFrom = dateFrom;
+    _itemSalesDateTo = dateTo;
+    await submitItemSalesTotals();
+  }
+
+  Future<void> submitItemSalesTotals() async {
+    _itemSalesCurrentPage = 1;
+    _itemSalesItems.clear();
+    emit(
+      ItemSalesTotalsLoading(
+        period: _itemSalesPeriod,
+        dateFrom: _itemSalesDateFrom,
+        dateTo: _itemSalesDateTo,
+      ),
+    );
+    await _fetchItemSalesPage(page: 1, append: false);
+  }
+
+  Future<void> retryItemSalesTotals() => submitItemSalesTotals();
+
+  Future<void> loadMoreItemSalesTotals() async {
+    if (_isItemSalesLoadingMore) return;
+    if (_itemSalesCurrentPage >= _itemSalesLastPage) return;
+    final s = state;
+    if (s is! ItemSalesTotalsSuccess) return;
+
+    _isItemSalesLoadingMore = true;
+    emit(s.copyWithSuccess(isLoadingMore: true));
+    await _fetchItemSalesPage(page: _itemSalesCurrentPage + 1, append: true);
+    _isItemSalesLoadingMore = false;
+  }
+
+  Future<void> _fetchItemSalesPage({
+    required int page,
+    required bool append,
+  }) async {
+    final result = await _repo.getItemSalesTotals(
+      period: (_itemSalesDateFrom != null && _itemSalesDateTo != null)
+          ? null
+          : _itemSalesPeriod,
+      dateFrom: _itemSalesDateFrom,
+      dateTo: _itemSalesDateTo,
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _itemSalesItems.isNotEmpty) {
+          emit(
+            ItemSalesTotalsSuccess(
+              period: _itemSalesPeriod,
+              dateFrom: _itemSalesDateFrom,
+              dateTo: _itemSalesDateTo,
+              items: List.unmodifiable(_itemSalesItems),
+              hasReachedMax: true,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(
+          ItemSalesTotalsFailure(
+            period: _itemSalesPeriod,
+            dateFrom: _itemSalesDateFrom,
+            dateTo: _itemSalesDateTo,
+            message: failure.message,
+          ),
+        );
+      },
+      (response) {
+        _itemSalesCurrentPage = response.meta.currentPage;
+        _itemSalesLastPage = response.meta.lastPage;
+
+        if (append) {
+          _itemSalesItems.addAll(response.data);
+        } else {
+          _itemSalesItems
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_itemSalesItems.isEmpty) {
+          emit(
+            ItemSalesTotalsEmpty(
+              period: _itemSalesPeriod,
+              dateFrom: _itemSalesDateFrom,
+              dateTo: _itemSalesDateTo,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          ItemSalesTotalsSuccess(
+            period: _itemSalesPeriod,
+            dateFrom: _itemSalesDateFrom,
+            dateTo: _itemSalesDateTo,
+            items: List.unmodifiable(_itemSalesItems),
+            hasReachedMax: _itemSalesCurrentPage >= _itemSalesLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
 }

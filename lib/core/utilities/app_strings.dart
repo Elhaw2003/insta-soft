@@ -170,6 +170,20 @@ class AppStrings {
       'تقارير الأرصدة والمبيعات';
   static const String storesItemsMenuTitle = 'تقارير الأصناف';
   static const String noStoresItemsReportsYet = 'لا توجد تقارير أصناف بعد';
+  static const String itemSalesTotalsTitle = 'إجمالي مبيعات الأصناف';
+  static const String itemSalesTotalsSubtitle =
+      'عرض كميات ومبالغ مبيعات الأصناف';
+  static const String invalidItemSalesTotalsResponse =
+      'استجابة إجمالي مبيعات الأصناف غير صحيحة';
+  static const String noItemSalesTotals = 'لا توجد بيانات مبيعات أصناف';
+  static const String quantitiesSectionTitle = 'الكميات';
+  static const String salesAmountsSectionTitle = 'مبالغ المبيعات';
+  static const String soldQuantityLabel = 'الكمية المباعة';
+  static const String returnedQuantityLabel = 'الكمية المرتجعة';
+  static const String netQuantityLabel = 'صافي الكمية';
+  static const String totalSalesLabel = 'إجمالي المبيعات';
+  static const String returnedSalesLabel = 'مبيعات المرتجع';
+  static const String netSalesLabel = 'صافي المبيعات';
   static const String storesAlertsCategoryTitle = 'التنبيهات';
   static const String storesAlertsCategorySubtitle =
       'تقارير التنبيهات والأرصدة';
