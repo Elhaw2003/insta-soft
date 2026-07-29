@@ -245,6 +245,11 @@ class AppStrings {
   static const String incomingCostLabel = 'تكلفة الوارد';
   static const String outgoingCostLabel = 'تكلفة المنصرف';
   static const String currentCostLabel = 'التكلفة الحالية';
+  static const String invalidStoreBalancesResponse =
+      'استجابة أرصدة المخزن غير صحيحة';
+  static const String buyPriceLabel = 'سعر الشراء';
+  static const String balanceLabel = 'الرصيد';
+  static const String balanceCostLabel = 'تكلفة الرصيد';
 
   // Installments
   static const String installmentsMenuTitle = 'التقسيط';

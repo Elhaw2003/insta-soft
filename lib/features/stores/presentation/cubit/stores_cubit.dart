@@ -4,6 +4,7 @@ import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_period_helper.dart';
 import 'package:insta_soft_app/features/stores/data/models/inventory_cost_item_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/inventory_item_model.dart';
+import 'package:insta_soft_app/features/stores/data/models/store_balance_item_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/store_movement_cost_item_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/store_movement_item_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/stock_store_model.dart';
@@ -1568,4 +1569,165 @@ class StoresCubit extends Cubit<StoresState> {
         dateFrom: _movementCostDateFrom,
         dateTo: _movementCostDateTo,
       );
+
+  // ─── Store Balances by Store ──────────────────────────────────────────────
+
+  List<StockStoreModel> _balancesStores = const [];
+  String? _balancesSelectedStoreCode;
+  int _balancesCurrentPage = 1;
+  int _balancesLastPage = 1;
+  bool _isBalancesLoadingMore = false;
+  final List<StoreBalanceItemModel> _balancesItems = [];
+
+  Future<void> loadBalancesStores() async {
+    emit(
+      StoreBalancesLoading(
+        stores: const [],
+        selectedStoreCode: null,
+        isLoadingStores: true,
+      ),
+    );
+
+    final result = await _repo.getStockStores();
+    await result.fold(
+      (failure) async {
+        emit(
+          StoreBalancesFailure(
+            stores: const [],
+            selectedStoreCode: null,
+            storesError: failure.message,
+            message: failure.message,
+          ),
+        );
+      },
+      (response) async {
+        _balancesStores = List.unmodifiable(response.data);
+        _balancesSelectedStoreCode =
+            _balancesStores.isNotEmpty ? _balancesStores.first.code : null;
+
+        if (_balancesSelectedStoreCode == null) {
+          emit(_balancesFilterState());
+          return;
+        }
+
+        await submitBalancesReport();
+      },
+    );
+  }
+
+  void selectBalancesStore(String? code) {
+    _balancesSelectedStoreCode = code;
+    emit(_balancesFilterState());
+  }
+
+  Future<void> submitBalancesReport() async {
+    if (_balancesSelectedStoreCode == null ||
+        _balancesSelectedStoreCode!.isEmpty) {
+      emit(
+        StoreBalancesFailure(
+          stores: _balancesStores,
+          selectedStoreCode: _balancesSelectedStoreCode,
+          message: AppStrings.storeRequiredError,
+        ),
+      );
+      return;
+    }
+
+    _balancesCurrentPage = 1;
+    _balancesItems.clear();
+    emit(
+      StoreBalancesLoading(
+        stores: _balancesStores,
+        selectedStoreCode: _balancesSelectedStoreCode,
+      ),
+    );
+
+    await _fetchBalancesPage(page: 1, append: false);
+  }
+
+  Future<void> retryBalancesReport() => submitBalancesReport();
+
+  Future<void> loadMoreBalances() async {
+    if (_isBalancesLoadingMore) return;
+    if (_balancesCurrentPage >= _balancesLastPage) return;
+    final s = state;
+    if (s is! StoreBalancesSuccess) return;
+
+    _isBalancesLoadingMore = true;
+    emit(s.copyWithSuccess(isLoadingMore: true));
+    await _fetchBalancesPage(page: _balancesCurrentPage + 1, append: true);
+    _isBalancesLoadingMore = false;
+  }
+
+  Future<void> _fetchBalancesPage({
+    required int page,
+    required bool append,
+  }) async {
+    final result = await _repo.getStoreBalances(
+      storeCode: _balancesSelectedStoreCode!,
+      page: page,
+      perPage: _perPage,
+    );
+
+    result.fold(
+      (failure) {
+        if (append && _balancesItems.isNotEmpty) {
+          emit(
+            StoreBalancesSuccess(
+              stores: _balancesStores,
+              selectedStoreCode: _balancesSelectedStoreCode,
+              items: List.unmodifiable(_balancesItems),
+              hasReachedMax: true,
+              isLoadingMore: false,
+            ),
+          );
+          return;
+        }
+        emit(
+          StoreBalancesFailure(
+            stores: _balancesStores,
+            selectedStoreCode: _balancesSelectedStoreCode,
+            message: failure.message,
+          ),
+        );
+      },
+      (response) {
+        _balancesCurrentPage = response.meta.currentPage;
+        _balancesLastPage = response.meta.lastPage;
+
+        if (append) {
+          _balancesItems.addAll(response.data);
+        } else {
+          _balancesItems
+            ..clear()
+            ..addAll(response.data);
+        }
+
+        if (_balancesItems.isEmpty) {
+          emit(
+            StoreBalancesEmpty(
+              stores: _balancesStores,
+              selectedStoreCode: _balancesSelectedStoreCode,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          StoreBalancesSuccess(
+            stores: _balancesStores,
+            selectedStoreCode: _balancesSelectedStoreCode,
+            items: List.unmodifiable(_balancesItems),
+            hasReachedMax: _balancesCurrentPage >= _balancesLastPage,
+            isLoadingMore: false,
+          ),
+        );
+      },
+    );
+  }
+
+  StoreBalancesFilterState _balancesFilterState() => StoreBalancesFilterState(
+    stores: _balancesStores,
+    selectedStoreCode: _balancesSelectedStoreCode,
+  );
 }

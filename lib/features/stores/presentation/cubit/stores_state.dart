@@ -955,3 +955,99 @@ class StoreInventoryCostFailure extends StoreCostFilterState {
   @override
   List<Object?> get props => [...super.props, message];
 }
+
+// ─── Store Balances by Store (أرصدة حسب المخزن) ─────────────────────────
+
+class StoreBalancesFilterState extends StoresState {
+  const StoreBalancesFilterState({
+    required this.stores,
+    required this.selectedStoreCode,
+    this.isLoadingStores = false,
+    this.storesError,
+  });
+
+  final List<StockStoreModel> stores;
+  final String? selectedStoreCode;
+  final bool isLoadingStores;
+  final String? storesError;
+
+  @override
+  List<Object?> get props => [
+    stores,
+    selectedStoreCode,
+    isLoadingStores,
+    storesError,
+  ];
+}
+
+class StoreBalancesLoading extends StoreBalancesFilterState {
+  const StoreBalancesLoading({
+    required super.stores,
+    required super.selectedStoreCode,
+    super.isLoadingStores,
+    super.storesError,
+  });
+}
+
+class StoreBalancesSuccess extends StoreBalancesFilterState {
+  const StoreBalancesSuccess({
+    required super.stores,
+    required super.selectedStoreCode,
+    super.isLoadingStores,
+    super.storesError,
+    required this.items,
+    required this.hasReachedMax,
+    this.isLoadingMore = false,
+  });
+
+  final List<StoreBalanceItemModel> items;
+  final bool hasReachedMax;
+  final bool isLoadingMore;
+
+  StoreBalancesSuccess copyWithSuccess({
+    List<StoreBalanceItemModel>? items,
+    bool? hasReachedMax,
+    bool? isLoadingMore,
+    String? selectedStoreCode,
+  }) {
+    return StoreBalancesSuccess(
+      stores: stores,
+      selectedStoreCode: selectedStoreCode ?? this.selectedStoreCode,
+      items: items ?? this.items,
+      hasReachedMax: hasReachedMax ?? this.hasReachedMax,
+      isLoadingMore: isLoadingMore ?? this.isLoadingMore,
+    );
+  }
+
+  @override
+  List<Object?> get props => [
+    ...super.props,
+    items,
+    hasReachedMax,
+    isLoadingMore,
+  ];
+}
+
+class StoreBalancesEmpty extends StoreBalancesFilterState {
+  const StoreBalancesEmpty({
+    required super.stores,
+    required super.selectedStoreCode,
+    super.isLoadingStores,
+    super.storesError,
+  });
+}
+
+class StoreBalancesFailure extends StoreBalancesFilterState {
+  const StoreBalancesFailure({
+    required super.stores,
+    required super.selectedStoreCode,
+    super.isLoadingStores,
+    super.storesError,
+    required this.message,
+  });
+
+  final String message;
+
+  @override
+  List<Object?> get props => [...super.props, message];
+}

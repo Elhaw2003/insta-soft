@@ -7,6 +7,7 @@ import 'package:insta_soft_app/core/networking/end_points.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/stores/data/models/inventory_cost_response_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/inventory_count_response_model.dart';
+import 'package:insta_soft_app/features/stores/data/models/store_balance_response_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/store_movement_cost_response_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/store_movement_response_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/stock_stores_response_model.dart';
@@ -286,6 +287,38 @@ class StoresRepoImplementation implements StoresRepo {
 
       return Right(
         StoreMovementCostResponseModel.fromJson(
+          Map<String, dynamic>.from(response),
+        ),
+      );
+    } on AppException catch (exception) {
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, StoreBalanceResponseModel>> getStoreBalances({
+    required String storeCode,
+    int page = 1,
+    int perPage = 25,
+  }) async {
+    try {
+      final response = await apiConsumer.get(
+        EndPoints.stockByStore,
+        queryParameters: {
+          'store_code': storeCode,
+          'page': page,
+          'per_page': perPage,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidStoreBalancesResponse);
+      }
+
+      return Right(
+        StoreBalanceResponseModel.fromJson(
           Map<String, dynamic>.from(response),
         ),
       );

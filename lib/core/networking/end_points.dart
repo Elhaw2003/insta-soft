@@ -76,6 +76,7 @@ class EndPoints {
       'reports/stock/movement-detailed/count';
   static const String stockMovementDetailedCost =
       'reports/stock/movement-detailed/cost';
+  static const String stockByStore = 'reports/stock/by-store';
   static const String installmentsGuarantors =
       'reports/installments/guarantors';
 

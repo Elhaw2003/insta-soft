@@ -2,6 +2,7 @@ import 'package:dartz/dartz.dart';
 import 'package:insta_soft_app/core/errors/failure.dart';
 import 'package:insta_soft_app/features/stores/data/models/inventory_cost_response_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/inventory_count_response_model.dart';
+import 'package:insta_soft_app/features/stores/data/models/store_balance_response_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/store_movement_cost_response_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/store_movement_response_model.dart';
 import 'package:insta_soft_app/features/stores/data/models/stock_stores_response_model.dart';
@@ -65,6 +66,12 @@ abstract class StoresRepo {
     int? period,
     String? dateFrom,
     String? dateTo,
+    int page = 1,
+    int perPage = 25,
+  });
+
+  Future<Either<Failure, StoreBalanceResponseModel>> getStoreBalances({
+    required String storeCode,
     int page = 1,
     int perPage = 25,
   });
