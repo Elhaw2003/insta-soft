@@ -1,7 +1,8 @@
 class EndPoints {
   EndPoints._();
 
-  static String get baseUrl => "http://192.168.1.49:8000//api/";
+  //   static String get baseUrl => "http://192.168.1.3:8000/api/";
+  static String get baseUrl => "http://192.168.1.63:8000/api/";
 
   static const String login = 'login';
   static const String logout = 'logout';

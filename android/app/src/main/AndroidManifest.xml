@@ -52,6 +52,16 @@
     <action android:name="android.intent.action.VIEW" />
     <data android:scheme="tel" />
   </intent>
+  <!-- WhatsApp deep links -->
+  <intent>
+    <action android:name="android.intent.action.VIEW" />
+    <data android:scheme="https" android:host="wa.me" />
+  </intent>
+  <intent>
+    <action android:name="android.intent.action.VIEW" />
+    <data android:scheme="whatsapp" />
+  </intent>
+  <package android:name="com.whatsapp" />
   <!-- If your application checks for inAppBrowserView launch mode support -->
   <intent>
     <action android:name="android.support.customtabs.action.CustomTabsService" />

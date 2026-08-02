@@ -22,6 +22,7 @@ import 'package:insta_soft_app/features/customers/presentation/view/customer_lif
 import 'package:insta_soft_app/features/customers/presentation/view/customer_stagnant_screen.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/customer_trial_balance_screen.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/customers_menu_screen.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_details_args.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_item_movement_args.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_lifecycle_args.dart';
 import 'package:insta_soft_app/features/home/presentation/cubit/home_cubit.dart';
@@ -37,6 +38,7 @@ import 'package:insta_soft_app/features/installments/presentation/view/installme
 import 'package:insta_soft_app/features/installments/presentation/view/installments_menu_screen.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/overdue_installments_screen.dart';
 import 'package:insta_soft_app/features/auth/presentation/view/login_screen.dart';
+import 'package:insta_soft_app/features/auth/presentation/view/public_services_screen.dart';
 import 'package:insta_soft_app/features/purchases/presentation/cubit/purchases_cubit.dart';
 import 'package:insta_soft_app/features/purchases/presentation/view/purchase_invoices_screen.dart';
 import 'package:insta_soft_app/features/purchases/presentation/view/purchase_item_movement_screen.dart';
@@ -93,6 +95,11 @@ class RouterGenerationConfig {
             create: (_) => sl<AuthCubit>(),
             child: const LoginScreen(),
           ),
+        ),
+        GoRoute(
+          path: AppRoutes.publicServices,
+          name: AppRoutes.publicServices,
+          builder: (context, state) => const PublicServicesScreen(),
         ),
         GoRoute(
           path: AppRoutes.home,
@@ -626,10 +633,17 @@ class RouterGenerationConfig {
           path: AppRoutes.customerDetails,
           name: AppRoutes.customerDetails,
           builder: (context, state) {
-            final customerCode = state.extra as String? ?? '';
+            final args = state.extra is CustomerDetailsArgs
+                ? state.extra as CustomerDetailsArgs
+                : CustomerDetailsArgs(
+                    customerCode: state.extra as String? ?? '',
+                  );
             return BlocProvider(
               create: (_) => sl<CustomerBalancesCubit>(),
-              child: CustomerDetailsScreen(customerCode: customerCode),
+              child: CustomerDetailsScreen(
+                customerCode: args.customerCode,
+                phone: args.phone,
+              ),
             );
           },
         ),

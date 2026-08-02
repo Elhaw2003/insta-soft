@@ -10,6 +10,7 @@ import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_statistics_model.dart';
 import 'package:insta_soft_app/features/customers/presentation/cubit/customer_balances_cubit.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_report_share_helper.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/widgets/customer_account_movement_entry_widget.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/widgets/customer_item_movement_entry_widget.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/widgets/customer_kpi_grid_widget.dart';
@@ -17,9 +18,14 @@ import 'package:insta_soft_app/features/customers/presentation/view/widgets/cust
 import 'package:insta_soft_app/features/customers/presentation/view/widgets/customer_summary_card_widget.dart';
 
 class CustomerDetailsScreen extends StatefulWidget {
-  const CustomerDetailsScreen({super.key, required this.customerCode});
+  const CustomerDetailsScreen({
+    super.key,
+    required this.customerCode,
+    this.phone,
+  });
 
   final String customerCode;
+  final String? phone;
 
   @override
   State<CustomerDetailsScreen> createState() => _CustomerDetailsScreenState();
@@ -34,64 +40,88 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
     );
   }
 
+  Future<void> _onSharePressed(CustomerStatisticsSuccess state) async {
+    await CustomerReportShareHelper.shareCustomerDetailsReport(
+      context: context,
+      state: state,
+      preferredPhone: widget.phone,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.white,
-        foregroundColor: AppColors.primaryDark,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-        title: Text(
-          AppStrings.customerProfile,
-          style: AppTextStyles.title.copyWith(
-            color: AppColors.primaryDark,
-            fontSize: AppFontSize.xl,
-          ),
-        ),
-      ),
-      body: BlocBuilder<CustomerBalancesCubit, CustomerBalancesState>(
-        builder: (context, state) {
-          if (state is CustomerStatisticsLoading ||
-              state is CustomerBalancesInitial) {
-            return Center(
-              child: CircularProgressIndicator(color: AppColors.primary),
-            );
-          }
+    return BlocBuilder<CustomerBalancesCubit, CustomerBalancesState>(
+      builder: (context, state) {
+        final successState =
+            state is CustomerStatisticsSuccess ? state : null;
+        final canShare = successState != null;
 
-          if (state is CustomerStatisticsFailure) {
-            return _MessageView(
-              message: state.message,
-              isError: true,
-              onRetry: () => context
-                  .read<CustomerBalancesCubit>()
-                  .retryCustomerStatistics(),
-            );
-          }
-
-          if (state is CustomerStatisticsEmpty) {
-            return const _MessageView(message: AppStrings.noCustomerStatistics);
-          }
-
-          if (state is CustomerStatisticsSuccess) {
-            return AnimatedSwitcher(
-              duration: AppDurations.normal,
-              child: _StatisticsDashboard(
-                key: ValueKey(
-                  '${state.period}_${state.dateFrom}_${state.dateTo}',
-                ),
-                state: state,
-                customerCode: widget.customerCode,
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            backgroundColor: AppColors.white,
+            foregroundColor: AppColors.primaryDark,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            centerTitle: true,
+            title: Text(
+              AppStrings.customerProfile,
+              style: AppTextStyles.title.copyWith(
+                color: AppColors.primaryDark,
+                fontSize: AppFontSize.xl,
               ),
-            );
-          }
-
-          return const SizedBox.shrink();
-        },
-      ),
+            ),
+            actions: [
+              IconButton(
+                tooltip: AppStrings.share,
+                onPressed: canShare
+                    ? () => _onSharePressed(successState)
+                    : null,
+                icon: const Icon(Icons.share_outlined),
+              ),
+            ],
+          ),
+          body: _buildBody(state),
+        );
+      },
     );
+  }
+
+  Widget _buildBody(CustomerBalancesState state) {
+    if (state is CustomerStatisticsLoading ||
+        state is CustomerBalancesInitial) {
+      return Center(
+        child: CircularProgressIndicator(color: AppColors.primary),
+      );
+    }
+
+    if (state is CustomerStatisticsFailure) {
+      return _MessageView(
+        message: state.message,
+        isError: true,
+        onRetry: () =>
+            context.read<CustomerBalancesCubit>().retryCustomerStatistics(),
+      );
+    }
+
+    if (state is CustomerStatisticsEmpty) {
+      return const _MessageView(message: AppStrings.noCustomerStatistics);
+    }
+
+    if (state is CustomerStatisticsSuccess) {
+      return AnimatedSwitcher(
+        duration: AppDurations.normal,
+        child: _StatisticsDashboard(
+          key: ValueKey(
+            '${state.period}_${state.dateFrom}_${state.dateTo}',
+          ),
+          state: state,
+          customerCode: widget.customerCode,
+        ),
+      );
+    }
+
+    return const SizedBox.shrink();
   }
 }
 

@@ -11,9 +11,14 @@ import 'package:insta_soft_app/features/suppliers/data/models/supplier_balance_m
 import 'package:insta_soft_app/features/suppliers/presentation/view/helpers/supplier_item_movement_args.dart';
 
 class SupplierBalanceTileWidget extends StatelessWidget {
-  const SupplierBalanceTileWidget({super.key, required this.supplier});
+  const SupplierBalanceTileWidget({
+    super.key,
+    required this.supplier,
+    this.onSharePressed,
+  });
 
   final SupplierBalanceModel supplier;
+  final VoidCallback? onSharePressed;
 
   @override
   Widget build(BuildContext context) {
@@ -75,6 +80,22 @@ class SupplierBalanceTileWidget extends StatelessWidget {
             SizedBox(height: AppSpacing.sm),
             _InfoRow(label: AppStrings.address, value: supplier.address ?? '-'),
             SizedBox(height: AppSpacing.lg),
+            if (onSharePressed != null) ...[
+              OutlinedButton.icon(
+                onPressed: onSharePressed,
+                icon: const Icon(Icons.share_outlined),
+                label: Text(AppStrings.share),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: AppColors.primary,
+                  side: BorderSide(color: AppColors.primary),
+                  minimumSize: Size(double.infinity, 48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppRadius.md),
+                  ),
+                ),
+              ),
+              SizedBox(height: AppSpacing.sm),
+            ],
             CustomButtonWidget(
               title: AppStrings.supplierAccountMovementTitle,
               onPressed: () {
