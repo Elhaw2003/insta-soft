@@ -54,6 +54,21 @@ import 'package:insta_soft_app/features/sales/presentation/view/sales_net_screen
 import 'package:insta_soft_app/features/sales/presentation/view/sales_returns_screen.dart';
 import 'package:insta_soft_app/features/sales/presentation/view/sales_session_detail_screen.dart';
 import 'package:insta_soft_app/features/sales/presentation/view/sales_sessions_screen.dart';
+import 'package:insta_soft_app/features/stores/presentation/cubit/stores_cubit.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/item_purchase_totals_screen.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/item_sales_totals_by_unit_screen.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/item_sales_totals_screen.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/store_balances_by_store_screen.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/store_inventory_cost_period_screen.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/store_inventory_cost_screen.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/store_inventory_period_screen.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/store_inventory_screen.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/store_movement_cost_screen.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/store_movement_screen.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/stores_items_menu_screen.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/stores_menu_screen.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/stores_sub_menu_screen.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/stores_warehouses_menu_screen.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/cubit/supplier_balances_cubit.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/view/helpers/supplier_item_movement_args.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/view/helpers/supplier_lifecycle_args.dart';
@@ -119,6 +134,109 @@ class RouterGenerationConfig {
           path: AppRoutes.installmentsMenu,
           name: AppRoutes.installmentsMenu,
           builder: (context, state) => const InstallmentsMenuScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.storesMenu,
+          name: AppRoutes.storesMenu,
+          builder: (context, state) => const StoresMenuScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.storesWarehousesMenu,
+          name: AppRoutes.storesWarehousesMenu,
+          builder: (context, state) => const StoresWarehousesMenuScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.storeInventory,
+          name: AppRoutes.storeInventory,
+          builder: (context, state) => BlocProvider(
+            create: (_) => sl<StoresCubit>(),
+            child: const StoreInventoryScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.storeInventoryCost,
+          name: AppRoutes.storeInventoryCost,
+          builder: (context, state) => BlocProvider(
+            create: (_) => sl<StoresCubit>(),
+            child: const StoreInventoryCostScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.storeInventoryPeriod,
+          name: AppRoutes.storeInventoryPeriod,
+          builder: (context, state) => BlocProvider(
+            create: (_) => sl<StoresCubit>(),
+            child: const StoreInventoryPeriodScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.storeInventoryCostPeriod,
+          name: AppRoutes.storeInventoryCostPeriod,
+          builder: (context, state) => BlocProvider(
+            create: (_) => sl<StoresCubit>(),
+            child: const StoreInventoryCostPeriodScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.storeMovement,
+          name: AppRoutes.storeMovement,
+          builder: (context, state) => BlocProvider(
+            create: (_) => sl<StoresCubit>(),
+            child: const StoreMovementScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.storeMovementCost,
+          name: AppRoutes.storeMovementCost,
+          builder: (context, state) => BlocProvider(
+            create: (_) => sl<StoresCubit>(),
+            child: const StoreMovementCostScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.storeBalancesByStore,
+          name: AppRoutes.storeBalancesByStore,
+          builder: (context, state) => BlocProvider(
+            create: (_) => sl<StoresCubit>(),
+            child: const StoreBalancesByStoreScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.storesItemsMenu,
+          name: AppRoutes.storesItemsMenu,
+          builder: (context, state) => const StoresItemsMenuScreen(),
+        ),
+        GoRoute(
+          path: AppRoutes.itemSalesTotals,
+          name: AppRoutes.itemSalesTotals,
+          builder: (context, state) => BlocProvider(
+            create: (_) => sl<StoresCubit>(),
+            child: const ItemSalesTotalsScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.itemSalesTotalsByUnit,
+          name: AppRoutes.itemSalesTotalsByUnit,
+          builder: (context, state) => BlocProvider(
+            create: (_) => sl<StoresCubit>(),
+            child: const ItemSalesTotalsByUnitScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.itemPurchaseTotals,
+          name: AppRoutes.itemPurchaseTotals,
+          builder: (context, state) => BlocProvider(
+            create: (_) => sl<StoresCubit>(),
+            child: const ItemPurchaseTotalsScreen(),
+          ),
+        ),
+        GoRoute(
+          path: AppRoutes.storesAlertsMenu,
+          name: AppRoutes.storesAlertsMenu,
+          builder: (context, state) => const StoresSubMenuScreen(
+            title: AppStrings.storesAlertsMenuTitle,
+            emptyMessage: AppStrings.noStoresAlertsReportsYet,
+          ),
         ),
         GoRoute(
           path: AppRoutes.dueInstallments,

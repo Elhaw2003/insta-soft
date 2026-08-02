@@ -21,6 +21,24 @@ class AppRoutes {
   static const String accountJournalEntryDetail =
       '/accounts/journal-entries/detail';
   static const String installmentsMenu = '/installments';
+  static const String storesMenu = '/stores';
+  static const String storesWarehousesMenu = '/stores/warehouses';
+  static const String storesItemsMenu = '/stores/items';
+  static const String itemSalesTotals = '/stores/items/sales-totals';
+  static const String itemSalesTotalsByUnit =
+      '/stores/items/sales-totals/by-unit';
+  static const String itemPurchaseTotals = '/stores/items/purchase-totals';
+  static const String storesAlertsMenu = '/stores/alerts';
+  static const String storeInventory = '/stores/warehouses/inventory';
+  static const String storeInventoryCost = '/stores/warehouses/inventory-cost';
+  static const String storeInventoryPeriod =
+      '/stores/warehouses/inventory-period';
+  static const String storeInventoryCostPeriod =
+      '/stores/warehouses/inventory-cost-period';
+  static const String storeMovement = '/stores/warehouses/movement';
+  static const String storeMovementCost = '/stores/warehouses/movement-cost';
+  static const String storeBalancesByStore =
+      '/stores/warehouses/balances-by-store';
   static const String dueInstallments = '/installments/due';
   static const String installmentStatements = '/installments/statements';
   static const String overdueInstallments = '/installments/overdue';

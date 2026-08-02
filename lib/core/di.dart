@@ -29,6 +29,9 @@ import 'package:insta_soft_app/features/purchases/presentation/cubit/purchases_c
 import 'package:insta_soft_app/features/sales/data/repo/sales_repo.dart';
 import 'package:insta_soft_app/features/sales/data/repo/sales_repo_implementation.dart';
 import 'package:insta_soft_app/features/sales/presentation/cubit/sales_cubit.dart';
+import 'package:insta_soft_app/features/stores/data/repo/stores_repo.dart';
+import 'package:insta_soft_app/features/stores/data/repo/stores_repo_implementation.dart';
+import 'package:insta_soft_app/features/stores/presentation/cubit/stores_cubit.dart';
 import 'package:insta_soft_app/features/suppliers/data/repo/supplier_balances_repo.dart';
 import 'package:insta_soft_app/features/suppliers/data/repo/supplier_balances_repo_implementation.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/cubit/supplier_balances_cubit.dart';
@@ -81,6 +84,9 @@ Future<void> initiateGetIt() async {
   sl.registerLazySingleton<InstallmentsRepo>(
     () => InstallmentsRepoImplementation(apiConsumer: sl()),
   );
+  sl.registerLazySingleton<StoresRepo>(
+    () => StoresRepoImplementation(apiConsumer: sl()),
+  );
 
   // Cubits
   sl.registerFactory(() => AuthCubit(sl()));
@@ -91,4 +97,5 @@ Future<void> initiateGetIt() async {
   sl.registerFactory(() => PurchasesCubit(sl()));
   sl.registerFactory(() => AccountsCubit(sl()));
   sl.registerFactory(() => InstallmentsCubit(sl()));
+  sl.registerFactory(() => StoresCubit(sl()));
 }

@@ -157,6 +157,133 @@ class AppStrings {
   static const String returnsTax = 'ضريبة المرتجعات';
   static const String taxPayable = 'الضريبة المستحقة';
 
+  // Stores
+  static const String storesMenuTitle = 'تقارير المخازن';
+  static const String storesWarehousesCategoryTitle = 'المخازن';
+  static const String storesWarehousesCategorySubtitle =
+      'تقارير الجرد وحركة المخازن';
+  static const String storesWarehousesMenuTitle = 'تقارير المخازن';
+  static const String noStoresWarehousesReportsYet =
+      'لا توجد تقارير مخازن بعد';
+  static const String storesItemsCategoryTitle = 'الأصناف';
+  static const String storesItemsCategorySubtitle =
+      'تقارير الأرصدة والمبيعات';
+  static const String storesItemsMenuTitle = 'تقارير الأصناف';
+  static const String noStoresItemsReportsYet = 'لا توجد تقارير أصناف بعد';
+  static const String itemSalesTotalsTitle = 'إجمالي مبيعات الأصناف';
+  static const String itemSalesTotalsSubtitle =
+      'عرض كميات ومبالغ مبيعات الأصناف';
+  static const String itemSalesTotalsByUnitTitle =
+      'إجمالي مبيعات الأصناف بالوحدة';
+  static const String itemSalesTotalsByUnitSubtitle =
+      'عرض مبيعات الأصناف حسب الوحدة';
+  static const String invalidItemSalesTotalsResponse =
+      'استجابة إجمالي مبيعات الأصناف غير صحيحة';
+  static const String invalidItemSalesTotalsByUnitResponse =
+      'استجابة إجمالي مبيعات الأصناف بالوحدة غير صحيحة';
+  static const String noItemSalesTotals = 'لا توجد بيانات مبيعات أصناف';
+  static const String noItemSalesTotalsByUnit =
+      'لا توجد بيانات مبيعات أصناف بالوحدة';
+  static const String itemPurchaseTotalsTitle = 'إجمالي مشتريات الأصناف';
+  static const String itemPurchaseTotalsSubtitle =
+      'عرض كميات ومبالغ مشتريات الأصناف';
+  static const String invalidItemPurchaseTotalsResponse =
+      'استجابة إجمالي مشتريات الأصناف غير صحيحة';
+  static const String noItemPurchaseTotals = 'لا توجد بيانات مشتريات أصناف';
+  static const String quantitiesSectionTitle = 'الكميات';
+  static const String salesAmountsSectionTitle = 'مبالغ المبيعات';
+  static const String purchaseAmountsSectionTitle = 'مبالغ المشتريات';
+  static const String soldQuantityLabel = 'الكمية المباعة';
+  static const String purchasedQuantityLabel = 'الكمية المشتراة';
+  static const String returnedQuantityLabel = 'الكمية المرتجعة';
+  static const String netQuantityLabel = 'صافي الكمية';
+  static const String totalSalesLabel = 'إجمالي المبيعات';
+  static const String returnedSalesLabel = 'مبيعات المرتجع';
+  static const String netSalesLabel = 'صافي المبيعات';
+  static const String totalPurchasesLabel = 'إجمالي المشتريات';
+  static const String returnedPurchasesLabel = 'مشتريات المرتجع';
+  static const String netPurchasesLabel = 'صافي المشتريات';
+  static const String storesAlertsCategoryTitle = 'التنبيهات';
+  static const String storesAlertsCategorySubtitle =
+      'تقارير التنبيهات والأرصدة';
+  static const String storesAlertsMenuTitle = 'تقارير التنبيهات';
+  static const String noStoresAlertsReportsYet =
+      'لا توجد تقارير تنبيهات بعد';
+  static const String storesInventorySection = 'الجرد';
+  static const String storesMovementSection = 'الحركة';
+  static const String storesBalancesSection = 'الأرصدة';
+  static const String storeInventoryTitle = 'جرد المخزن';
+  static const String storeInventorySubtitle = 'عرض كميات الأصناف في المخزن';
+  static const String storeInventoryCostTitle = 'جرد المخزن بالتكلفة';
+  static const String storeInventoryCostSubtitle =
+      'عرض الجرد مع قيم التكلفة';
+  static const String storeInventoryPeriodTitle = 'جرد المخزن خلال فترة';
+  static const String storeInventoryPeriodSubtitle =
+      'جرد المخزن خلال فترة محددة';
+  static const String storeInventoryCostPeriodTitle =
+      'جرد المخزن بالتكلفة خلال فترة';
+  static const String storeInventoryCostPeriodSubtitle =
+      'جرد بالتكلفة خلال فترة محددة';
+  static const String storeMovementTitle = 'حركة المخزن';
+  static const String storeMovementSubtitle = 'متابعة حركة الأصناف';
+  static const String storeMovementCostTitle = 'حركة المخزن بالتكلفة';
+  static const String storeMovementCostSubtitle =
+      'حركة المخزن مع قيم التكلفة';
+  static const String storeBalancesByStoreTitle = 'أرصدة حسب المخزن';
+  static const String storeBalancesByStoreSubtitle =
+      'عرض الأرصدة لكل مخزن';
+  static const String storeReportComingSoon = 'التقرير قيد التجهيز';
+  static const String invalidStockStoresResponse =
+      'استجابة قائمة المخازن غير صحيحة';
+  static const String invalidInventoryCountResponse =
+      'استجابة جرد المخزن غير صحيحة';
+  static const String storeLabel = 'المخزن';
+  static const String selectStoreHint = 'اختر المخزن';
+  static const String storeRequiredError = 'يرجى اختيار المخزن';
+  static const String reportTypeLabel = 'نوع التقرير';
+  static const String reportTypeDetailed = 'مفصل';
+  static const String reportTypeSummary = 'مجمل';
+  static const String displayUnitLabel = 'وحدة العرض';
+  static const String unitLarge = 'الوحدة الكبرى';
+  static const String unitSmall = 'الوحدة الصغرى';
+  static const String includeZeroBalance =
+      'إظهار الأصناف ذات الرصيد صفر';
+  static const String reportFilters = 'فلاتر التقرير';
+  static const String showReport = 'عرض التقرير';
+  static const String selectFiltersThenShowReport =
+      'اختر الفلاتر ثم اضغط عرض التقرير';
+  static const String noInventoryDataTitle = 'لا توجد بيانات';
+  static const String noInventoryDataSubtitle =
+      'لا توجد أصناف مطابقة للفلاتر المحددة.';
+  static const String itemCodeLabel = 'الكود';
+  static const String unitLabel = 'الوحدة';
+  static const String rowNumberHeader = '#';
+  static const String quantityLabel = 'الكمية';
+  static const String unitCostLabel = 'سعر الوحدة';
+  static const String totalCostLabel = 'إجمالي التكلفة';
+  static const String inventoryCostTotalLabel = 'إجمالي تكلفة المخزون';
+  static const String inventoryDatedCostTotalLabel =
+      'إجمالي تكلفة المخزون خلال الفترة';
+  static const String invalidInventoryCostResponse =
+      'استجابة جرد التكلفة غير صحيحة';
+  static const String invalidStoreMovementResponse =
+      'استجابة حركة المخزن غير صحيحة';
+  static const String invalidStoreMovementCostResponse =
+      'استجابة حركة المخزن بالتكلفة غير صحيحة';
+  static const String openingBalanceLabel = 'الرصيد الافتتاحي';
+  static const String incomingQuantityLabel = 'الوارد';
+  static const String outgoingQuantityLabel = 'المنصرف';
+  static const String currentBalanceLabel = 'الرصيد الحالي';
+  static const String openingCostLabel = 'التكلفة الافتتاحية';
+  static const String incomingCostLabel = 'تكلفة الوارد';
+  static const String outgoingCostLabel = 'تكلفة المنصرف';
+  static const String currentCostLabel = 'التكلفة الحالية';
+  static const String invalidStoreBalancesResponse =
+      'استجابة أرصدة المخزن غير صحيحة';
+  static const String buyPriceLabel = 'سعر الشراء';
+  static const String balanceLabel = 'الرصيد';
+  static const String balanceCostLabel = 'تكلفة الرصيد';
+
   // Installments
   static const String installmentsMenuTitle = 'التقسيط';
   static const String noInstallmentReportsYet = 'لا توجد تقارير تقسيط بعد';

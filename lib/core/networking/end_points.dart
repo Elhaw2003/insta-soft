@@ -52,6 +52,9 @@ class EndPoints {
   static const String purchasesReturnsItemsMovement =
       'reports/purchases/returns/items-movement';
   static const String itemsPurchaseTotals = 'reports/items/purchase-totals';
+  static const String itemsSalesTotals = 'reports/items/sales-totals';
+  static const String itemsSalesTotalsByUnit =
+      'reports/items/sales-totals/by-unit';
   static const String accountsTrialBalance = 'reports/accounts/trial-balance';
   static const String accountsJournalEntries =
       'reports/accounts/journal-entries';
@@ -65,6 +68,18 @@ class EndPoints {
   static const String installmentsActiveContracts =
       'reports/installments/active-contracts';
   static const String installmentsProfit = 'reports/installments/profit';
+  static const String stockStores = 'reports/stock/stores';
+  static const String stockInventoryCount = 'reports/stock/inventory/count';
+  static const String stockInventoryCost = 'reports/stock/inventory/cost';
+  static const String stockInventoryDatedCount =
+      'reports/stock/inventory-dated/count';
+  static const String stockInventoryDatedCost =
+      'reports/stock/inventory-dated/cost';
+  static const String stockMovementDetailedCount =
+      'reports/stock/movement-detailed/count';
+  static const String stockMovementDetailedCost =
+      'reports/stock/movement-detailed/cost';
+  static const String stockByStore = 'reports/stock/by-store';
   static const String installmentsGuarantors =
       'reports/installments/guarantors';
 
