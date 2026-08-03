@@ -43,6 +43,8 @@ class AppStrings {
       'إرسال تقرير الحسابات عبر واتساب';
   static const String shareViaWhatsAppInstallmentsSubtitle =
       'إرسال تقرير التقسيط عبر واتساب';
+  static const String shareViaWhatsAppStoresSubtitle =
+      'إرسال تقرير المخازن عبر واتساب';
   static const String saveAsPdf = 'حفظ كـ PDF';
   static const String saveAsPdfSubtitle = 'حفظ التقرير كملف PDF';
   static const String noSupplierPhoneTitle = 'لا يوجد رقم هاتف';

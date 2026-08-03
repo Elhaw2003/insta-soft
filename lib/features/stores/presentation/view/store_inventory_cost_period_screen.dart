@@ -6,6 +6,7 @@ import 'package:insta_soft_app/core/theme/sizes/app_spacing.dart';
 import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/stores/presentation/cubit/stores_cubit.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/helpers/stores_warehouses_report_share_helper.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/helpers/inventory_filter_enums.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/widgets/inventory_cost_total_card.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/widgets/inventory_dated_cost_item_card.dart';
@@ -67,6 +68,30 @@ class _StoreInventoryCostPeriodScreenState
             fontSize: AppFontSize.xl,
           ),
         ),
+        actions: [
+          BlocBuilder<StoresCubit, StoresState>(
+            buildWhen: (previous, current) =>
+                current is StoreInventoryDatedCostLoading ||
+                current is StoreInventoryDatedCostSuccess ||
+                current is StoreInventoryDatedCostEmpty ||
+                current is StoreInventoryDatedCostFailure ||
+                current is StoreDatedCostFilterState,
+            builder: (context, state) {
+              final success = state is StoreInventoryDatedCostSuccess ? state : null;
+              final canShare = success != null && success.items.isNotEmpty;
+              return IconButton(
+                tooltip: AppStrings.share,
+                onPressed: canShare
+                    ? () => StoresWarehousesReportShareHelper.shareInventoryCostPeriod(
+                          context: context,
+                          state: success,
+                        )
+                    : null,
+                icon: const Icon(Icons.share_outlined),
+              );
+            },
+          ),
+        ],
       ),
       body: BlocBuilder<StoresCubit, StoresState>(
         buildWhen: (_, s) =>

@@ -6,6 +6,7 @@ import 'package:insta_soft_app/core/theme/sizes/app_spacing.dart';
 import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/stores/presentation/cubit/stores_cubit.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/helpers/stores_warehouses_report_share_helper.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/widgets/inventory_empty_state.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/widgets/inventory_error_state.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/widgets/inventory_skeleton.dart';
@@ -62,6 +63,30 @@ class _StoreMovementScreenState extends State<StoreMovementScreen> {
             fontSize: AppFontSize.xl,
           ),
         ),
+        actions: [
+          BlocBuilder<StoresCubit, StoresState>(
+            buildWhen: (previous, current) =>
+                current is StoreMovementLoading ||
+                current is StoreMovementSuccess ||
+                current is StoreMovementEmpty ||
+                current is StoreMovementFailure ||
+                current is StoreMovementFilterState,
+            builder: (context, state) {
+              final success = state is StoreMovementSuccess ? state : null;
+              final canShare = success != null && success.items.isNotEmpty;
+              return IconButton(
+                tooltip: AppStrings.share,
+                onPressed: canShare
+                    ? () => StoresWarehousesReportShareHelper.shareMovement(
+                          context: context,
+                          state: success,
+                        )
+                    : null,
+                icon: const Icon(Icons.share_outlined),
+              );
+            },
+          ),
+        ],
       ),
       body: BlocBuilder<StoresCubit, StoresState>(
         buildWhen: (_, s) =>
