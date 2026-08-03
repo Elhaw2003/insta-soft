@@ -11,6 +11,7 @@ import 'package:insta_soft_app/features/customers/presentation/view/helpers/cust
 import 'package:insta_soft_app/features/customers/presentation/view/widgets/customer_period_selector_widget.dart';
 import 'package:insta_soft_app/features/purchases/data/models/purchase_item_total_model.dart';
 import 'package:insta_soft_app/features/purchases/presentation/cubit/purchases_cubit.dart';
+import 'package:insta_soft_app/features/purchases/presentation/view/helpers/purchases_report_share_helper.dart';
 
 class PurchaseItemTotalsScreen extends StatefulWidget {
   const PurchaseItemTotalsScreen({super.key});
@@ -48,7 +49,18 @@ class _PurchaseItemTotalsScreenState extends State<PurchaseItemTotalsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocBuilder<PurchasesCubit, PurchasesState>(
+      buildWhen: (previous, current) =>
+          current is PurchaseItemTotalsLoading ||
+          current is PurchaseItemTotalsSuccess ||
+          current is PurchaseItemTotalsEmpty ||
+          current is PurchaseItemTotalsFailure ||
+          current is PurchasesInitial,
+      builder: (context, state) {
+        final success = state is PurchaseItemTotalsSuccess ? state : null;
+        final canShare = success != null && success.items.isNotEmpty;
+
+        return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.white,
@@ -63,6 +75,18 @@ class _PurchaseItemTotalsScreenState extends State<PurchaseItemTotalsScreen> {
             fontSize: AppFontSize.xl,
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: AppStrings.share,
+            onPressed: canShare
+                ? () => PurchasesReportShareHelper.sharePurchaseItemTotalsReport(
+                      context: context,
+                      state: success,
+                    )
+                : null,
+            icon: const Icon(Icons.share_outlined),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -198,6 +222,8 @@ class _PurchaseItemTotalsScreenState extends State<PurchaseItemTotalsScreen> {
           ),
         ],
       ),
+        );
+      },
     );
   }
 }

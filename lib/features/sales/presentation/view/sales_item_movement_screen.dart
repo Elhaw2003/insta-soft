@@ -12,6 +12,7 @@ import 'package:insta_soft_app/features/customers/presentation/view/widgets/cust
 import 'package:insta_soft_app/features/sales/data/models/sales_item_movement_model.dart';
 import 'package:insta_soft_app/features/sales/data/models/sales_items_movement_response_model.dart';
 import 'package:insta_soft_app/features/sales/presentation/cubit/sales_cubit.dart';
+import 'package:insta_soft_app/features/sales/presentation/view/helpers/sales_report_share_helper.dart';
 
 class SalesItemMovementScreen extends StatefulWidget {
   const SalesItemMovementScreen({super.key});
@@ -49,7 +50,18 @@ class _SalesItemMovementScreenState extends State<SalesItemMovementScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocBuilder<SalesCubit, SalesState>(
+      buildWhen: (previous, current) =>
+          current is SalesItemsMovementLoading ||
+          current is SalesItemsMovementSuccess ||
+          current is SalesItemsMovementEmpty ||
+          current is SalesItemsMovementFailure ||
+          current is SalesInitial,
+      builder: (context, state) {
+        final success = state is SalesItemsMovementSuccess ? state : null;
+        final canShare = success != null && success.items.isNotEmpty;
+
+        return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.white,
@@ -64,6 +76,19 @@ class _SalesItemMovementScreenState extends State<SalesItemMovementScreen> {
             fontSize: AppFontSize.xl,
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: AppStrings.share,
+            onPressed: canShare
+                ? () =>
+                    SalesReportShareHelper.shareSalesItemsMovementReport(
+                      context: context,
+                      state: success,
+                    )
+                : null,
+            icon: const Icon(Icons.share_outlined),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -215,6 +240,8 @@ class _SalesItemMovementScreenState extends State<SalesItemMovementScreen> {
           ),
         ],
       ),
+        );
+      },
     );
   }
 }

@@ -26,7 +26,96 @@ class AppStrings {
       'اسم المستخدم أو كلمة المرور غير صحيحة';
   static const String unauthorized = 'غير مصرح لك بالدخول';
   static const String services = 'الخدمات';
+  static const String publicServicesTitle = 'الخدمات العامة';
   static const String contactSupport = 'كلم الدعم الفني';
+
+  static const String shareReportTitle = 'مشاركة التقرير';
+  static const String shareViaWhatsApp = 'واتساب';
+  static const String shareViaWhatsAppSubtitle =
+      'إرسال كشف حساب العميل عبر واتساب';
+  static const String shareViaWhatsAppSupplierSubtitle =
+      'إرسال كشف حساب المورد عبر واتساب';
+  static const String shareViaWhatsAppSalesSubtitle =
+      'إرسال تقرير المبيعات عبر واتساب';
+  static const String shareViaWhatsAppPurchasesSubtitle =
+      'إرسال تقرير المشتريات عبر واتساب';
+  static const String shareViaWhatsAppAccountsSubtitle =
+      'إرسال تقرير الحسابات عبر واتساب';
+  static const String shareViaWhatsAppInstallmentsSubtitle =
+      'إرسال تقرير التقسيط عبر واتساب';
+  static const String shareViaWhatsAppStoresSubtitle =
+      'إرسال تقرير المخازن عبر واتساب';
+  static const String saveAsPdf = 'حفظ كـ PDF';
+  static const String saveAsPdfSubtitle = 'حفظ التقرير كملف PDF';
+  static const String noSupplierPhoneTitle = 'لا يوجد رقم هاتف';
+  static const String noSupplierPhoneMessage =
+      'لا يوجد رقم هاتف مسجل لهذا المورد.';
+  static const String supplierLabel = 'المورد';
+  static const String whatsAppSupplierIntro =
+      'نرسل لكم كشف حسابكم الحالي.';
+  static const String chooseWhatsAppNumber = 'اختر رقم واتساب';
+  static const String fromSystemNumbers = 'من أرقام النظام';
+  static const String orEnterAnotherNumber = 'أو أدخل رقمًا آخر';
+  static const String sendViaWhatsApp = 'إرسال عبر واتساب';
+  static const String sendToAnotherNumber = 'إرسال إلى رقم آخر';
+  static const String noCustomerPhoneTitle = 'لا يوجد رقم هاتف';
+  static const String noCustomerPhoneMessage =
+      'لا يوجد رقم هاتف مسجل لهذا العميل.';
+  static const String enterPhoneNumber = 'أدخل رقم الهاتف';
+  static const String cannotOpenWhatsApp = 'تعذر فتح واتساب';
+  static const String pdfExportFailed = 'تعذر إنشاء ملف PDF';
+  static const String pdfExportSuccess = 'تم تجهيز ملف PDF';
+  static const String phoneHintExample = '01xxxxxxxxx';
+  static const String period = 'الفترة';
+  static const String share = 'مشاركة';
+  static const String reportDateLabel = 'تاريخ التقرير';
+  static const String currencyEgp = 'جنيه';
+  static const String whatsAppGreeting = 'السلام عليكم،';
+  static const String whatsAppAccountIntro =
+      'نرسل لكم كشف حسابكم الحالي.';
+  static const String whatsAppThanks = 'شكراً لتعاملكم معنا.';
+  static const String whatsAppFooterBrand = 'Insta Soft ERP';
+  static const String customerLabel = 'العميل';
+
+  static const String publicServicesBrand = 'Insta Soft Systems';
+  static const String publicServicesWelcome =
+      'مرحبًا بك في Insta Soft Systems';
+  static const String publicServicesIntro =
+      'نوفر حلولًا متكاملة تجمع بين البرمجيات والأجهزة لتلبية احتياجات مختلف الأنشطة التجارية، مع تقديم الدعم الفني والتحديثات المستمرة لضمان أفضل أداء.';
+  static const String publicServicesSoftwareTitle = 'البرمجيات';
+  static const String publicServicesHardwareTitle = 'الأجهزة';
+  static const String publicServicesSupportTitle = 'خدماتنا';
+  static const String publicServicesClosing =
+      'نسعى إلى توفير حلول تقنية متكاملة تساعدك على إدارة أعمالك بكفاءة، مع توفير جميع الأجهزة والبرامج اللازمة لتشغيل نشاطك من مكان واحد.';
+
+  static const List<String> publicServicesSoftwareItems = [
+    'أنظمة نقاط البيع (POS)',
+    'إدارة المبيعات والمشتريات',
+    'إدارة المخازن والمخزون',
+    'المحاسبة والتقارير المالية',
+    'إدارة العملاء والموردين',
+    'إدارة الموظفين والصلاحيات',
+    'حلول للمطاعم، الكافيهات، السوبر ماركت، الصيدليات، ومحلات التجزئة',
+  ];
+
+  static const List<String> publicServicesHardwareItems = [
+    'أجهزة نقاط البيع POS',
+    'شاشات الكاشير وشاشات اللمس',
+    'طابعات الفواتير الحرارية',
+    'أجهزة قارئ الباركود (Barcode Scanner)',
+    'أدراج النقود (Cash Drawer)',
+    'موازين الباركود الإلكترونية',
+    'أجهزة البصمة للحضور والانصراف',
+    'أجهزة الدفع الإلكتروني المتوافقة مع الأنظمة',
+  ];
+
+  static const List<String> publicServicesSupportItems = [
+    'تركيب وتشغيل الأنظمة',
+    'التدريب على استخدام البرامج',
+    'الدعم الفني والصيانة',
+    'التحديثات الدورية',
+    'النسخ الاحتياطي وحماية البيانات',
+  ];
 
   /// رقم الدعم الفني (عدلّه حسب الرقم الفعلي)
   static const String supportPhone = '01147157504';
@@ -102,6 +191,7 @@ class AppStrings {
   static const String invalidSalesItemMovementResponse =
       'استجابة حركة الأصناف غير صحيحة';
   static const String sessionNumber = 'رقم الوردية';
+  static const String sessionName = 'اسم الوردية';
   static const String timeIn = 'وقت الدخول';
   static const String timeOut = 'وقت الخروج';
   static const String sessionUser = 'المستخدم';
@@ -442,6 +532,7 @@ class AppStrings {
       'استجابة دورة حياة الصنف غير صحيحة';
   static const String suppliersCount = 'عدد الموردين';
   static const String supplierCodeHint = 'كود المورد';
+  static const String supplierName = 'اسم المورد';
 
   // Customer Balances
   static const String customersMenuTitle = 'العملاء';

@@ -7,10 +7,7 @@ import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 
 class HomeHeaderWidget extends StatelessWidget {
-  const HomeHeaderWidget({
-    super.key,
-    required this.onLogoutPressed,
-  });
+  const HomeHeaderWidget({super.key, required this.onLogoutPressed});
 
   final VoidCallback onLogoutPressed;
 
@@ -23,7 +20,7 @@ class HomeHeaderWidget extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                AppStrings.reportsTitle,
+                AppStrings.appName,
                 style: AppTextStyles.title.copyWith(
                   color: AppColors.primaryDark,
                 ),

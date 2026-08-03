@@ -13,6 +13,7 @@ import 'package:insta_soft_app/features/customers/presentation/view/helpers/cust
 import 'package:insta_soft_app/features/customers/presentation/view/widgets/customer_period_selector_widget.dart';
 import 'package:insta_soft_app/features/purchases/data/models/purchase_net_bucket_model.dart';
 import 'package:insta_soft_app/features/purchases/presentation/cubit/purchases_cubit.dart';
+import 'package:insta_soft_app/features/purchases/presentation/view/helpers/purchases_report_share_helper.dart';
 
 class PurchaseReturnsNetScreen extends StatefulWidget {
   const PurchaseReturnsNetScreen({super.key});
@@ -30,7 +31,18 @@ class _PurchaseReturnsNetScreenState extends State<PurchaseReturnsNetScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocBuilder<PurchasesCubit, PurchasesState>(
+      buildWhen: (previous, current) =>
+          current is PurchaseReturnsNetLoading ||
+          current is PurchaseReturnsNetSuccess ||
+          current is PurchaseReturnsNetEmpty ||
+          current is PurchaseReturnsNetFailure ||
+          current is PurchasesInitial,
+      builder: (context, state) {
+        final success = state is PurchaseReturnsNetSuccess ? state : null;
+        final canShare = success != null && success.buckets.isNotEmpty;
+
+        return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.white,
@@ -45,6 +57,18 @@ class _PurchaseReturnsNetScreenState extends State<PurchaseReturnsNetScreen> {
             fontSize: AppFontSize.xl,
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: AppStrings.share,
+            onPressed: canShare
+                ? () => PurchasesReportShareHelper.sharePurchaseReturnsNetReport(
+                      context: context,
+                      state: success,
+                    )
+                : null,
+            icon: const Icon(Icons.share_outlined),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -179,6 +203,8 @@ class _PurchaseReturnsNetScreenState extends State<PurchaseReturnsNetScreen> {
           ),
         ],
       ),
+        );
+      },
     );
   }
 }

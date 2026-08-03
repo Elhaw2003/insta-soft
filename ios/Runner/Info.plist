@@ -71,6 +71,8 @@
 		<key>LSApplicationQueriesSchemes</key>
 		<array>
 			<string>tel</string>
+			<string>https</string>
+			<string>whatsapp</string>
 		</array>
 	</dict>
 </plist>

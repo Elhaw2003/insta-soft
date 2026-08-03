@@ -7,6 +7,7 @@ import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_period_helper.dart';
 import 'package:insta_soft_app/features/stores/presentation/cubit/stores_cubit.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/helpers/stores_items_report_share_helper.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/widgets/inventory_empty_state.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/widgets/inventory_error_state.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/widgets/inventory_skeleton.dart';
@@ -65,6 +66,30 @@ class _ItemSalesTotalsByUnitScreenState
             fontSize: AppFontSize.xl,
           ),
         ),
+        actions: [
+          BlocBuilder<StoresCubit, StoresState>(
+            buildWhen: (previous, current) =>
+                current is ItemSalesTotalsByUnitFilterState ||
+                current is ItemSalesTotalsByUnitLoading ||
+                current is ItemSalesTotalsByUnitSuccess ||
+                current is ItemSalesTotalsByUnitEmpty ||
+                current is ItemSalesTotalsByUnitFailure,
+            builder: (context, state) {
+              final success = state is ItemSalesTotalsByUnitSuccess ? state : null;
+              final canShare = success != null && success.items.isNotEmpty;
+              return IconButton(
+                tooltip: AppStrings.share,
+                onPressed: canShare
+                    ? () => StoresItemsReportShareHelper.shareItemSalesTotalsByUnit(
+                          context: context,
+                          state: success,
+                        )
+                    : null,
+                icon: const Icon(Icons.share_outlined),
+              );
+            },
+          ),
+        ],
       ),
       body: BlocBuilder<StoresCubit, StoresState>(
         buildWhen: (_, s) =>

@@ -12,6 +12,7 @@ import 'package:insta_soft_app/features/customers/presentation/view/widgets/cust
 import 'package:insta_soft_app/features/purchases/data/models/purchase_item_movement_model.dart';
 import 'package:insta_soft_app/features/purchases/data/models/purchase_items_movement_response_model.dart';
 import 'package:insta_soft_app/features/purchases/presentation/cubit/purchases_cubit.dart';
+import 'package:insta_soft_app/features/purchases/presentation/view/helpers/purchases_report_share_helper.dart';
 
 class PurchaseItemMovementScreen extends StatefulWidget {
   const PurchaseItemMovementScreen({super.key});
@@ -49,7 +50,18 @@ class _PurchaseItemMovementScreenState extends State<PurchaseItemMovementScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocBuilder<PurchasesCubit, PurchasesState>(
+      buildWhen: (previous, current) =>
+          current is PurchaseItemsMovementLoading ||
+          current is PurchaseItemsMovementSuccess ||
+          current is PurchaseItemsMovementEmpty ||
+          current is PurchaseItemsMovementFailure ||
+          current is PurchasesInitial,
+      builder: (context, state) {
+        final success = state is PurchaseItemsMovementSuccess ? state : null;
+        final canShare = success != null && success.items.isNotEmpty;
+
+        return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.white,
@@ -64,6 +76,18 @@ class _PurchaseItemMovementScreenState extends State<PurchaseItemMovementScreen>
             fontSize: AppFontSize.xl,
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: AppStrings.share,
+            onPressed: canShare
+                ? () => PurchasesReportShareHelper.sharePurchaseItemsMovementReport(
+                      context: context,
+                      state: success,
+                    )
+                : null,
+            icon: const Icon(Icons.share_outlined),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -215,6 +239,8 @@ class _PurchaseItemMovementScreenState extends State<PurchaseItemMovementScreen>
           ),
         ],
       ),
+        );
+      },
     );
   }
 }

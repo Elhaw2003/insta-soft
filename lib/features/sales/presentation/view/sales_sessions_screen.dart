@@ -13,6 +13,7 @@ import 'package:insta_soft_app/features/customers/presentation/view/helpers/cust
 import 'package:insta_soft_app/features/customers/presentation/view/widgets/customer_period_selector_widget.dart';
 import 'package:insta_soft_app/features/sales/data/models/sales_session_model.dart';
 import 'package:insta_soft_app/features/sales/presentation/cubit/sales_cubit.dart';
+import 'package:insta_soft_app/features/sales/presentation/view/helpers/sales_report_share_helper.dart';
 
 class SalesSessionsScreen extends StatefulWidget {
   const SalesSessionsScreen({super.key});
@@ -49,7 +50,18 @@ class _SalesSessionsScreenState extends State<SalesSessionsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocBuilder<SalesCubit, SalesState>(
+      buildWhen: (previous, current) =>
+          current is SalesSessionsLoading ||
+          current is SalesSessionsSuccess ||
+          current is SalesSessionsEmpty ||
+          current is SalesSessionsFailure ||
+          current is SalesInitial,
+      builder: (context, state) {
+        final success = state is SalesSessionsSuccess ? state : null;
+        final canShare = success != null && success.sessions.isNotEmpty;
+
+        return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.white,
@@ -64,6 +76,18 @@ class _SalesSessionsScreenState extends State<SalesSessionsScreen> {
             fontSize: AppFontSize.xl,
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: AppStrings.share,
+            onPressed: canShare
+                ? () => SalesReportShareHelper.shareSalesSessionsReport(
+                      context: context,
+                      state: success,
+                    )
+                : null,
+            icon: const Icon(Icons.share_outlined),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -202,6 +226,8 @@ class _SalesSessionsScreenState extends State<SalesSessionsScreen> {
           ),
         ],
       ),
+        );
+      },
     );
   }
 }

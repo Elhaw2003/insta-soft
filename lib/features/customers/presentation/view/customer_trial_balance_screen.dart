@@ -9,6 +9,7 @@ import 'package:insta_soft_app/core/theme/sizes/app_spacing.dart';
 import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/customers/presentation/cubit/customer_balances_cubit.dart';
+import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_details_args.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_period_helper.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/widgets/customer_period_selector_widget.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/widgets/customer_trial_balance_tile_widget.dart';
@@ -195,7 +196,9 @@ class _CustomerTrialBalanceScreenState
                           onProfilePressed: () {
                             context.push(
                               AppRoutes.customerDetails,
-                              extra: item.code,
+                              extra: CustomerDetailsArgs(
+                                customerCode: item.code,
+                              ),
                             );
                           },
                         );

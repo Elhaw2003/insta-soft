@@ -6,6 +6,7 @@ import 'package:insta_soft_app/core/theme/sizes/app_spacing.dart';
 import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/stores/presentation/cubit/stores_cubit.dart';
+import 'package:insta_soft_app/features/stores/presentation/view/helpers/stores_warehouses_report_share_helper.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/helpers/inventory_filter_enums.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/widgets/inventory_dated_filter_card.dart';
 import 'package:insta_soft_app/features/stores/presentation/view/widgets/inventory_dated_item_card.dart';
@@ -66,6 +67,30 @@ class _StoreInventoryPeriodScreenState
             fontSize: AppFontSize.xl,
           ),
         ),
+        actions: [
+          BlocBuilder<StoresCubit, StoresState>(
+            buildWhen: (previous, current) =>
+                current is StoreInventoryDatedLoading ||
+                current is StoreInventoryDatedSuccess ||
+                current is StoreInventoryDatedEmpty ||
+                current is StoreInventoryDatedFailure ||
+                current is StoreDatedFilterState,
+            builder: (context, state) {
+              final success = state is StoreInventoryDatedSuccess ? state : null;
+              final canShare = success != null && success.items.isNotEmpty;
+              return IconButton(
+                tooltip: AppStrings.share,
+                onPressed: canShare
+                    ? () => StoresWarehousesReportShareHelper.shareInventoryPeriod(
+                          context: context,
+                          state: success,
+                        )
+                    : null,
+                icon: const Icon(Icons.share_outlined),
+              );
+            },
+          ),
+        ],
       ),
       body: BlocBuilder<StoresCubit, StoresState>(
         buildWhen: (_, s) =>

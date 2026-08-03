@@ -21,6 +21,7 @@ class InventoryCostItemCard extends StatelessWidget {
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.xl),
       ),
+
       child: Padding(
         padding: EdgeInsets.all(AppSpacing.lg),
         child: Column(

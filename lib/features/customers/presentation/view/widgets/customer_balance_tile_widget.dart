@@ -12,10 +12,12 @@ class CustomerBalanceTileWidget extends StatelessWidget {
     super.key,
     required this.customer,
     required this.onProfilePressed,
+    this.onSharePressed,
   });
 
   final CustomerBalanceModel customer;
   final VoidCallback onProfilePressed;
+  final VoidCallback? onSharePressed;
 
   @override
   Widget build(BuildContext context) {
@@ -77,9 +79,34 @@ class CustomerBalanceTileWidget extends StatelessWidget {
             SizedBox(height: AppSpacing.sm),
             _InfoRow(label: AppStrings.address, value: customer.address ?? '-'),
             SizedBox(height: AppSpacing.lg),
-            CustomButtonWidget(
-              title: AppStrings.customerProfile,
-              onPressed: onProfilePressed,
+            Row(
+              children: [
+                if (onSharePressed != null) ...[
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: onSharePressed,
+                      icon: const Icon(Icons.share_outlined),
+                      label: Text(AppStrings.share),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: AppColors.primary,
+                        side: BorderSide(color: AppColors.primary),
+                        padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.md),
+                        ),
+                      ),
+                    ),
+                  ),
+                  SizedBox(width: AppSpacing.sm),
+                ],
+                Expanded(
+                  flex: onSharePressed != null ? 1 : 1,
+                  child: CustomButtonWidget(
+                    title: AppStrings.customerProfile,
+                    onPressed: onProfilePressed,
+                  ),
+                ),
+              ],
             ),
           ],
         ),

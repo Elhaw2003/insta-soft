@@ -8,6 +8,7 @@ import 'package:insta_soft_app/core/theme/sizes/app_spacing.dart';
 import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/installments/presentation/cubit/installments_cubit.dart';
+import 'package:insta_soft_app/features/installments/presentation/view/helpers/installments_report_share_helper.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/widgets/overdue_installment_card.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/widgets/overdue_installments_list_shimmer.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/widgets/overdue_installments_summary.dart';
@@ -63,6 +64,30 @@ class _OverdueInstallmentsScreenState extends State<OverdueInstallmentsScreen> {
             fontSize: AppFontSize.xl,
           ),
         ),
+        actions: [
+          BlocBuilder<InstallmentsCubit, InstallmentsState>(
+            buildWhen: (previous, current) =>
+                current is OverdueInstallmentsLoading ||
+                current is OverdueInstallmentsSuccess ||
+                current is OverdueInstallmentsEmpty ||
+                current is OverdueInstallmentsFailure ||
+                current is InstallmentsInitial,
+            builder: (context, state) {
+              final success = state is OverdueInstallmentsSuccess ? state : null;
+              final canShare = success != null && success.installments.isNotEmpty;
+              return IconButton(
+                tooltip: AppStrings.share,
+                onPressed: canShare
+                    ? () => InstallmentsReportShareHelper.shareOverdueInstallments(
+                          context: context,
+                          state: success,
+                        )
+                    : null,
+                icon: const Icon(Icons.share_outlined),
+              );
+            },
+          ),
+        ],
       ),
       body: BlocBuilder<InstallmentsCubit, InstallmentsState>(
         buildWhen: (previous, current) =>

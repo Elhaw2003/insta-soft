@@ -61,7 +61,7 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   void _onServicesPressed() {
-    // TODO: navigate to services
+    context.push(AppRoutes.publicServices);
   }
 
   Future<void> _callNumber(String phone) async {

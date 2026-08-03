@@ -12,6 +12,7 @@ import 'package:insta_soft_app/features/customers/presentation/view/widgets/cust
 import 'package:insta_soft_app/features/purchases/data/models/purchase_invoice_model.dart';
 import 'package:insta_soft_app/features/purchases/data/models/purchase_invoices_response_model.dart';
 import 'package:insta_soft_app/features/purchases/presentation/cubit/purchases_cubit.dart';
+import 'package:insta_soft_app/features/purchases/presentation/view/helpers/purchases_report_share_helper.dart';
 
 class PurchaseInvoicesScreen extends StatefulWidget {
   const PurchaseInvoicesScreen({super.key});
@@ -48,7 +49,18 @@ class _PurchaseInvoicesScreenState extends State<PurchaseInvoicesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocBuilder<PurchasesCubit, PurchasesState>(
+      buildWhen: (previous, current) =>
+          current is PurchaseInvoicesLoading ||
+          current is PurchaseInvoicesSuccess ||
+          current is PurchaseInvoicesEmpty ||
+          current is PurchaseInvoicesFailure ||
+          current is PurchasesInitial,
+      builder: (context, state) {
+        final success = state is PurchaseInvoicesSuccess ? state : null;
+        final canShare = success != null && success.invoices.isNotEmpty;
+
+        return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.white,
@@ -63,6 +75,18 @@ class _PurchaseInvoicesScreenState extends State<PurchaseInvoicesScreen> {
             fontSize: AppFontSize.xl,
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: AppStrings.share,
+            onPressed: canShare
+                ? () => PurchasesReportShareHelper.sharePurchaseInvoicesReport(
+                      context: context,
+                      state: success,
+                    )
+                : null,
+            icon: const Icon(Icons.share_outlined),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -215,6 +239,8 @@ class _PurchaseInvoicesScreenState extends State<PurchaseInvoicesScreen> {
           ),
         ],
       ),
+        );
+      },
     );
   }
 }

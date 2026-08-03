@@ -8,6 +8,7 @@ import 'package:insta_soft_app/core/theme/sizes/app_spacing.dart';
 import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/cubit/supplier_balances_cubit.dart';
+import 'package:insta_soft_app/features/suppliers/presentation/view/helpers/supplier_report_share_helper.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/view/widgets/shimmer/supplier_balances_list_shimmer.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/view/widgets/supplier_balance_tile_widget.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/view/widgets/supplier_balances_search_field_widget.dart';
@@ -54,136 +55,169 @@ class _SupplierBalancesScreenState extends State<SupplierBalancesScreen> {
     }
   }
 
+  Future<void> _onSharePressed(SupplierBalancesSuccess state) async {
+    await SupplierReportShareHelper.shareSupplierBalancesReport(
+      context: context,
+      reportTitle: widget.title,
+      state: state,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: AppColors.background,
-      appBar: AppBar(
-        backgroundColor: AppColors.white,
-        foregroundColor: AppColors.primaryDark,
-        surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        centerTitle: true,
-        title: Text(
-          widget.title,
-          style: AppTextStyles.title.copyWith(
-            color: AppColors.primaryDark,
-            fontSize: AppFontSize.xl,
+    return BlocBuilder<SupplierBalancesCubit, SupplierBalancesState>(
+      buildWhen: (previous, current) =>
+          current is SupplierBalancesInitial ||
+          current is SupplierBalancesLoading ||
+          current is SupplierBalancesSuccess ||
+          current is SupplierBalancesEmpty ||
+          current is SupplierBalancesFailure,
+      builder: (context, state) {
+        final successState =
+            state is SupplierBalancesSuccess ? state : null;
+        final canShare =
+            successState != null && successState.suppliers.isNotEmpty;
+
+        return Scaffold(
+          backgroundColor: AppColors.background,
+          appBar: AppBar(
+            backgroundColor: AppColors.white,
+            foregroundColor: AppColors.primaryDark,
+            surfaceTintColor: Colors.transparent,
+            elevation: 0,
+            centerTitle: true,
+            title: Text(
+              widget.title,
+              style: AppTextStyles.title.copyWith(
+                color: AppColors.primaryDark,
+                fontSize: AppFontSize.xl,
+              ),
+            ),
+            actions: [
+              IconButton(
+                tooltip: AppStrings.share,
+                onPressed: canShare
+                    ? () => _onSharePressed(successState)
+                    : null,
+                icon: const Icon(Icons.share_outlined),
+              ),
+            ],
+          ),
+          body: Column(
+            children: [
+              Padding(
+                padding: EdgeInsets.fromLTRB(
+                  AppSpacing.lg,
+                  AppSpacing.md,
+                  AppSpacing.lg,
+                  AppSpacing.sm,
+                ),
+                child: SupplierBalancesSearchFieldWidget(
+                  controller: _searchController,
+                  onChanged: (value) {
+                    setState(() {});
+                    context
+                        .read<SupplierBalancesCubit>()
+                        .onSearchChanged(value);
+                  },
+                  onClear: () {
+                    setState(() {});
+                    context.read<SupplierBalancesCubit>().clearSearch();
+                  },
+                ),
+              ),
+              Expanded(child: _buildList(state)),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildList(SupplierBalancesState state) {
+    if (state is SupplierBalancesLoading || state is SupplierBalancesInitial) {
+      return const SupplierBalancesListShimmer();
+    }
+
+    if (state is SupplierBalancesFailure) {
+      return _ErrorView(
+        message: state.message,
+        onRetry: () => widget.onLoad(context.read<SupplierBalancesCubit>()),
+      );
+    }
+
+    if (state is SupplierBalancesEmpty) {
+      return Center(
+        child: Text(
+          AppStrings.noSuppliersFound,
+          style: AppTextStyles.subtitle.copyWith(
+            color: AppColors.secondaryText,
           ),
         ),
-      ),
-      body: Column(
-        children: [
-          Padding(
-            padding: EdgeInsets.fromLTRB(
-              AppSpacing.lg,
-              AppSpacing.md,
-              AppSpacing.lg,
-              AppSpacing.sm,
-            ),
-            child: SupplierBalancesSearchFieldWidget(
-              controller: _searchController,
-              onChanged: (value) {
-                setState(() {});
-                context.read<SupplierBalancesCubit>().onSearchChanged(value);
-              },
-              onClear: () {
-                setState(() {});
-                context.read<SupplierBalancesCubit>().clearSearch();
-              },
-            ),
+      );
+    }
+
+    if (state is SupplierBalancesSuccess) {
+      return RefreshIndicator(
+        color: AppColors.primary,
+        onRefresh: () => widget.onLoad(context.read<SupplierBalancesCubit>()),
+        child: ListView.separated(
+          controller: _scrollController,
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: EdgeInsets.fromLTRB(
+            AppSpacing.lg,
+            AppSpacing.sm,
+            AppSpacing.lg,
+            AppSpacing.xl,
           ),
-          Expanded(
-            child: BlocBuilder<SupplierBalancesCubit, SupplierBalancesState>(
-              builder: (context, state) {
-                if (state is SupplierBalancesLoading ||
-                    state is SupplierBalancesInitial) {
-                  return const SupplierBalancesListShimmer();
-                }
+          itemCount:
+              state.suppliers.length +
+              (state.isLoadingMore ? 1 : 0) +
+              (state.totals != null ? 1 : 0),
+          separatorBuilder: (_, _) => SizedBox(height: AppSpacing.md),
+          itemBuilder: (context, index) {
+            if (state.totals != null && index == 0) {
+              return _TotalsHeader(
+                count: state.totals!.count,
+                balanceSum: state.totals!.balanceSum,
+              );
+            }
 
-                if (state is SupplierBalancesFailure) {
-                  return _ErrorView(
-                    message: state.message,
-                    onRetry: () =>
-                        widget.onLoad(context.read<SupplierBalancesCubit>()),
-                  );
-                }
+            final suppliersStart = state.totals != null ? 1 : 0;
+            final supplierIndex = index - suppliersStart;
 
-                if (state is SupplierBalancesEmpty) {
-                  return Center(
-                    child: Text(
-                      AppStrings.noSuppliersFound,
-                      style: AppTextStyles.subtitle.copyWith(
-                        color: AppColors.secondaryText,
-                      ),
+            if (supplierIndex >= state.suppliers.length) {
+              return Padding(
+                padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+                child: Center(
+                  child: SizedBox(
+                    width: AppSpacing.xxl,
+                    height: AppSpacing.xxl,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      color: AppColors.primary,
                     ),
-                  );
-                }
+                  ),
+                ),
+              );
+            }
 
-                if (state is SupplierBalancesSuccess) {
-                  return RefreshIndicator(
-                    color: AppColors.primary,
-                    onRefresh: () =>
-                        widget.onLoad(context.read<SupplierBalancesCubit>()),
-                    child: ListView.separated(
-                      controller: _scrollController,
-                      physics: const AlwaysScrollableScrollPhysics(),
-                      padding: EdgeInsets.fromLTRB(
-                        AppSpacing.lg,
-                        AppSpacing.sm,
-                        AppSpacing.lg,
-                        AppSpacing.xl,
-                      ),
-                      itemCount:
-                          state.suppliers.length +
-                          (state.isLoadingMore ? 1 : 0) +
-                          (state.totals != null ? 1 : 0),
-                      separatorBuilder: (_, _) =>
-                          SizedBox(height: AppSpacing.md),
-                      itemBuilder: (context, index) {
-                        if (state.totals != null && index == 0) {
-                          return _TotalsHeader(
-                            count: state.totals!.count,
-                            balanceSum: state.totals!.balanceSum,
-                          );
-                        }
-
-                        final suppliersStart = state.totals != null ? 1 : 0;
-                        final supplierIndex = index - suppliersStart;
-
-                        if (supplierIndex >= state.suppliers.length) {
-                          return Padding(
-                            padding: EdgeInsets.symmetric(
-                              vertical: AppSpacing.md,
-                            ),
-                            child: Center(
-                              child: SizedBox(
-                                width: AppSpacing.xxl,
-                                height: AppSpacing.xxl,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: AppColors.primary,
-                                ),
-                              ),
-                            ),
-                          );
-                        }
-
-                        return SupplierBalanceTileWidget(
-                          supplier: state.suppliers[supplierIndex],
-                        );
-                      },
-                    ),
-                  );
-                }
-
-                return const SizedBox.shrink();
+            final supplier = state.suppliers[supplierIndex];
+            return SupplierBalanceTileWidget(
+              supplier: supplier,
+              onSharePressed: () {
+                SupplierReportShareHelper.shareSingleSupplierBalance(
+                  context: context,
+                  supplier: supplier,
+                );
               },
-            ),
-          ),
-        ],
-      ),
-    );
+            );
+          },
+        ),
+      );
+    }
+
+    return const SizedBox.shrink();
   }
 }
 

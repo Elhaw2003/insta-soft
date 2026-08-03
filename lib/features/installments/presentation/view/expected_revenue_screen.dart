@@ -8,6 +8,7 @@ import 'package:insta_soft_app/core/theme/sizes/app_spacing.dart';
 import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/installments/presentation/cubit/installments_cubit.dart';
+import 'package:insta_soft_app/features/installments/presentation/view/helpers/installments_report_share_helper.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/widgets/expected_revenue_card.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/widgets/expected_revenue_list_shimmer.dart';
 
@@ -61,6 +62,30 @@ class _ExpectedRevenueScreenState extends State<ExpectedRevenueScreen> {
             fontSize: AppFontSize.xl,
           ),
         ),
+        actions: [
+          BlocBuilder<InstallmentsCubit, InstallmentsState>(
+            buildWhen: (previous, current) =>
+                current is ExpectedRevenueLoading ||
+                current is ExpectedRevenueSuccess ||
+                current is ExpectedRevenueEmpty ||
+                current is ExpectedRevenueFailure ||
+                current is InstallmentsInitial,
+            builder: (context, state) {
+              final success = state is ExpectedRevenueSuccess ? state : null;
+              final canShare = success != null && success.items.isNotEmpty;
+              return IconButton(
+                tooltip: AppStrings.share,
+                onPressed: canShare
+                    ? () => InstallmentsReportShareHelper.shareExpectedRevenue(
+                          context: context,
+                          state: success,
+                        )
+                    : null,
+                icon: const Icon(Icons.share_outlined),
+              );
+            },
+          ),
+        ],
       ),
       body: BlocBuilder<InstallmentsCubit, InstallmentsState>(
         buildWhen: (previous, current) =>
