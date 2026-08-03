@@ -10,6 +10,7 @@ import 'package:insta_soft_app/core/theme/sizes/app_spacing.dart';
 import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/installments/presentation/cubit/installments_cubit.dart';
+import 'package:insta_soft_app/features/installments/presentation/view/helpers/installments_report_share_helper.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/widgets/guarantor_card.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/widgets/guarantors_list_shimmer.dart';
 
@@ -63,6 +64,30 @@ class _GuarantorsScreenState extends State<GuarantorsScreen> {
             fontSize: AppFontSize.xl,
           ),
         ),
+        actions: [
+          BlocBuilder<InstallmentsCubit, InstallmentsState>(
+            buildWhen: (previous, current) =>
+                current is GuarantorsLoading ||
+                current is GuarantorsSuccess ||
+                current is GuarantorsEmpty ||
+                current is GuarantorsFailure ||
+                current is InstallmentsInitial,
+            builder: (context, state) {
+              final success = state is GuarantorsSuccess ? state : null;
+              final canShare = success != null && success.guarantors.isNotEmpty;
+              return IconButton(
+                tooltip: AppStrings.share,
+                onPressed: canShare
+                    ? () => InstallmentsReportShareHelper.shareGuarantors(
+                          context: context,
+                          state: success,
+                        )
+                    : null,
+                icon: const Icon(Icons.share_outlined),
+              );
+            },
+          ),
+        ],
       ),
       body: BlocBuilder<InstallmentsCubit, InstallmentsState>(
         buildWhen: (previous, current) =>

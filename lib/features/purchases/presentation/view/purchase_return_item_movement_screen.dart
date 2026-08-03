@@ -12,6 +12,7 @@ import 'package:insta_soft_app/features/customers/presentation/view/widgets/cust
 import 'package:insta_soft_app/features/purchases/data/models/purchase_item_movement_model.dart';
 import 'package:insta_soft_app/features/purchases/data/models/purchase_items_movement_response_model.dart';
 import 'package:insta_soft_app/features/purchases/presentation/cubit/purchases_cubit.dart';
+import 'package:insta_soft_app/features/purchases/presentation/view/helpers/purchases_report_share_helper.dart';
 
 class PurchaseReturnItemMovementScreen extends StatefulWidget {
   const PurchaseReturnItemMovementScreen({super.key});
@@ -49,7 +50,18 @@ class _PurchaseReturnItemMovementScreenState extends State<PurchaseReturnItemMov
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocBuilder<PurchasesCubit, PurchasesState>(
+      buildWhen: (previous, current) =>
+          current is PurchaseReturnItemsMovementLoading ||
+          current is PurchaseReturnItemsMovementSuccess ||
+          current is PurchaseReturnItemsMovementEmpty ||
+          current is PurchaseReturnItemsMovementFailure ||
+          current is PurchasesInitial,
+      builder: (context, state) {
+        final success = state is PurchaseReturnItemsMovementSuccess ? state : null;
+        final canShare = success != null && success.items.isNotEmpty;
+
+        return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.white,
@@ -64,6 +76,18 @@ class _PurchaseReturnItemMovementScreenState extends State<PurchaseReturnItemMov
             fontSize: AppFontSize.xl,
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: AppStrings.share,
+            onPressed: canShare
+                ? () => PurchasesReportShareHelper.sharePurchaseReturnItemsMovementReport(
+                      context: context,
+                      state: success,
+                    )
+                : null,
+            icon: const Icon(Icons.share_outlined),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -215,6 +239,8 @@ class _PurchaseReturnItemMovementScreenState extends State<PurchaseReturnItemMov
           ),
         ],
       ),
+        );
+      },
     );
   }
 }

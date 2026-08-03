@@ -6,6 +6,7 @@ import 'package:insta_soft_app/core/theme/sizes/app_spacing.dart';
 import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/accounts/data/models/journal_entry_model.dart';
+import 'package:insta_soft_app/features/accounts/presentation/view/helpers/accounts_report_share_helper.dart';
 
 class JournalEntryDetailScreen extends StatelessWidget {
   const JournalEntryDetailScreen({super.key, required this.entry});
@@ -29,6 +30,17 @@ class JournalEntryDetailScreen extends StatelessWidget {
             fontSize: AppFontSize.xl,
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: AppStrings.share,
+            onPressed: () =>
+                AccountsReportShareHelper.shareJournalEntryDetailReport(
+                  context: context,
+                  entry: entry,
+                ),
+            icon: const Icon(Icons.share_outlined),
+          ),
+        ],
       ),
       body: ListView(
         padding: EdgeInsets.all(AppSpacing.lg),

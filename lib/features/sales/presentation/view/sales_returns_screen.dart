@@ -13,6 +13,7 @@ import 'package:insta_soft_app/features/customers/presentation/view/helpers/cust
 import 'package:insta_soft_app/features/customers/presentation/view/widgets/customer_period_selector_widget.dart';
 import 'package:insta_soft_app/features/sales/data/models/sales_net_bucket_model.dart';
 import 'package:insta_soft_app/features/sales/presentation/cubit/sales_cubit.dart';
+import 'package:insta_soft_app/features/sales/presentation/view/helpers/sales_report_share_helper.dart';
 
 class SalesReturnsScreen extends StatefulWidget {
   const SalesReturnsScreen({super.key});
@@ -30,7 +31,18 @@ class _SalesReturnsScreenState extends State<SalesReturnsScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocBuilder<SalesCubit, SalesState>(
+      buildWhen: (previous, current) =>
+          current is SalesReturnsLoading ||
+          current is SalesReturnsSuccess ||
+          current is SalesReturnsEmpty ||
+          current is SalesReturnsFailure ||
+          current is SalesInitial,
+      builder: (context, state) {
+        final success = state is SalesReturnsSuccess ? state : null;
+        final canShare = success != null && success.buckets.isNotEmpty;
+
+        return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.white,
@@ -45,6 +57,18 @@ class _SalesReturnsScreenState extends State<SalesReturnsScreen> {
             fontSize: AppFontSize.xl,
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: AppStrings.share,
+            onPressed: canShare
+                ? () => SalesReportShareHelper.shareSalesReturnsReport(
+                      context: context,
+                      state: success,
+                    )
+                : null,
+            icon: const Icon(Icons.share_outlined),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -179,6 +203,8 @@ class _SalesReturnsScreenState extends State<SalesReturnsScreen> {
           ),
         ],
       ),
+        );
+      },
     );
   }
 }

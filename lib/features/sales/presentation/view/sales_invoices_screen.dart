@@ -12,6 +12,7 @@ import 'package:insta_soft_app/features/customers/presentation/view/widgets/cust
 import 'package:insta_soft_app/features/sales/data/models/sales_invoice_model.dart';
 import 'package:insta_soft_app/features/sales/data/models/sales_invoices_response_model.dart';
 import 'package:insta_soft_app/features/sales/presentation/cubit/sales_cubit.dart';
+import 'package:insta_soft_app/features/sales/presentation/view/helpers/sales_report_share_helper.dart';
 
 class SalesInvoicesScreen extends StatefulWidget {
   const SalesInvoicesScreen({super.key});
@@ -48,7 +49,19 @@ class _SalesInvoicesScreenState extends State<SalesInvoicesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocBuilder<SalesCubit, SalesState>(
+      buildWhen: (previous, current) =>
+          current is SalesInvoicesLoading ||
+          current is SalesInvoicesSuccess ||
+          current is SalesInvoicesEmpty ||
+          current is SalesInvoicesFailure ||
+          current is SalesInitial,
+      builder: (context, state) {
+        final success = state is SalesInvoicesSuccess ? state : null;
+        final canShare =
+            success != null && success.invoices.isNotEmpty;
+
+        return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.white,
@@ -63,6 +76,18 @@ class _SalesInvoicesScreenState extends State<SalesInvoicesScreen> {
             fontSize: AppFontSize.xl,
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: AppStrings.share,
+            onPressed: canShare
+                ? () => SalesReportShareHelper.shareSalesInvoicesReport(
+                      context: context,
+                      state: success,
+                    )
+                : null,
+            icon: const Icon(Icons.share_outlined),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -213,6 +238,8 @@ class _SalesInvoicesScreenState extends State<SalesInvoicesScreen> {
           ),
         ],
       ),
+        );
+      },
     );
   }
 }

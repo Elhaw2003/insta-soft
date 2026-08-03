@@ -9,6 +9,7 @@ import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/accounts/data/models/account_trial_balance_response_model.dart';
 import 'package:insta_soft_app/features/accounts/presentation/cubit/accounts_cubit.dart';
+import 'package:insta_soft_app/features/accounts/presentation/view/helpers/accounts_report_share_helper.dart';
 import 'package:insta_soft_app/features/accounts/presentation/view/widgets/account_trial_balance_tile_widget.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_period_helper.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/widgets/customer_period_selector_widget.dart';
@@ -49,7 +50,18 @@ class _AccountTrialBalanceScreenState extends State<AccountTrialBalanceScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocBuilder<AccountsCubit, AccountsState>(
+      buildWhen: (previous, current) =>
+          current is AccountTrialBalanceLoading ||
+          current is AccountTrialBalanceSuccess ||
+          current is AccountTrialBalanceEmpty ||
+          current is AccountTrialBalanceFailure ||
+          current is AccountsInitial,
+      builder: (context, state) {
+        final success = state is AccountTrialBalanceSuccess ? state : null;
+        final canShare = success != null && success.items.isNotEmpty;
+
+        return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.white,
@@ -64,6 +76,18 @@ class _AccountTrialBalanceScreenState extends State<AccountTrialBalanceScreen> {
             fontSize: AppFontSize.xl,
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: AppStrings.share,
+            onPressed: canShare
+                ? () => AccountsReportShareHelper.shareTrialBalanceReport(
+                      context: context,
+                      state: success,
+                    )
+                : null,
+            icon: const Icon(Icons.share_outlined),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -216,6 +240,8 @@ class _AccountTrialBalanceScreenState extends State<AccountTrialBalanceScreen> {
           ),
         ],
       ),
+        );
+      },
     );
   }
 }

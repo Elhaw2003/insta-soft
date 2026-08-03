@@ -35,6 +35,14 @@ class AppStrings {
       'إرسال كشف حساب العميل عبر واتساب';
   static const String shareViaWhatsAppSupplierSubtitle =
       'إرسال كشف حساب المورد عبر واتساب';
+  static const String shareViaWhatsAppSalesSubtitle =
+      'إرسال تقرير المبيعات عبر واتساب';
+  static const String shareViaWhatsAppPurchasesSubtitle =
+      'إرسال تقرير المشتريات عبر واتساب';
+  static const String shareViaWhatsAppAccountsSubtitle =
+      'إرسال تقرير الحسابات عبر واتساب';
+  static const String shareViaWhatsAppInstallmentsSubtitle =
+      'إرسال تقرير التقسيط عبر واتساب';
   static const String saveAsPdf = 'حفظ كـ PDF';
   static const String saveAsPdfSubtitle = 'حفظ التقرير كملف PDF';
   static const String noSupplierPhoneTitle = 'لا يوجد رقم هاتف';
@@ -181,6 +189,7 @@ class AppStrings {
   static const String invalidSalesItemMovementResponse =
       'استجابة حركة الأصناف غير صحيحة';
   static const String sessionNumber = 'رقم الوردية';
+  static const String sessionName = 'اسم الوردية';
   static const String timeIn = 'وقت الدخول';
   static const String timeOut = 'وقت الخروج';
   static const String sessionUser = 'المستخدم';

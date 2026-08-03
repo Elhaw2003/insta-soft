@@ -9,6 +9,7 @@ import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/accounts/data/models/tax_report_model.dart';
 import 'package:insta_soft_app/features/accounts/presentation/cubit/accounts_cubit.dart';
+import 'package:insta_soft_app/features/accounts/presentation/view/helpers/accounts_report_share_helper.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/helpers/customer_period_helper.dart';
 import 'package:insta_soft_app/features/customers/presentation/view/widgets/customer_period_selector_widget.dart';
 
@@ -28,7 +29,17 @@ class _TaxReportScreenState extends State<TaxReportScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return BlocBuilder<AccountsCubit, AccountsState>(
+      buildWhen: (previous, current) =>
+          current is TaxReportLoading ||
+          current is TaxReportSuccess ||
+          current is TaxReportFailure ||
+          current is AccountsInitial,
+      builder: (context, state) {
+        final success = state is TaxReportSuccess ? state : null;
+        final canShare = success != null;
+
+        return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: AppColors.white,
@@ -43,6 +54,18 @@ class _TaxReportScreenState extends State<TaxReportScreen> {
             fontSize: AppFontSize.xl,
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: AppStrings.share,
+            onPressed: canShare
+                ? () => AccountsReportShareHelper.shareTaxReport(
+                      context: context,
+                      state: success,
+                    )
+                : null,
+            icon: const Icon(Icons.share_outlined),
+          ),
+        ],
       ),
       body: Column(
         children: [
@@ -156,6 +179,8 @@ class _TaxReportScreenState extends State<TaxReportScreen> {
           ),
         ],
       ),
+        );
+      },
     );
   }
 }

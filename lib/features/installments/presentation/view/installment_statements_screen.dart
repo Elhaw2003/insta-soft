@@ -8,6 +8,7 @@ import 'package:insta_soft_app/core/theme/sizes/app_spacing.dart';
 import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/installments/presentation/cubit/installments_cubit.dart';
+import 'package:insta_soft_app/features/installments/presentation/view/helpers/installments_report_share_helper.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/widgets/installment_statement_card.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/widgets/installment_statements_list_shimmer.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/widgets/installment_statements_summary.dart';
@@ -64,6 +65,30 @@ class _InstallmentStatementsScreenState
             fontSize: AppFontSize.xl,
           ),
         ),
+        actions: [
+          BlocBuilder<InstallmentsCubit, InstallmentsState>(
+            buildWhen: (previous, current) =>
+                current is InstallmentStatementsLoading ||
+                current is InstallmentStatementsSuccess ||
+                current is InstallmentStatementsEmpty ||
+                current is InstallmentStatementsFailure ||
+                current is InstallmentsInitial,
+            builder: (context, state) {
+              final success = state is InstallmentStatementsSuccess ? state : null;
+              final canShare = success != null && success.statements.isNotEmpty;
+              return IconButton(
+                tooltip: AppStrings.share,
+                onPressed: canShare
+                    ? () => InstallmentsReportShareHelper.shareInstallmentStatements(
+                          context: context,
+                          state: success,
+                        )
+                    : null,
+                icon: const Icon(Icons.share_outlined),
+              );
+            },
+          ),
+        ],
       ),
       body: BlocBuilder<InstallmentsCubit, InstallmentsState>(
         buildWhen: (previous, current) =>

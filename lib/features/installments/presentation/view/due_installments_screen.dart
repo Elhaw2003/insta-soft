@@ -8,6 +8,7 @@ import 'package:insta_soft_app/core/utilities/app_colors.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/installments/data/models/due_installments_response_model.dart';
 import 'package:insta_soft_app/features/installments/presentation/cubit/installments_cubit.dart';
+import 'package:insta_soft_app/features/installments/presentation/view/helpers/installments_report_share_helper.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/widgets/due_installment_card.dart';
 import 'package:insta_soft_app/features/installments/presentation/view/widgets/due_installments_summary.dart';
 
@@ -61,6 +62,30 @@ class _DueInstallmentsScreenState extends State<DueInstallmentsScreen> {
             fontSize: AppFontSize.xl,
           ),
         ),
+        actions: [
+          BlocBuilder<InstallmentsCubit, InstallmentsState>(
+            buildWhen: (previous, current) =>
+                current is DueInstallmentsLoading ||
+                current is DueInstallmentsSuccess ||
+                current is DueInstallmentsEmpty ||
+                current is DueInstallmentsFailure ||
+                current is InstallmentsInitial,
+            builder: (context, state) {
+              final success = state is DueInstallmentsSuccess ? state : null;
+              final canShare = success != null && success.installments.isNotEmpty;
+              return IconButton(
+                tooltip: AppStrings.share,
+                onPressed: canShare
+                    ? () => InstallmentsReportShareHelper.shareDueInstallments(
+                          context: context,
+                          state: success,
+                        )
+                    : null,
+                icon: const Icon(Icons.share_outlined),
+              );
+            },
+          ),
+        ],
       ),
       body: BlocBuilder<InstallmentsCubit, InstallmentsState>(
         buildWhen: (previous, current) =>
