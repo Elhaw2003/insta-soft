@@ -1,69 +1,69 @@
-# Insta Soft — انستا سوفت
+# Insta Soft
 
-تطبيق موبايل لإدارة التقارير التجارية والمالية لمنشآت التجزئة والخدمات، مبني بـ **Flutter** ويدعم الواجهة بالكامل بالعربية (**RTL**).
+A Flutter mobile app for commercial and financial reporting for retail and service businesses. The UI is fully localized in Arabic with **RTL** layout support.
 
-يخدم نشاطات مثل المطاعم، الكافيهات، السوبر ماركت، الصيدليات، ومحلات التجزئة — مع متابعة المبيعات، المشتريات، المخازن، الحسابات، العملاء، الموردين، والأقساط.
+It targets restaurants, cafés, supermarkets, pharmacies, and retail stores — covering sales, purchases, warehouses, accounting, customers, suppliers, and installments.
 
 ---
 
-## فكرة التطبيق
+## App Overview
 
-**Insta Soft** واجهة موبايل لعرض ومتابعة تقارير نظام Insta Soft Systems. بعد تسجيل الدخول، يختار المستخدم مجموعة تقارير (عملاء، موردين، مبيعات، …) ثم يفتح التقارير التفصيلية، مع إمكانية:
+**Insta Soft** is the mobile client for viewing and following up on Insta Soft Systems reports. After login, the user picks a report group (customers, suppliers, sales, …), opens detailed reports, and can:
 
-- البحث والفلترة حسب الفترة أو الاسم/الكود
-- عرض الأرصدة والإحصائيات والملفات التفصيلية
-- مشاركة التقارير عبر **واتساب** أو حفظها كـ **PDF**
+- Search and filter by period, name, or code
+- View balances, statistics, and detailed profiles
+- Share reports via **WhatsApp** or save them as **PDF**
 
 <p align="center">
-  <img src="docs/screenshots/03-login.png" width="220" alt="تسجيل الدخول" />
-  <img src="docs/screenshots/06-home.png" width="220" alt="الشاشة الرئيسية" />
-  <img src="docs/screenshots/05-public-services.png" width="220" alt="الخدمات العامة" />
+  <img src="docs/screenshots/03-login.png" width="220" alt="Login" />
+  <img src="docs/screenshots/06-home.png" width="220" alt="Home" />
+  <img src="docs/screenshots/05-public-services.png" width="220" alt="Public services" />
 </p>
 
 ---
 
-## الوحدات الرئيسية (Features)
+## Main Features
 
-| الوحدة | الوظيفة |
-|--------|---------|
-| **Auth** | تسجيل الدخول، حفظ الجلسة بشكل آمن |
-| **Home** | مجموعات التقارير والبحث بينها |
-| **Customers** | أرصدة العملاء، ملف العميل، المشاركة |
-| **Suppliers** | أرصدة الموردين |
-| **Sales** | فواتير، صافي مبيعات، مرتجعات، حركة أصناف، جلسات |
-| **Purchases** | تقارير المشتريات والمرتجعات |
-| **Stores** | المخزون، الحركة، أرصدة المخازن، تقارير الأصناف |
-| **Accounts** | ميزان المراجعة، القيود، الضرائب |
-| **Installments** | العقود، المستحق/المتأخر، الأرباح، الضامنين |
+| Feature | Description |
+|---------|-------------|
+| **Auth** | Login and secure session storage |
+| **Home** | Report groups with search |
+| **Customers** | Customer balances, profile, and sharing |
+| **Suppliers** | Supplier balances |
+| **Sales** | Invoices, net sales, returns, item movement, sessions |
+| **Purchases** | Purchase and return reports |
+| **Stores** | Inventory, movement, warehouse balances, item reports |
+| **Accounts** | Trial balance, journal entries, tax |
+| **Installments** | Contracts, due/overdue, profits, guarantors |
 
 <p align="center">
-  <img src="docs/screenshots/01-customer-balances-share.png" width="220" alt="أرصدة العملاء ومشاركة التقرير" />
-  <img src="docs/screenshots/02-customer-profile.png" width="220" alt="ملف العميل" />
-  <img src="docs/screenshots/08-whatsapp-picker.png" width="220" alt="اختيار رقم واتساب" />
+  <img src="docs/screenshots/01-customer-balances-share.png" width="220" alt="Customer balances and report sharing" />
+  <img src="docs/screenshots/02-customer-profile.png" width="220" alt="Customer profile" />
+  <img src="docs/screenshots/08-whatsapp-picker.png" width="220" alt="WhatsApp number picker" />
 </p>
 
 <p align="center">
-  <img src="docs/screenshots/04-installment-profit.png" width="220" alt="تقرير الأرباح" />
-  <img src="docs/screenshots/07-guarantor-details.png" width="220" alt="تفاصيل الضامن" />
+  <img src="docs/screenshots/04-installment-profit.png" width="220" alt="Profit report" />
+  <img src="docs/screenshots/07-guarantor-details.png" width="220" alt="Guarantor details" />
 </p>
 
 ---
 
-## المعمارية (Architecture)
+## Architecture
 
-المشروع منظم **Feature-based** مع طبقات واضحة داخل كل ميزة:
+The project is **feature-based**, with clear layers inside each feature:
 
 ```
 lib/
 ├── main.dart / app.dart
-├── core/                         # مشترك لكل التطبيق
+├── core/                         # Shared across the app
 │   ├── di.dart                   # GetIt (Dependency Injection)
 │   ├── networking/               # Dio, ApiConsumer, Interceptor, EndPoints
 │   ├── errors/                   # Exceptions, Failure, ErrorModel
 │   ├── routing/                  # GoRouter
 │   ├── theme/ / utilities/
-│   ├── helper/                   # Secure storage, validation
-│   └── shared_widgets/           # أزرار، حقول، شيت المشاركة، …
+│   ├── helper/                   # Secure storage, SharedPreferences, validation
+│   └── shared_widgets/           # Buttons, fields, share bottom sheet, …
 └── features/
     ├── auth/
     ├── home/
@@ -82,7 +82,7 @@ lib/
              └── view/            # Screens + widgets
 ```
 
-### تدفق البيانات
+### Data Flow
 
 ```text
 UI (Screen / Widget)
@@ -100,50 +100,51 @@ UI (Screen / Widget)
       Backend API
 ```
 
-### مبادئ التصميم
+### Design Principles
 
-1. **فصل الطبقات** — الـ UI لا ينادي الـ API مباشرة؛ يمر عبر Cubit → Repo.
-2. **Dependency Injection** — التسجيل في `lib/core/di.dart` عبر `GetIt` (`sl`).
-3. **أخطاء موحّدة** — تحويل استجابة Dio إلى `Failure` / رسائل من السيرفر كما هي.
-4. **RTL افتراضي** — `Directionality` في `App` لكل الشاشات.
-5. **مشاركة تقارير مشتركة** — `ReportShareBottomSheet` + helpers لكل موديول (واتساب / PDF).
-
----
-
-## التقنيات المستخدمة
-
-| التقنية | الاستخدام |
-|---------|-----------|
-| Flutter + Dart | الواجهة والمنطق |
-| flutter_bloc | إدارة الحالة (Cubit) |
-| get_it | حقن الاعتماديات |
-| dio | الشبكة |
-| go_router | التنقل |
-| dartz | `Either` للنتائج/الأخطاء |
-| flutter_secure_storage | توكن الجلسة |
-| flutter_screenutil | تجاوب الشاشات |
-| pdf + printing | تصدير التقارير PDF |
-| url_launcher | فتح واتساب |
-| json_serializable | نماذج الـ API |
-| shimmer / fl_chart | تحميل وتصورات |
+1. **Layer separation** — UI never calls the API directly; flow is Cubit → Repo.
+2. **Dependency Injection** — registered in `lib/core/di.dart` via `GetIt` (`sl`).
+3. **Unified errors** — Dio responses map to `Failure` / server messages as returned.
+4. **RTL by default** — `Directionality` in `App` for all screens.
+5. **Shared report sharing** — `ReportShareBottomSheet` + per-module helpers (WhatsApp / PDF).
 
 ---
 
-## التشغيل
+## Tech Stack
 
-### المتطلبات
+| Package | Usage |
+|---------|--------|
+| Flutter + Dart | UI and app logic |
+| flutter_bloc | State management (Cubit) |
+| get_it | Dependency injection |
+| dio | Networking |
+| go_router | Navigation |
+| dartz | `Either` for success/failure |
+| flutter_secure_storage | Session token |
+| shared_preferences | Local data cache |
+| flutter_screenutil | Responsive UI |
+| pdf + printing | PDF report export |
+| url_launcher | Open WhatsApp |
+| json_serializable | API models |
+| shimmer / fl_chart | Loading and charts |
 
-- Flutter SDK (متوافق مع `sdk: ^3.12.1` في `pubspec.yaml`)
-- اتصال بجهاز أو محاكي Android / iOS
+---
 
-### الأوامر
+## Getting Started
+
+### Requirements
+
+- Flutter SDK (compatible with `sdk: ^3.12.1` in `pubspec.yaml`)
+- Android / iOS device or emulator
+
+### Commands
 
 ```bash
 flutter pub get
 flutter run
 ```
 
-لتوليد ملفات الـ models بعد تعديل الـ JSON annotations:
+Generate model files after changing JSON annotations:
 
 ```bash
 dart run build_runner build --delete-conflicting-outputs
@@ -151,18 +152,18 @@ dart run build_runner build --delete-conflicting-outputs
 
 ---
 
-## لقطات الشاشة
+## Screenshots
 
-| الشاشة | الملف |
-|--------|-------|
-| تسجيل الدخول | [`docs/screenshots/03-login.png`](docs/screenshots/03-login.png) |
-| الرئيسية | [`docs/screenshots/06-home.png`](docs/screenshots/06-home.png) |
-| الخدمات العامة | [`docs/screenshots/05-public-services.png`](docs/screenshots/05-public-services.png) |
-| أرصدة العملاء + مشاركة | [`docs/screenshots/01-customer-balances-share.png`](docs/screenshots/01-customer-balances-share.png) |
-| اختيار رقم واتساب | [`docs/screenshots/08-whatsapp-picker.png`](docs/screenshots/08-whatsapp-picker.png) |
-| ملف العميل | [`docs/screenshots/02-customer-profile.png`](docs/screenshots/02-customer-profile.png) |
-| تقرير الأرباح | [`docs/screenshots/04-installment-profit.png`](docs/screenshots/04-installment-profit.png) |
-| تفاصيل الضامن | [`docs/screenshots/07-guarantor-details.png`](docs/screenshots/07-guarantor-details.png) |
+| Screen | File |
+|--------|------|
+| Login | [`docs/screenshots/03-login.png`](docs/screenshots/03-login.png) |
+| Home | [`docs/screenshots/06-home.png`](docs/screenshots/06-home.png) |
+| Public services | [`docs/screenshots/05-public-services.png`](docs/screenshots/05-public-services.png) |
+| Customer balances + share | [`docs/screenshots/01-customer-balances-share.png`](docs/screenshots/01-customer-balances-share.png) |
+| WhatsApp number picker | [`docs/screenshots/08-whatsapp-picker.png`](docs/screenshots/08-whatsapp-picker.png) |
+| Customer profile | [`docs/screenshots/02-customer-profile.png`](docs/screenshots/02-customer-profile.png) |
+| Profit report | [`docs/screenshots/04-installment-profit.png`](docs/screenshots/04-installment-profit.png) |
+| Guarantor details | [`docs/screenshots/07-guarantor-details.png`](docs/screenshots/07-guarantor-details.png) |
 
 ---
 
