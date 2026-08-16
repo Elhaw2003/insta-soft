@@ -17,6 +17,13 @@ class SharedPrefsCaching {
     return _prefs.remove(key);
   }
 
+  Future<void> removeByPrefix(String prefix) async {
+    final keys = _prefs.getKeys().where((key) => key.startsWith(prefix));
+    for (final key in keys) {
+      await _prefs.remove(key);
+    }
+  }
+
   Future<bool> clear() {
     return _prefs.clear();
   }

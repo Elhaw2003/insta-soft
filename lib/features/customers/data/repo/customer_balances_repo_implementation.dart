@@ -442,13 +442,14 @@ class CustomerBalancesRepoImplementation implements CustomerBalancesRepo {
     String? dateFrom,
     String? dateTo,
   }) async {
-    try {
-      final hasCustomDates =
-          dateFrom != null &&
-          dateFrom.isNotEmpty &&
-          dateTo != null &&
-          dateTo.isNotEmpty;
+    final hasCustomDates =
+        dateFrom != null &&
+        dateFrom.isNotEmpty &&
+        dateTo != null &&
+        dateTo.isNotEmpty;
+    final shouldCache = !hasCustomDates && period == 4;
 
+    try {
       final response = await apiConsumer.get(
         EndPoints.customerStatistics(code),
         queryParameters: {
@@ -470,14 +471,36 @@ class CustomerBalancesRepoImplementation implements CustomerBalancesRepo {
         throw ServerException(AppStrings.invalidCustomerStatisticsResponse);
       }
 
-      return Right(
-        CustomerStatisticsModel.fromJson(Map<String, dynamic>.from(data)),
+      final model = CustomerStatisticsModel.fromJson(
+        Map<String, dynamic>.from(data),
       );
+
+      if (shouldCache) {
+        await localDataSource.cacheCustomerStatistics(
+          code: code,
+          response: model,
+        );
+      }
+
+      return Right(model);
     } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedCustomerStatistics(code);
+        if (cached != null) return Right(cached);
+      }
       return Left(mapExceptionToFailure(exception));
     } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedCustomerStatistics(code);
+        if (cached != null) return Right(cached);
+      }
       return Left(UnexpectedFailure(error.toString()));
     }
+  }
+
+  @override
+  CustomerStatisticsModel? getCachedCustomerStatistics(String code) {
+    return localDataSource.getCachedCustomerStatistics(code);
   }
 
   @override

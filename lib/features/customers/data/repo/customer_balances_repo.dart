@@ -125,4 +125,6 @@ abstract class CustomerBalancesRepo {
     String? dateFrom,
     String? dateTo,
   });
+
+  CustomerStatisticsModel? getCachedCustomerStatistics(String code);
 }

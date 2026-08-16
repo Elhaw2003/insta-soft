@@ -105,18 +105,34 @@ class _CustomerDetailsScreenState extends State<CustomerDetailsScreen> {
     }
 
     if (state is CustomerStatisticsEmpty) {
-      return const _MessageView(message: AppStrings.noCustomerStatistics);
+      return RefreshIndicator(
+        color: AppColors.primary,
+        onRefresh: () =>
+            context.read<CustomerBalancesCubit>().retryCustomerStatistics(),
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            SizedBox(height: MediaQuery.sizeOf(context).height * 0.25),
+            const _MessageView(message: AppStrings.noCustomerStatistics),
+          ],
+        ),
+      );
     }
 
     if (state is CustomerStatisticsSuccess) {
-      return AnimatedSwitcher(
-        duration: AppDurations.normal,
-        child: _StatisticsDashboard(
-          key: ValueKey(
-            '${state.period}_${state.dateFrom}_${state.dateTo}',
+      return RefreshIndicator(
+        color: AppColors.primary,
+        onRefresh: () =>
+            context.read<CustomerBalancesCubit>().retryCustomerStatistics(),
+        child: AnimatedSwitcher(
+          duration: AppDurations.normal,
+          child: _StatisticsDashboard(
+            key: ValueKey(
+              '${state.period}_${state.dateFrom}_${state.dateTo}',
+            ),
+            state: state,
+            customerCode: widget.customerCode,
           ),
-          state: state,
-          customerCode: widget.customerCode,
         ),
       );
     }
@@ -141,6 +157,7 @@ class _StatisticsDashboard extends StatelessWidget {
     final trends = statistics.trends;
 
     return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
       padding: EdgeInsets.all(AppSpacing.lg),
       children: [
         CustomerSummaryCardWidget(customer: statistics.customer),

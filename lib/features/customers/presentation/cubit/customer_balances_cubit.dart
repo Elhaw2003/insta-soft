@@ -427,12 +427,15 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
     _isLoadingMore = false;
   }
 
-  Future<void> loadCustomerStatistics({required String code}) async {
+  Future<void> loadCustomerStatistics({
+    required String code,
+    bool forceRefresh = false,
+  }) async {
     _statisticsCode = code;
     _statisticsPeriod = defaultPeriod;
     _statisticsDateFrom = null;
     _statisticsDateTo = null;
-    await _fetchStatistics();
+    await _fetchStatistics(forceRefresh: forceRefresh);
   }
 
   Future<void> changeStatisticsPeriod(int period) async {
@@ -451,7 +454,8 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
     await _fetchStatistics();
   }
 
-  Future<void> retryCustomerStatistics() => _fetchStatistics();
+  Future<void> retryCustomerStatistics() =>
+      _fetchStatistics(forceRefresh: true);
 
   Future<void> _loadInitial({bool forceRefresh = false}) async {
     _currentPage = 1;
@@ -658,17 +662,34 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
     await _fetchLifecyclePage(page: 1, append: false);
   }
 
-  Future<void> _fetchStatistics() async {
+  Future<void> _fetchStatistics({bool forceRefresh = false}) async {
     final code = _statisticsCode;
     if (code == null || code.isEmpty) return;
-
-    emit(const CustomerStatisticsLoading());
 
     final hasCustomDates =
         _statisticsDateFrom != null &&
         _statisticsDateFrom!.isNotEmpty &&
         _statisticsDateTo != null &&
         _statisticsDateTo!.isNotEmpty;
+    final canUseCache =
+        !hasCustomDates && _statisticsPeriod == defaultPeriod;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedCustomerStatistics(code);
+      if (cached != null) {
+        emit(
+          CustomerStatisticsSuccess(
+            statistics: cached,
+            period: _statisticsPeriod,
+            dateFrom: null,
+            dateTo: null,
+          ),
+        );
+        return;
+      }
+    }
+
+    emit(const CustomerStatisticsLoading());
 
     final result = await _repo.getCustomerStatistics(
       code: code,

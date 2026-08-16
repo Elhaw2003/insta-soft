@@ -5,6 +5,7 @@ import 'package:insta_soft_app/core/helper/cache/shared_prefs_keys.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_balances_response_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_earnings_response_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_stagnant_response_model.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_statistics_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_trial_balance_response_model.dart';
 
 class CustomerBalancesLocalDataSource {
@@ -130,6 +131,33 @@ class CustomerBalancesLocalDataSource {
     }
   }
 
+  Future<void> cacheCustomerStatistics({
+    required String code,
+    required CustomerStatisticsModel response,
+  }) {
+    return _sharedPrefs.setString(
+      key: SharedPrefsKeys.customerStatistics(code),
+      value: jsonEncode(response.toJson()),
+    );
+  }
+
+  CustomerStatisticsModel? getCachedCustomerStatistics(String code) {
+    final jsonString = _sharedPrefs.getString(
+      key: SharedPrefsKeys.customerStatistics(code),
+    );
+    if (jsonString == null || jsonString.isEmpty) return null;
+
+    try {
+      final decoded = jsonDecode(jsonString);
+      if (decoded is! Map) return null;
+      return CustomerStatisticsModel.fromJson(
+        Map<String, dynamic>.from(decoded),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<void> clearCustomerBalancesCache() async {
     await _sharedPrefs.remove(key: SharedPrefsKeys.customerBalances);
     await _sharedPrefs.remove(key: SharedPrefsKeys.customerDebtors);
@@ -138,6 +166,7 @@ class CustomerBalancesLocalDataSource {
     await _sharedPrefs.remove(key: SharedPrefsKeys.customerEarnings);
     await _sharedPrefs.remove(key: SharedPrefsKeys.customerStagnant);
     await _sharedPrefs.remove(key: SharedPrefsKeys.customerTrialBalance);
+    await _sharedPrefs.removeByPrefix(SharedPrefsKeys.customerStatisticsPrefix);
   }
 
   Future<void> _cacheBalances(
