@@ -46,46 +46,35 @@ class DioExceptionHandler {
     final statusCode = e.response?.statusCode ?? 0;
 
     final errorModel = parseErrorResponse(e.response?.data, statusCode);
+    final message = errorModel.errorMessage;
 
     switch (statusCode) {
       case 400:
+      case 409:
+      case 422:
         throw ValidationException(
-          errorModel.message,
+          message,
           errorModel.code,
           errorModel.fieldErrors,
         );
 
       case 401:
         throw AuthException(
-          _authErrorMessage(errorModel),
+          message,
           errorModel.code,
           errorModel.fieldErrors,
         );
 
       case 403:
         throw PermissionException(
-          errorModel.message,
+          message,
           errorModel.code,
           errorModel.fieldErrors,
         );
 
       case 404:
         throw NotFoundException(
-          _notFoundErrorMessage(errorModel),
-          errorModel.code,
-          errorModel.fieldErrors,
-        );
-
-      case 409:
-        throw ValidationException(
-          errorModel.message,
-          errorModel.code,
-          errorModel.fieldErrors,
-        );
-
-      case 422:
-        throw ValidationException(
-          _validationErrorMessage(errorModel),
+          message,
           errorModel.code,
           errorModel.fieldErrors,
         );
@@ -95,14 +84,14 @@ class DioExceptionHandler {
       case 503:
       case 504:
         throw ServerException(
-          errorModel.message,
+          message,
           errorModel.code,
           errorModel.fieldErrors,
         );
 
       default:
         throw ServerException(
-          errorModel.message,
+          message,
           errorModel.code,
           errorModel.fieldErrors,
         );
@@ -139,35 +128,7 @@ ErrorModel parseErrorResponse(dynamic data, int statusCode) {
   );
 }
 
-String _authErrorMessage(ErrorModel errorModel) {
-  switch (errorModel.code) {
-    case 'INVALID_CREDENTIALS':
-      return AppStrings.invalidCredentials;
-    case 'UNAUTHENTICATED':
-      return AppStrings.unauthorized;
-    default:
-      return AppStrings.unauthorized;
-  }
-}
-
-String _validationErrorMessage(ErrorModel errorModel) {
-  if (errorModel.fieldErrors.containsKey('q')) {
-    return AppStrings.searchQueryTooLong;
-  }
-  return errorModel.errorMessage;
-}
-
-String _notFoundErrorMessage(ErrorModel errorModel) {
-  final message = errorModel.message.toLowerCase();
-  if (message.contains('customer') ||
-      message.contains('عميل') ||
-      errorModel.code == 'NOT_FOUND') {
-    return AppStrings.customerNotFound;
-  }
-  return AppStrings.customerNotFound;
-}
-
-/// Default Messages
+/// Fallback only when the backend returns an empty/missing body.
 String getDefaultErrorMessage(int statusCode) {
   switch (statusCode) {
     case 400:
