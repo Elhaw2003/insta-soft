@@ -38,6 +38,7 @@ class SupplierBalancesCubit extends Cubit<SupplierBalancesState> {
   int _currentPage = 1;
   int _lastPage = 1;
   bool _isLoadingMore = false;
+  bool _preferCache = false;
   final List<SupplierBalanceModel> _suppliers = [];
   SupplierBalancesTotalsModel? _totals;
   _SupplierListRequest? _activeListRequest;
@@ -82,24 +83,28 @@ class SupplierBalancesCubit extends Cubit<SupplierBalancesState> {
   final List<SupplierLifecycleSummaryRow> _lifecycleSummaryRows = [];
   final List<SupplierLifecycleDetailedRow> _lifecycleDetailedRows = [];
 
-  Future<void> loadSupplierBalances() {
+  Future<void> loadSupplierBalances({bool forceRefresh = false}) {
     _activeListRequest = _repo.getSupplierBalances;
-    return _loadInitial();
+    _preferCache = true;
+    return _loadInitial(forceRefresh: forceRefresh);
   }
 
-  Future<void> loadSupplierDebtors() {
+  Future<void> loadSupplierDebtors({bool forceRefresh = false}) {
     _activeListRequest = _repo.getSupplierDebtors;
-    return _loadInitial();
+    _preferCache = false;
+    return _loadInitial(forceRefresh: forceRefresh);
   }
 
-  Future<void> loadSupplierCreditors() {
+  Future<void> loadSupplierCreditors({bool forceRefresh = false}) {
     _activeListRequest = _repo.getSupplierCreditors;
-    return _loadInitial();
+    _preferCache = false;
+    return _loadInitial(forceRefresh: forceRefresh);
   }
 
-  Future<void> loadSupplierOverCredit() {
+  Future<void> loadSupplierOverCredit({bool forceRefresh = false}) {
     _activeListRequest = _repo.getSupplierOverCredit;
-    return _loadInitial();
+    _preferCache = false;
+    return _loadInitial(forceRefresh: forceRefresh);
   }
 
   Future<void> loadSupplierTrialBalance() async {
@@ -312,9 +317,36 @@ class SupplierBalancesCubit extends Cubit<SupplierBalancesState> {
     _isLoadingMore = false;
   }
 
-  Future<void> _loadInitial() async {
+  Future<void> _loadInitial({bool forceRefresh = false}) async {
     _currentPage = 1;
     _suppliers.clear();
+
+    final hasSearchQuery = _query.trim().isNotEmpty;
+    if (!forceRefresh && _preferCache && !hasSearchQuery) {
+      final cached = _repo.getCachedSupplierBalances();
+      if (cached != null) {
+        _currentPage = cached.meta.currentPage;
+        _lastPage = cached.meta.lastPage;
+        _totals = cached.totals;
+        _suppliers.addAll(cached.data);
+
+        if (_suppliers.isEmpty) {
+          emit(const SupplierBalancesEmpty());
+          return;
+        }
+
+        emit(
+          SupplierBalancesSuccess(
+            suppliers: List.unmodifiable(_suppliers),
+            totals: _totals,
+            hasReachedMax: _currentPage >= _lastPage,
+            isLoadingMore: false,
+          ),
+        );
+        return;
+      }
+    }
+
     emit(const SupplierBalancesLoading());
     await _fetchPage(page: 1, append: false);
   }

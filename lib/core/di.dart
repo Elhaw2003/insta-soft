@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:get_it/get_it.dart';
 import 'package:insta_soft_app/core/helper/cache/secure_storage_caching.dart';
+import 'package:insta_soft_app/core/helper/cache/shared_prefs_caching.dart';
 import 'package:insta_soft_app/core/networking/api_consumer.dart';
 import 'package:insta_soft_app/core/networking/api_interceptor.dart';
 import 'package:insta_soft_app/core/networking/dio_consumer.dart';
@@ -14,6 +15,7 @@ import 'package:insta_soft_app/features/accounts/presentation/cubit/accounts_cub
 import 'package:insta_soft_app/features/auth/data/repo/auth_repo.dart';
 import 'package:insta_soft_app/features/auth/data/repo/auth_repo_implementation.dart';
 import 'package:insta_soft_app/features/auth/presentation/cubit/auth_cubit.dart';
+import 'package:insta_soft_app/features/customers/data/local/customer_balances_local_data_source.dart';
 import 'package:insta_soft_app/features/customers/data/repo/customer_balances_repo.dart';
 import 'package:insta_soft_app/features/customers/data/repo/customer_balances_repo_implementation.dart';
 import 'package:insta_soft_app/features/customers/presentation/cubit/customer_balances_cubit.dart';
@@ -32,10 +34,12 @@ import 'package:insta_soft_app/features/sales/presentation/cubit/sales_cubit.dar
 import 'package:insta_soft_app/features/stores/data/repo/stores_repo.dart';
 import 'package:insta_soft_app/features/stores/data/repo/stores_repo_implementation.dart';
 import 'package:insta_soft_app/features/stores/presentation/cubit/stores_cubit.dart';
+import 'package:insta_soft_app/features/suppliers/data/local/supplier_balances_local_data_source.dart';
 import 'package:insta_soft_app/features/suppliers/data/repo/supplier_balances_repo.dart';
 import 'package:insta_soft_app/features/suppliers/data/repo/supplier_balances_repo_implementation.dart';
 import 'package:insta_soft_app/features/suppliers/presentation/cubit/supplier_balances_cubit.dart';
 import 'package:internet_connection_checker_plus/internet_connection_checker_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 final sl = GetIt.instance;
 
@@ -46,6 +50,17 @@ Future<void> initiateGetIt() async {
   );
   sl.registerLazySingleton<SecureStorageCaching>(
     () => SecureStorageCaching(sl()),
+  );
+  final sharedPreferences = await SharedPreferences.getInstance();
+  sl.registerLazySingleton<SharedPreferences>(() => sharedPreferences);
+  sl.registerLazySingleton<SharedPrefsCaching>(
+    () => SharedPrefsCaching(sl()),
+  );
+  sl.registerLazySingleton<CustomerBalancesLocalDataSource>(
+    () => CustomerBalancesLocalDataSource(sl()),
+  );
+  sl.registerLazySingleton<SupplierBalancesLocalDataSource>(
+    () => SupplierBalancesLocalDataSource(sl()),
   );
 
   // Network check
@@ -61,16 +76,27 @@ Future<void> initiateGetIt() async {
 
   // Repositories
   sl.registerLazySingleton<AuthRepo>(
-    () => AuthRepoImplementation(apiConsumer: sl(), secureStorageCaching: sl()),
+    () => AuthRepoImplementation(
+      apiConsumer: sl(),
+      secureStorageCaching: sl(),
+      customerBalancesLocalDataSource: sl(),
+      supplierBalancesLocalDataSource: sl(),
+    ),
   );
   sl.registerLazySingleton<HomeRepo>(
     () => HomeRepoImplementation(apiConsumer: sl()),
   );
   sl.registerLazySingleton<CustomerBalancesRepo>(
-    () => CustomerBalancesRepoImplementation(apiConsumer: sl()),
+    () => CustomerBalancesRepoImplementation(
+      apiConsumer: sl(),
+      localDataSource: sl(),
+    ),
   );
   sl.registerLazySingleton<SupplierBalancesRepo>(
-    () => SupplierBalancesRepoImplementation(apiConsumer: sl()),
+    () => SupplierBalancesRepoImplementation(
+      apiConsumer: sl(),
+      localDataSource: sl(),
+    ),
   );
   sl.registerLazySingleton<SalesRepo>(
     () => SalesRepoImplementation(apiConsumer: sl()),

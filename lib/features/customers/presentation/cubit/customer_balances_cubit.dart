@@ -41,6 +41,7 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
   int _currentPage = 1;
   int _lastPage = 1;
   bool _isLoadingMore = false;
+  CustomerBalancesResponseModel? Function()? _cachedListGetter;
   final List<CustomerBalanceModel> _customers = [];
   CustomerBalancesTotalsModel? _totals;
   _CustomerListRequest? _activeListRequest;
@@ -106,32 +107,36 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
   final List<CustomerLifecycleSummaryRow> _lifecycleSummaryRows = [];
   final List<CustomerLifecycleDetailedRow> _lifecycleDetailedRows = [];
 
-  Future<void> loadCustomerBalances() {
+  Future<void> loadCustomerBalances({bool forceRefresh = false}) {
     _activeListRequest = _repo.getCustomerBalances;
-    return _loadInitial();
+    _cachedListGetter = _repo.getCachedCustomerBalances;
+    return _loadInitial(forceRefresh: forceRefresh);
   }
 
-  Future<void> loadCustomerDebtors() {
+  Future<void> loadCustomerDebtors({bool forceRefresh = false}) {
     _activeListRequest = _repo.getCustomerDebtors;
-    return _loadInitial();
+    _cachedListGetter = _repo.getCachedCustomerDebtors;
+    return _loadInitial(forceRefresh: forceRefresh);
   }
 
-  Future<void> loadCustomerCreditors() {
+  Future<void> loadCustomerCreditors({bool forceRefresh = false}) {
     _activeListRequest = _repo.getCustomerCreditors;
-    return _loadInitial();
+    _cachedListGetter = _repo.getCachedCustomerCreditors;
+    return _loadInitial(forceRefresh: forceRefresh);
   }
 
-  Future<void> loadCustomerOverCredit() {
+  Future<void> loadCustomerOverCredit({bool forceRefresh = false}) {
     _activeListRequest = _repo.getCustomerOverCredit;
-    return _loadInitial();
+    _cachedListGetter = _repo.getCachedCustomerOverCredit;
+    return _loadInitial(forceRefresh: forceRefresh);
   }
 
-  Future<void> loadCustomerEarnings() async {
+  Future<void> loadCustomerEarnings({bool forceRefresh = false}) async {
     _earningsPeriod = defaultPeriod;
     _earningsDateFrom = null;
     _earningsDateTo = null;
     _earningsSort = defaultEarningsSort;
-    await _loadEarningsInitial();
+    await _loadEarningsInitial(forceRefresh: forceRefresh);
   }
 
   Future<void> changeEarningsPeriod(int period) async {
@@ -156,7 +161,8 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
     await _loadEarningsInitial();
   }
 
-  Future<void> retryCustomerEarnings() => _loadEarningsInitial();
+  Future<void> retryCustomerEarnings() =>
+      _loadEarningsInitial(forceRefresh: true);
 
   Future<void> loadMoreEarnings() async {
     if (_isLoadingMoreEarnings) return;
@@ -445,16 +451,89 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
 
   Future<void> retryCustomerStatistics() => _fetchStatistics();
 
-  Future<void> _loadInitial() async {
+  Future<void> _loadInitial({bool forceRefresh = false}) async {
     _currentPage = 1;
     _customers.clear();
+
+    final hasSearchQuery = _query.trim().isNotEmpty;
+    final cachedGetter = _cachedListGetter;
+    if (!forceRefresh && cachedGetter != null && !hasSearchQuery) {
+      final cached = cachedGetter();
+      if (cached != null) {
+        _currentPage = cached.meta.currentPage;
+        _lastPage = cached.meta.lastPage;
+        _totals = cached.totals;
+        _customers.addAll(cached.data);
+
+        if (_customers.isEmpty) {
+          emit(const CustomerBalancesEmpty());
+          return;
+        }
+
+        emit(
+          CustomerBalancesSuccess(
+            customers: List.unmodifiable(_customers),
+            totals: _totals,
+            hasReachedMax: _currentPage >= _lastPage,
+            isLoadingMore: false,
+          ),
+        );
+        return;
+      }
+    }
+
     emit(const CustomerBalancesLoading());
     await _fetchPage(page: 1, append: false);
   }
 
-  Future<void> _loadEarningsInitial() async {
+  Future<void> _loadEarningsInitial({bool forceRefresh = false}) async {
     _earningsCurrentPage = 1;
     _earnings.clear();
+
+    final hasCustomDates =
+        _earningsDateFrom != null &&
+        _earningsDateFrom!.isNotEmpty &&
+        _earningsDateTo != null &&
+        _earningsDateTo!.isNotEmpty;
+    final canUseCache =
+        !hasCustomDates &&
+        _earningsPeriod == defaultPeriod &&
+        _earningsSort == defaultEarningsSort;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedCustomerEarnings();
+      if (cached != null) {
+        _earningsCurrentPage = cached.meta.currentPage;
+        _earningsLastPage = cached.meta.lastPage;
+        _earnings.addAll(cached.data);
+
+        if (_earnings.isEmpty) {
+          emit(
+            CustomerEarningsEmpty(
+              period: _earningsPeriod,
+              dateFrom: null,
+              dateTo: null,
+              sort: _earningsSort,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          CustomerEarningsSuccess(
+            earnings: List.unmodifiable(_earnings),
+            period: _earningsPeriod,
+            dateFrom: null,
+            dateTo: null,
+            sort: _earningsSort,
+            hasReachedMax: _earningsCurrentPage >= _earningsLastPage,
+            isLoadingMore: false,
+          ),
+        );
+        return;
+      }
+    }
+
     emit(const CustomerEarningsLoading());
     await _fetchEarningsPage(page: 1, append: false);
   }

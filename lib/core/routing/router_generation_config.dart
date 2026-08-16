@@ -466,7 +466,8 @@ class RouterGenerationConfig {
             create: (_) => sl<SupplierBalancesCubit>(),
             child: SupplierBalancesScreen(
               title: AppStrings.supplierBalancesTitle,
-              onLoad: (cubit) => cubit.loadSupplierBalances(),
+              onLoad: (cubit, {bool forceRefresh = false}) =>
+                  cubit.loadSupplierBalances(forceRefresh: forceRefresh),
             ),
           ),
         ),
@@ -477,7 +478,8 @@ class RouterGenerationConfig {
             create: (_) => sl<SupplierBalancesCubit>(),
             child: SupplierBalancesScreen(
               title: AppStrings.supplierDebtorsTitle,
-              onLoad: (cubit) => cubit.loadSupplierDebtors(),
+              onLoad: (cubit, {bool forceRefresh = false}) =>
+                  cubit.loadSupplierDebtors(forceRefresh: forceRefresh),
             ),
           ),
         ),
@@ -488,7 +490,8 @@ class RouterGenerationConfig {
             create: (_) => sl<SupplierBalancesCubit>(),
             child: SupplierBalancesScreen(
               title: AppStrings.supplierCreditorsTitle,
-              onLoad: (cubit) => cubit.loadSupplierCreditors(),
+              onLoad: (cubit, {bool forceRefresh = false}) =>
+                  cubit.loadSupplierCreditors(forceRefresh: forceRefresh),
             ),
           ),
         ),
@@ -499,7 +502,8 @@ class RouterGenerationConfig {
             create: (_) => sl<SupplierBalancesCubit>(),
             child: SupplierBalancesScreen(
               title: AppStrings.supplierOverCreditTitle,
-              onLoad: (cubit) => cubit.loadSupplierOverCredit(),
+              onLoad: (cubit, {bool forceRefresh = false}) =>
+                  cubit.loadSupplierOverCredit(forceRefresh: forceRefresh),
             ),
           ),
         ),
@@ -568,7 +572,8 @@ class RouterGenerationConfig {
             create: (_) => sl<CustomerBalancesCubit>(),
             child: CustomerBalancesScreen(
               title: AppStrings.customerBalancesTitle,
-              onLoad: (cubit) => cubit.loadCustomerBalances(),
+              onLoad: (cubit, {bool forceRefresh = false}) =>
+                  cubit.loadCustomerBalances(forceRefresh: forceRefresh),
             ),
           ),
         ),
@@ -579,7 +584,8 @@ class RouterGenerationConfig {
             create: (_) => sl<CustomerBalancesCubit>(),
             child: CustomerBalancesScreen(
               title: AppStrings.customerDebtorsTitle,
-              onLoad: (cubit) => cubit.loadCustomerDebtors(),
+              onLoad: (cubit, {bool forceRefresh = false}) =>
+                  cubit.loadCustomerDebtors(forceRefresh: forceRefresh),
             ),
           ),
         ),
@@ -590,7 +596,8 @@ class RouterGenerationConfig {
             create: (_) => sl<CustomerBalancesCubit>(),
             child: CustomerBalancesScreen(
               title: AppStrings.customerCreditorsTitle,
-              onLoad: (cubit) => cubit.loadCustomerCreditors(),
+              onLoad: (cubit, {bool forceRefresh = false}) =>
+                  cubit.loadCustomerCreditors(forceRefresh: forceRefresh),
             ),
           ),
         ),
@@ -601,7 +608,8 @@ class RouterGenerationConfig {
             create: (_) => sl<CustomerBalancesCubit>(),
             child: CustomerBalancesScreen(
               title: AppStrings.customerOverCreditTitle,
-              onLoad: (cubit) => cubit.loadCustomerOverCredit(),
+              onLoad: (cubit, {bool forceRefresh = false}) =>
+                  cubit.loadCustomerOverCredit(forceRefresh: forceRefresh),
             ),
           ),
         ),

@@ -13,26 +13,71 @@ import 'package:insta_soft_app/features/customers/data/models/customer_lifecycle
 import 'package:insta_soft_app/features/customers/data/models/customer_lifecycle_response_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_stagnant_response_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_statistics_model.dart';
+import 'package:insta_soft_app/features/customers/data/local/customer_balances_local_data_source.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_trial_balance_response_model.dart';
 import 'package:insta_soft_app/features/customers/data/repo/customer_balances_repo.dart';
 
 class CustomerBalancesRepoImplementation implements CustomerBalancesRepo {
-  CustomerBalancesRepoImplementation({required this.apiConsumer});
+  CustomerBalancesRepoImplementation({
+    required this.apiConsumer,
+    required this.localDataSource,
+  });
 
   final ApiConsumer apiConsumer;
+  final CustomerBalancesLocalDataSource localDataSource;
 
   @override
   Future<Either<Failure, CustomerBalancesResponseModel>> getCustomerBalances({
     String? query,
     int page = 1,
     int perPage = 25,
-  }) {
-    return _getCustomerList(
-      endpoint: EndPoints.customerBalances,
-      query: query,
-      page: page,
-      perPage: perPage,
-    );
+  }) async {
+    final trimmedQuery = query?.trim();
+    final shouldCache =
+        page == 1 && (trimmedQuery == null || trimmedQuery.isEmpty);
+
+    try {
+      final response = await apiConsumer.get(
+        EndPoints.customerBalances,
+        queryParameters: {
+          'page': page,
+          'per_page': perPage,
+          if (trimmedQuery != null && trimmedQuery.isNotEmpty)
+            'q': trimmedQuery,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidCustomerBalancesResponse);
+      }
+
+      final model = CustomerBalancesResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
+      );
+
+      if (shouldCache) {
+        await localDataSource.cacheCustomerBalances(model);
+      }
+
+      return Right(model);
+    } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedCustomerBalances();
+        if (cached != null) return Right(cached);
+      }
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedCustomerBalances();
+        if (cached != null) return Right(cached);
+      }
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  CustomerBalancesResponseModel? getCachedCustomerBalances() {
+    return localDataSource.getCachedCustomerBalances();
   }
 
   @override
@@ -40,13 +85,53 @@ class CustomerBalancesRepoImplementation implements CustomerBalancesRepo {
     String? query,
     int page = 1,
     int perPage = 25,
-  }) {
-    return _getCustomerList(
-      endpoint: EndPoints.customerDebtors,
-      query: query,
-      page: page,
-      perPage: perPage,
-    );
+  }) async {
+    final trimmedQuery = query?.trim();
+    final shouldCache =
+        page == 1 && (trimmedQuery == null || trimmedQuery.isEmpty);
+
+    try {
+      final response = await apiConsumer.get(
+        EndPoints.customerDebtors,
+        queryParameters: {
+          'page': page,
+          'per_page': perPage,
+          if (trimmedQuery != null && trimmedQuery.isNotEmpty)
+            'q': trimmedQuery,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidCustomerBalancesResponse);
+      }
+
+      final model = CustomerBalancesResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
+      );
+
+      if (shouldCache) {
+        await localDataSource.cacheCustomerDebtors(model);
+      }
+
+      return Right(model);
+    } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedCustomerDebtors();
+        if (cached != null) return Right(cached);
+      }
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedCustomerDebtors();
+        if (cached != null) return Right(cached);
+      }
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  CustomerBalancesResponseModel? getCachedCustomerDebtors() {
+    return localDataSource.getCachedCustomerDebtors();
   }
 
   @override
@@ -54,13 +139,53 @@ class CustomerBalancesRepoImplementation implements CustomerBalancesRepo {
     String? query,
     int page = 1,
     int perPage = 25,
-  }) {
-    return _getCustomerList(
-      endpoint: EndPoints.customerCreditors,
-      query: query,
-      page: page,
-      perPage: perPage,
-    );
+  }) async {
+    final trimmedQuery = query?.trim();
+    final shouldCache =
+        page == 1 && (trimmedQuery == null || trimmedQuery.isEmpty);
+
+    try {
+      final response = await apiConsumer.get(
+        EndPoints.customerCreditors,
+        queryParameters: {
+          'page': page,
+          'per_page': perPage,
+          if (trimmedQuery != null && trimmedQuery.isNotEmpty)
+            'q': trimmedQuery,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidCustomerBalancesResponse);
+      }
+
+      final model = CustomerBalancesResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
+      );
+
+      if (shouldCache) {
+        await localDataSource.cacheCustomerCreditors(model);
+      }
+
+      return Right(model);
+    } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedCustomerCreditors();
+        if (cached != null) return Right(cached);
+      }
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedCustomerCreditors();
+        if (cached != null) return Right(cached);
+      }
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  CustomerBalancesResponseModel? getCachedCustomerCreditors() {
+    return localDataSource.getCachedCustomerCreditors();
   }
 
   @override
@@ -68,13 +193,53 @@ class CustomerBalancesRepoImplementation implements CustomerBalancesRepo {
     String? query,
     int page = 1,
     int perPage = 25,
-  }) {
-    return _getCustomerList(
-      endpoint: EndPoints.customerOverCredit,
-      query: query,
-      page: page,
-      perPage: perPage,
-    );
+  }) async {
+    final trimmedQuery = query?.trim();
+    final shouldCache =
+        page == 1 && (trimmedQuery == null || trimmedQuery.isEmpty);
+
+    try {
+      final response = await apiConsumer.get(
+        EndPoints.customerOverCredit,
+        queryParameters: {
+          'page': page,
+          'per_page': perPage,
+          if (trimmedQuery != null && trimmedQuery.isNotEmpty)
+            'q': trimmedQuery,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidCustomerBalancesResponse);
+      }
+
+      final model = CustomerBalancesResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
+      );
+
+      if (shouldCache) {
+        await localDataSource.cacheCustomerOverCredit(model);
+      }
+
+      return Right(model);
+    } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedCustomerOverCredit();
+        if (cached != null) return Right(cached);
+      }
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedCustomerOverCredit();
+        if (cached != null) return Right(cached);
+      }
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  CustomerBalancesResponseModel? getCachedCustomerOverCredit() {
+    return localDataSource.getCachedCustomerOverCredit();
   }
 
   @override
@@ -86,13 +251,18 @@ class CustomerBalancesRepoImplementation implements CustomerBalancesRepo {
     int page = 1,
     int perPage = 25,
   }) async {
-    try {
-      final hasCustomDates =
-          dateFrom != null &&
-          dateFrom.isNotEmpty &&
-          dateTo != null &&
-          dateTo.isNotEmpty;
+    final hasCustomDates =
+        dateFrom != null &&
+        dateFrom.isNotEmpty &&
+        dateTo != null &&
+        dateTo.isNotEmpty;
+    final shouldCache =
+        page == 1 &&
+        !hasCustomDates &&
+        period == 4 &&
+        sort == 'desc';
 
+    try {
       final response = await apiConsumer.get(
         EndPoints.customerEarnings,
         queryParameters: {
@@ -111,16 +281,33 @@ class CustomerBalancesRepoImplementation implements CustomerBalancesRepo {
         throw ServerException(AppStrings.invalidCustomerEarningsResponse);
       }
 
-      return Right(
-        CustomerEarningsResponseModel.fromJson(
-          Map<String, dynamic>.from(response),
-        ),
+      final model = CustomerEarningsResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
       );
+
+      if (shouldCache) {
+        await localDataSource.cacheCustomerEarnings(model);
+      }
+
+      return Right(model);
     } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedCustomerEarnings();
+        if (cached != null) return Right(cached);
+      }
       return Left(mapExceptionToFailure(exception));
     } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedCustomerEarnings();
+        if (cached != null) return Right(cached);
+      }
       return Left(UnexpectedFailure(error.toString()));
     }
+  }
+
+  @override
+  CustomerEarningsResponseModel? getCachedCustomerEarnings() {
+    return localDataSource.getCachedCustomerEarnings();
   }
 
   @override
@@ -441,40 +628,6 @@ class CustomerBalancesRepoImplementation implements CustomerBalancesRepo {
         CustomerLifecycleResponseModel.fromJson(
           mode: mode,
           json: Map<String, dynamic>.from(response),
-        ),
-      );
-    } on AppException catch (exception) {
-      return Left(mapExceptionToFailure(exception));
-    } catch (error) {
-      return Left(UnexpectedFailure(error.toString()));
-    }
-  }
-
-  Future<Either<Failure, CustomerBalancesResponseModel>> _getCustomerList({
-    required String endpoint,
-    String? query,
-    int page = 1,
-    int perPage = 25,
-  }) async {
-    try {
-      final trimmedQuery = query?.trim();
-      final response = await apiConsumer.get(
-        endpoint,
-        queryParameters: {
-          'page': page,
-          'per_page': perPage,
-          if (trimmedQuery != null && trimmedQuery.isNotEmpty)
-            'q': trimmedQuery,
-        },
-      );
-
-      if (response is! Map) {
-        throw ServerException(AppStrings.invalidCustomerBalancesResponse);
-      }
-
-      return Right(
-        CustomerBalancesResponseModel.fromJson(
-          Map<String, dynamic>.from(response),
         ),
       );
     } on AppException catch (exception) {

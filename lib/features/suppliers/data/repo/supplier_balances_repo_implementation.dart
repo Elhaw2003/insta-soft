@@ -10,26 +10,71 @@ import 'package:insta_soft_app/features/suppliers/data/models/supplier_balances_
 import 'package:insta_soft_app/features/suppliers/data/models/supplier_item_movement_response_model.dart';
 import 'package:insta_soft_app/features/suppliers/data/models/supplier_lifecycle_mode.dart';
 import 'package:insta_soft_app/features/suppliers/data/models/supplier_lifecycle_response_model.dart';
+import 'package:insta_soft_app/features/suppliers/data/local/supplier_balances_local_data_source.dart';
 import 'package:insta_soft_app/features/suppliers/data/models/supplier_trial_balance_response_model.dart';
 import 'package:insta_soft_app/features/suppliers/data/repo/supplier_balances_repo.dart';
 
 class SupplierBalancesRepoImplementation implements SupplierBalancesRepo {
-  SupplierBalancesRepoImplementation({required this.apiConsumer});
+  SupplierBalancesRepoImplementation({
+    required this.apiConsumer,
+    required this.localDataSource,
+  });
 
   final ApiConsumer apiConsumer;
+  final SupplierBalancesLocalDataSource localDataSource;
 
   @override
   Future<Either<Failure, SupplierBalancesResponseModel>> getSupplierBalances({
     String? query,
     int page = 1,
     int perPage = 25,
-  }) {
-    return _getSupplierList(
-      endpoint: EndPoints.supplierBalances,
-      query: query,
-      page: page,
-      perPage: perPage,
-    );
+  }) async {
+    final trimmedQuery = query?.trim();
+    final shouldCache =
+        page == 1 && (trimmedQuery == null || trimmedQuery.isEmpty);
+
+    try {
+      final response = await apiConsumer.get(
+        EndPoints.supplierBalances,
+        queryParameters: {
+          'page': page,
+          'per_page': perPage,
+          if (trimmedQuery != null && trimmedQuery.isNotEmpty)
+            'q': trimmedQuery,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidSupplierBalancesResponse);
+      }
+
+      final model = SupplierBalancesResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
+      );
+
+      if (shouldCache) {
+        await localDataSource.cacheSupplierBalances(model);
+      }
+
+      return Right(model);
+    } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedSupplierBalances();
+        if (cached != null) return Right(cached);
+      }
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedSupplierBalances();
+        if (cached != null) return Right(cached);
+      }
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  SupplierBalancesResponseModel? getCachedSupplierBalances() {
+    return localDataSource.getCachedSupplierBalances();
   }
 
   @override

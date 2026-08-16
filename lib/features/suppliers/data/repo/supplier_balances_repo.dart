@@ -14,6 +14,8 @@ abstract class SupplierBalancesRepo {
     int perPage = 25,
   });
 
+  SupplierBalancesResponseModel? getCachedSupplierBalances();
+
   Future<Either<Failure, SupplierBalancesResponseModel>> getSupplierDebtors({
     String? query,
     int page = 1,

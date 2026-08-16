@@ -21,7 +21,11 @@ class SupplierBalancesScreen extends StatefulWidget {
   });
 
   final String title;
-  final Future<void> Function(SupplierBalancesCubit cubit) onLoad;
+  final Future<void> Function(
+    SupplierBalancesCubit cubit, {
+    bool forceRefresh,
+  })
+  onLoad;
 
   @override
   State<SupplierBalancesScreen> createState() => _SupplierBalancesScreenState();
@@ -142,17 +146,33 @@ class _SupplierBalancesScreenState extends State<SupplierBalancesScreen> {
     if (state is SupplierBalancesFailure) {
       return _ErrorView(
         message: state.message,
-        onRetry: () => widget.onLoad(context.read<SupplierBalancesCubit>()),
+        onRetry: () => widget.onLoad(
+          context.read<SupplierBalancesCubit>(),
+          forceRefresh: true,
+        ),
       );
     }
 
     if (state is SupplierBalancesEmpty) {
-      return Center(
-        child: Text(
-          AppStrings.noSuppliersFound,
-          style: AppTextStyles.subtitle.copyWith(
-            color: AppColors.secondaryText,
-          ),
+      return RefreshIndicator(
+        color: AppColors.primary,
+        onRefresh: () => widget.onLoad(
+          context.read<SupplierBalancesCubit>(),
+          forceRefresh: true,
+        ),
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          children: [
+            SizedBox(height: MediaQuery.sizeOf(context).height * 0.25),
+            Center(
+              child: Text(
+                AppStrings.noSuppliersFound,
+                style: AppTextStyles.subtitle.copyWith(
+                  color: AppColors.secondaryText,
+                ),
+              ),
+            ),
+          ],
         ),
       );
     }
@@ -160,7 +180,10 @@ class _SupplierBalancesScreenState extends State<SupplierBalancesScreen> {
     if (state is SupplierBalancesSuccess) {
       return RefreshIndicator(
         color: AppColors.primary,
-        onRefresh: () => widget.onLoad(context.read<SupplierBalancesCubit>()),
+        onRefresh: () => widget.onLoad(
+          context.read<SupplierBalancesCubit>(),
+          forceRefresh: true,
+        ),
         child: ListView.separated(
           controller: _scrollController,
           physics: const AlwaysScrollableScrollPhysics(),
