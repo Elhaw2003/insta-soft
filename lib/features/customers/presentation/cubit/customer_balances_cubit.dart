@@ -177,11 +177,11 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
     _isLoadingMoreEarnings = false;
   }
 
-  Future<void> loadCustomerStagnant() async {
+  Future<void> loadCustomerStagnant({bool forceRefresh = false}) async {
     _stagnantPeriod = defaultPeriod;
     _stagnantDateFrom = null;
     _stagnantDateTo = null;
-    await _loadStagnantInitial();
+    await _loadStagnantInitial(forceRefresh: forceRefresh);
   }
 
   Future<void> changeStagnantPeriod(int period) async {
@@ -200,7 +200,8 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
     await _loadStagnantInitial();
   }
 
-  Future<void> retryCustomerStagnant() => _loadStagnantInitial();
+  Future<void> retryCustomerStagnant() =>
+      _loadStagnantInitial(forceRefresh: true);
 
   Future<void> loadMoreStagnant() async {
     if (_isLoadingMoreStagnant) return;
@@ -215,11 +216,11 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
     _isLoadingMoreStagnant = false;
   }
 
-  Future<void> loadCustomerTrialBalance() async {
+  Future<void> loadCustomerTrialBalance({bool forceRefresh = false}) async {
     _trialBalancePeriod = defaultPeriod;
     _trialBalanceDateFrom = null;
     _trialBalanceDateTo = null;
-    await _loadTrialBalanceInitial();
+    await _loadTrialBalanceInitial(forceRefresh: forceRefresh);
   }
 
   Future<void> changeTrialBalancePeriod(int period) async {
@@ -238,7 +239,8 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
     await _loadTrialBalanceInitial();
   }
 
-  Future<void> retryCustomerTrialBalance() => _loadTrialBalanceInitial();
+  Future<void> retryCustomerTrialBalance() =>
+      _loadTrialBalanceInitial(forceRefresh: true);
 
   Future<void> loadMoreTrialBalance() async {
     if (_isLoadingMoreTrialBalance) return;
@@ -538,16 +540,97 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
     await _fetchEarningsPage(page: 1, append: false);
   }
 
-  Future<void> _loadStagnantInitial() async {
+  Future<void> _loadStagnantInitial({bool forceRefresh = false}) async {
     _stagnantCurrentPage = 1;
     _stagnantCustomers.clear();
+
+    final hasCustomDates =
+        _stagnantDateFrom != null &&
+        _stagnantDateFrom!.isNotEmpty &&
+        _stagnantDateTo != null &&
+        _stagnantDateTo!.isNotEmpty;
+    final canUseCache = !hasCustomDates && _stagnantPeriod == defaultPeriod;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedCustomerStagnant();
+      if (cached != null) {
+        _stagnantCurrentPage = cached.meta.currentPage;
+        _stagnantLastPage = cached.meta.lastPage;
+        _stagnantCustomers.addAll(cached.data);
+
+        if (_stagnantCustomers.isEmpty) {
+          emit(
+            CustomerStagnantEmpty(
+              period: _stagnantPeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          CustomerStagnantSuccess(
+            customers: List.unmodifiable(_stagnantCustomers),
+            period: _stagnantPeriod,
+            dateFrom: null,
+            dateTo: null,
+            hasReachedMax: _stagnantCurrentPage >= _stagnantLastPage,
+            isLoadingMore: false,
+          ),
+        );
+        return;
+      }
+    }
+
     emit(const CustomerStagnantLoading());
     await _fetchStagnantPage(page: 1, append: false);
   }
 
-  Future<void> _loadTrialBalanceInitial() async {
+  Future<void> _loadTrialBalanceInitial({bool forceRefresh = false}) async {
     _trialBalanceCurrentPage = 1;
     _trialBalances.clear();
+
+    final hasCustomDates =
+        _trialBalanceDateFrom != null &&
+        _trialBalanceDateFrom!.isNotEmpty &&
+        _trialBalanceDateTo != null &&
+        _trialBalanceDateTo!.isNotEmpty;
+    final canUseCache =
+        !hasCustomDates && _trialBalancePeriod == defaultPeriod;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedCustomerTrialBalance();
+      if (cached != null) {
+        _trialBalanceCurrentPage = cached.meta.currentPage;
+        _trialBalanceLastPage = cached.meta.lastPage;
+        _trialBalances.addAll(cached.data);
+
+        if (_trialBalances.isEmpty) {
+          emit(
+            CustomerTrialBalanceEmpty(
+              period: _trialBalancePeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          CustomerTrialBalanceSuccess(
+            items: List.unmodifiable(_trialBalances),
+            period: _trialBalancePeriod,
+            dateFrom: null,
+            dateTo: null,
+            hasReachedMax: _trialBalanceCurrentPage >= _trialBalanceLastPage,
+            isLoadingMore: false,
+          ),
+        );
+        return;
+      }
+    }
+
     emit(const CustomerTrialBalanceLoading());
     await _fetchTrialBalancePage(page: 1, append: false);
   }

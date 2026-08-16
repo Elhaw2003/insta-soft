@@ -62,6 +62,8 @@ abstract class CustomerBalancesRepo {
     int perPage = 25,
   });
 
+  CustomerStagnantResponseModel? getCachedCustomerStagnant();
+
   Future<Either<Failure, CustomerTrialBalanceResponseModel>>
   getCustomerTrialBalance({
     int period = 4,
@@ -70,6 +72,8 @@ abstract class CustomerBalancesRepo {
     int page = 1,
     int perPage = 25,
   });
+
+  CustomerTrialBalanceResponseModel? getCachedCustomerTrialBalance();
 
   Future<Either<Failure, CustomerAccountMovementResponseModel>>
   getCustomerAccountMovement({

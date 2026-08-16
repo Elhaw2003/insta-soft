@@ -4,6 +4,8 @@ import 'package:insta_soft_app/core/helper/cache/shared_prefs_caching.dart';
 import 'package:insta_soft_app/core/helper/cache/shared_prefs_keys.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_balances_response_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_earnings_response_model.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_stagnant_response_model.dart';
+import 'package:insta_soft_app/features/customers/data/models/customer_trial_balance_response_model.dart';
 
 class CustomerBalancesLocalDataSource {
   CustomerBalancesLocalDataSource(this._sharedPrefs);
@@ -76,12 +78,66 @@ class CustomerBalancesLocalDataSource {
     }
   }
 
+  Future<void> cacheCustomerStagnant(
+    CustomerStagnantResponseModel response,
+  ) {
+    return _sharedPrefs.setString(
+      key: SharedPrefsKeys.customerStagnant,
+      value: jsonEncode(response.toJson()),
+    );
+  }
+
+  CustomerStagnantResponseModel? getCachedCustomerStagnant() {
+    final jsonString = _sharedPrefs.getString(
+      key: SharedPrefsKeys.customerStagnant,
+    );
+    if (jsonString == null || jsonString.isEmpty) return null;
+
+    try {
+      final decoded = jsonDecode(jsonString);
+      if (decoded is! Map) return null;
+      return CustomerStagnantResponseModel.fromJson(
+        Map<String, dynamic>.from(decoded),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<void> cacheCustomerTrialBalance(
+    CustomerTrialBalanceResponseModel response,
+  ) {
+    return _sharedPrefs.setString(
+      key: SharedPrefsKeys.customerTrialBalance,
+      value: jsonEncode(response.toJson()),
+    );
+  }
+
+  CustomerTrialBalanceResponseModel? getCachedCustomerTrialBalance() {
+    final jsonString = _sharedPrefs.getString(
+      key: SharedPrefsKeys.customerTrialBalance,
+    );
+    if (jsonString == null || jsonString.isEmpty) return null;
+
+    try {
+      final decoded = jsonDecode(jsonString);
+      if (decoded is! Map) return null;
+      return CustomerTrialBalanceResponseModel.fromJson(
+        Map<String, dynamic>.from(decoded),
+      );
+    } catch (_) {
+      return null;
+    }
+  }
+
   Future<void> clearCustomerBalancesCache() async {
     await _sharedPrefs.remove(key: SharedPrefsKeys.customerBalances);
     await _sharedPrefs.remove(key: SharedPrefsKeys.customerDebtors);
     await _sharedPrefs.remove(key: SharedPrefsKeys.customerCreditors);
     await _sharedPrefs.remove(key: SharedPrefsKeys.customerOverCredit);
     await _sharedPrefs.remove(key: SharedPrefsKeys.customerEarnings);
+    await _sharedPrefs.remove(key: SharedPrefsKeys.customerStagnant);
+    await _sharedPrefs.remove(key: SharedPrefsKeys.customerTrialBalance);
   }
 
   Future<void> _cacheBalances(
