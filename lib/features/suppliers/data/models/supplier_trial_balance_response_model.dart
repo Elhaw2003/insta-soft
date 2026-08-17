@@ -39,6 +39,11 @@ class SupplierTrialBalanceResponseModel {
       ),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'data': data.map((e) => e.toJson()).toList(),
+    'meta': meta.toJson(),
+  };
 }
 
 int _asInt(dynamic value) {

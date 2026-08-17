@@ -82,13 +82,53 @@ class SupplierBalancesRepoImplementation implements SupplierBalancesRepo {
     String? query,
     int page = 1,
     int perPage = 25,
-  }) {
-    return _getSupplierList(
-      endpoint: EndPoints.supplierDebtors,
-      query: query,
-      page: page,
-      perPage: perPage,
-    );
+  }) async {
+    final trimmedQuery = query?.trim();
+    final shouldCache =
+        page == 1 && (trimmedQuery == null || trimmedQuery.isEmpty);
+
+    try {
+      final response = await apiConsumer.get(
+        EndPoints.supplierDebtors,
+        queryParameters: {
+          'page': page,
+          'per_page': perPage,
+          if (trimmedQuery != null && trimmedQuery.isNotEmpty)
+            'q': trimmedQuery,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidSupplierBalancesResponse);
+      }
+
+      final model = SupplierBalancesResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
+      );
+
+      if (shouldCache) {
+        await localDataSource.cacheSupplierDebtors(model);
+      }
+
+      return Right(model);
+    } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedSupplierDebtors();
+        if (cached != null) return Right(cached);
+      }
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedSupplierDebtors();
+        if (cached != null) return Right(cached);
+      }
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  SupplierBalancesResponseModel? getCachedSupplierDebtors() {
+    return localDataSource.getCachedSupplierDebtors();
   }
 
   @override
@@ -96,13 +136,53 @@ class SupplierBalancesRepoImplementation implements SupplierBalancesRepo {
     String? query,
     int page = 1,
     int perPage = 25,
-  }) {
-    return _getSupplierList(
-      endpoint: EndPoints.supplierCreditors,
-      query: query,
-      page: page,
-      perPage: perPage,
-    );
+  }) async {
+    final trimmedQuery = query?.trim();
+    final shouldCache =
+        page == 1 && (trimmedQuery == null || trimmedQuery.isEmpty);
+
+    try {
+      final response = await apiConsumer.get(
+        EndPoints.supplierCreditors,
+        queryParameters: {
+          'page': page,
+          'per_page': perPage,
+          if (trimmedQuery != null && trimmedQuery.isNotEmpty)
+            'q': trimmedQuery,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidSupplierBalancesResponse);
+      }
+
+      final model = SupplierBalancesResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
+      );
+
+      if (shouldCache) {
+        await localDataSource.cacheSupplierCreditors(model);
+      }
+
+      return Right(model);
+    } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedSupplierCreditors();
+        if (cached != null) return Right(cached);
+      }
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedSupplierCreditors();
+        if (cached != null) return Right(cached);
+      }
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  SupplierBalancesResponseModel? getCachedSupplierCreditors() {
+    return localDataSource.getCachedSupplierCreditors();
   }
 
   @override
@@ -110,13 +190,53 @@ class SupplierBalancesRepoImplementation implements SupplierBalancesRepo {
     String? query,
     int page = 1,
     int perPage = 25,
-  }) {
-    return _getSupplierList(
-      endpoint: EndPoints.supplierOverCredit,
-      query: query,
-      page: page,
-      perPage: perPage,
-    );
+  }) async {
+    final trimmedQuery = query?.trim();
+    final shouldCache =
+        page == 1 && (trimmedQuery == null || trimmedQuery.isEmpty);
+
+    try {
+      final response = await apiConsumer.get(
+        EndPoints.supplierOverCredit,
+        queryParameters: {
+          'page': page,
+          'per_page': perPage,
+          if (trimmedQuery != null && trimmedQuery.isNotEmpty)
+            'q': trimmedQuery,
+        },
+      );
+
+      if (response is! Map) {
+        throw ServerException(AppStrings.invalidSupplierBalancesResponse);
+      }
+
+      final model = SupplierBalancesResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
+      );
+
+      if (shouldCache) {
+        await localDataSource.cacheSupplierOverCredit(model);
+      }
+
+      return Right(model);
+    } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedSupplierOverCredit();
+        if (cached != null) return Right(cached);
+      }
+      return Left(mapExceptionToFailure(exception));
+    } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedSupplierOverCredit();
+        if (cached != null) return Right(cached);
+      }
+      return Left(UnexpectedFailure(error.toString()));
+    }
+  }
+
+  @override
+  SupplierBalancesResponseModel? getCachedSupplierOverCredit() {
+    return localDataSource.getCachedSupplierOverCredit();
   }
 
   @override
@@ -128,13 +248,14 @@ class SupplierBalancesRepoImplementation implements SupplierBalancesRepo {
     int page = 1,
     int perPage = 25,
   }) async {
-    try {
-      final hasCustomDates =
-          dateFrom != null &&
-          dateFrom.isNotEmpty &&
-          dateTo != null &&
-          dateTo.isNotEmpty;
+    final hasCustomDates =
+        dateFrom != null &&
+        dateFrom.isNotEmpty &&
+        dateTo != null &&
+        dateTo.isNotEmpty;
+    final shouldCache = page == 1 && !hasCustomDates && period == 4;
 
+    try {
       final response = await apiConsumer.get(
         EndPoints.supplierTrialBalance,
         queryParameters: {
@@ -152,16 +273,33 @@ class SupplierBalancesRepoImplementation implements SupplierBalancesRepo {
         throw ServerException(AppStrings.invalidSupplierTrialBalanceResponse);
       }
 
-      return Right(
-        SupplierTrialBalanceResponseModel.fromJson(
-          Map<String, dynamic>.from(response),
-        ),
+      final model = SupplierTrialBalanceResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
       );
+
+      if (shouldCache) {
+        await localDataSource.cacheSupplierTrialBalance(model);
+      }
+
+      return Right(model);
     } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedSupplierTrialBalance();
+        if (cached != null) return Right(cached);
+      }
       return Left(mapExceptionToFailure(exception));
     } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedSupplierTrialBalance();
+        if (cached != null) return Right(cached);
+      }
       return Left(UnexpectedFailure(error.toString()));
     }
+  }
+
+  @override
+  SupplierTrialBalanceResponseModel? getCachedSupplierTrialBalance() {
+    return localDataSource.getCachedSupplierTrialBalance();
   }
 
   @override
@@ -346,40 +484,6 @@ class SupplierBalancesRepoImplementation implements SupplierBalancesRepo {
         SupplierLifecycleResponseModel.fromJson(
           mode: mode,
           json: Map<String, dynamic>.from(response),
-        ),
-      );
-    } on AppException catch (exception) {
-      return Left(mapExceptionToFailure(exception));
-    } catch (error) {
-      return Left(UnexpectedFailure(error.toString()));
-    }
-  }
-
-  Future<Either<Failure, SupplierBalancesResponseModel>> _getSupplierList({
-    required String endpoint,
-    String? query,
-    int page = 1,
-    int perPage = 25,
-  }) async {
-    try {
-      final trimmedQuery = query?.trim();
-      final response = await apiConsumer.get(
-        endpoint,
-        queryParameters: {
-          'page': page,
-          'per_page': perPage,
-          if (trimmedQuery != null && trimmedQuery.isNotEmpty)
-            'q': trimmedQuery,
-        },
-      );
-
-      if (response is! Map) {
-        throw ServerException(AppStrings.invalidSupplierBalancesResponse);
-      }
-
-      return Right(
-        SupplierBalancesResponseModel.fromJson(
-          Map<String, dynamic>.from(response),
         ),
       );
     } on AppException catch (exception) {

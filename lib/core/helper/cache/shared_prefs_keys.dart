@@ -10,6 +10,10 @@ class SharedPrefsKeys {
   static const String customerTrialBalance = 'customer_trial_balance_cache';
   static const String customerStatisticsPrefix = 'customer_statistics_cache_';
   static const String supplierBalances = 'supplier_balances_cache';
+  static const String supplierDebtors = 'supplier_debtors_cache';
+  static const String supplierCreditors = 'supplier_creditors_cache';
+  static const String supplierOverCredit = 'supplier_over_credit_cache';
+  static const String supplierTrialBalance = 'supplier_trial_balance_cache';
 
   static String customerStatistics(String code) =>
       '$customerStatisticsPrefix$code';
