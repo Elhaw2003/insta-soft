@@ -28,6 +28,7 @@ import 'package:insta_soft_app/features/installments/presentation/cubit/installm
 import 'package:insta_soft_app/features/purchases/data/repo/purchases_repo.dart';
 import 'package:insta_soft_app/features/purchases/data/repo/purchases_repo_implementation.dart';
 import 'package:insta_soft_app/features/purchases/presentation/cubit/purchases_cubit.dart';
+import 'package:insta_soft_app/features/sales/data/local/sales_local_data_source.dart';
 import 'package:insta_soft_app/features/sales/data/repo/sales_repo.dart';
 import 'package:insta_soft_app/features/sales/data/repo/sales_repo_implementation.dart';
 import 'package:insta_soft_app/features/sales/presentation/cubit/sales_cubit.dart';
@@ -62,6 +63,9 @@ Future<void> initiateGetIt() async {
   sl.registerLazySingleton<SupplierBalancesLocalDataSource>(
     () => SupplierBalancesLocalDataSource(sl()),
   );
+  sl.registerLazySingleton<SalesLocalDataSource>(
+    () => SalesLocalDataSource(sl()),
+  );
 
   // Network check
   sl.registerLazySingleton<InternetConnection>(() => InternetConnection());
@@ -81,6 +85,7 @@ Future<void> initiateGetIt() async {
       secureStorageCaching: sl(),
       customerBalancesLocalDataSource: sl(),
       supplierBalancesLocalDataSource: sl(),
+      salesLocalDataSource: sl(),
     ),
   );
   sl.registerLazySingleton<HomeRepo>(
@@ -99,7 +104,10 @@ Future<void> initiateGetIt() async {
     ),
   );
   sl.registerLazySingleton<SalesRepo>(
-    () => SalesRepoImplementation(apiConsumer: sl()),
+    () => SalesRepoImplementation(
+      apiConsumer: sl(),
+      localDataSource: sl(),
+    ),
   );
   sl.registerLazySingleton<PurchasesRepo>(
     () => PurchasesRepoImplementation(apiConsumer: sl()),

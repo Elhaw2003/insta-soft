@@ -14,6 +14,11 @@ class SharedPrefsKeys {
   static const String supplierCreditors = 'supplier_creditors_cache';
   static const String supplierOverCredit = 'supplier_over_credit_cache';
   static const String supplierTrialBalance = 'supplier_trial_balance_cache';
+  static const String salesInvoices = 'sales_invoices_cache';
+  static const String salesNet = 'sales_net_cache';
+  static const String salesReturns = 'sales_returns_cache';
+  static const String salesItemsMovement = 'sales_items_movement_cache';
+  static const String salesSessions = 'sales_sessions_cache';
 
   static String customerStatistics(String code) =>
       '$customerStatisticsPrefix$code';

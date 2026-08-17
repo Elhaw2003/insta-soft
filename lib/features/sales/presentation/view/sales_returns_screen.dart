@@ -162,12 +162,25 @@ class _SalesReturnsScreenState extends State<SalesReturnsScreen> {
                 }
 
                 if (state is SalesReturnsEmpty) {
-                  return Center(
-                    child: Text(
-                      AppStrings.noSalesReturns,
-                      style: AppTextStyles.subtitle.copyWith(
-                        color: AppColors.secondaryText,
-                      ),
+                  return RefreshIndicator(
+                    color: AppColors.primary,
+                    onRefresh: () =>
+                        context.read<SalesCubit>().retrySalesReturns(),
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        SizedBox(
+                          height: MediaQuery.sizeOf(context).height * 0.25,
+                        ),
+                        Center(
+                          child: Text(
+                            AppStrings.noSalesReturns,
+                            style: AppTextStyles.subtitle.copyWith(
+                              color: AppColors.secondaryText,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   );
                 }

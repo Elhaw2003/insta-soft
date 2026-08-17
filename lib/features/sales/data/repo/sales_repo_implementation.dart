@@ -8,14 +8,19 @@ import 'package:insta_soft_app/core/utilities/app_strings.dart';
 import 'package:insta_soft_app/features/sales/data/models/sales_invoices_response_model.dart';
 import 'package:insta_soft_app/features/sales/data/models/sales_items_movement_response_model.dart';
 import 'package:insta_soft_app/features/sales/data/models/sales_net_response_model.dart';
+import 'package:insta_soft_app/features/sales/data/local/sales_local_data_source.dart';
 import 'package:insta_soft_app/features/sales/data/models/sales_session_detail_model.dart';
 import 'package:insta_soft_app/features/sales/data/models/sales_sessions_response_model.dart';
 import 'package:insta_soft_app/features/sales/data/repo/sales_repo.dart';
 
 class SalesRepoImplementation implements SalesRepo {
-  SalesRepoImplementation({required this.apiConsumer});
+  SalesRepoImplementation({
+    required this.apiConsumer,
+    required this.localDataSource,
+  });
 
   final ApiConsumer apiConsumer;
+  final SalesLocalDataSource localDataSource;
 
   @override
   Future<Either<Failure, SalesInvoicesResponseModel>> getSalesInvoices({
@@ -25,13 +30,14 @@ class SalesRepoImplementation implements SalesRepo {
     int page = 1,
     int perPage = 25,
   }) async {
-    try {
-      final hasCustomDates =
-          dateFrom != null &&
-          dateFrom.isNotEmpty &&
-          dateTo != null &&
-          dateTo.isNotEmpty;
+    final hasCustomDates =
+        dateFrom != null &&
+        dateFrom.isNotEmpty &&
+        dateTo != null &&
+        dateTo.isNotEmpty;
+    final shouldCache = page == 1 && !hasCustomDates && period == 4;
 
+    try {
       final response = await apiConsumer.get(
         EndPoints.salesTotals,
         queryParameters: {
@@ -49,16 +55,33 @@ class SalesRepoImplementation implements SalesRepo {
         throw ServerException(AppStrings.invalidSalesInvoicesResponse);
       }
 
-      return Right(
-        SalesInvoicesResponseModel.fromJson(
-          Map<String, dynamic>.from(response),
-        ),
+      final model = SalesInvoicesResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
       );
+
+      if (shouldCache) {
+        await localDataSource.cacheSalesInvoices(model);
+      }
+
+      return Right(model);
     } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedSalesInvoices();
+        if (cached != null) return Right(cached);
+      }
       return Left(mapExceptionToFailure(exception));
     } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedSalesInvoices();
+        if (cached != null) return Right(cached);
+      }
       return Left(UnexpectedFailure(error.toString()));
     }
+  }
+
+  @override
+  SalesInvoicesResponseModel? getCachedSalesInvoices() {
+    return localDataSource.getCachedSalesInvoices();
   }
 
   @override
@@ -69,13 +92,18 @@ class SalesRepoImplementation implements SalesRepo {
     String? dateFrom,
     String? dateTo,
   }) async {
-    try {
-      final hasCustomDates =
-          dateFrom != null &&
-          dateFrom.isNotEmpty &&
-          dateTo != null &&
-          dateTo.isNotEmpty;
+    final hasCustomDates =
+        dateFrom != null &&
+        dateFrom.isNotEmpty &&
+        dateTo != null &&
+        dateTo.isNotEmpty;
+    final shouldCache =
+        !hasCustomDates &&
+        period == 4 &&
+        groupBy == 'day' &&
+        includeReturns;
 
+    try {
       final response = await apiConsumer.get(
         EndPoints.salesNet,
         queryParameters: {
@@ -93,14 +121,33 @@ class SalesRepoImplementation implements SalesRepo {
         throw ServerException(AppStrings.invalidSalesNetResponse);
       }
 
-      return Right(
-        SalesNetResponseModel.fromJson(Map<String, dynamic>.from(response)),
+      final model = SalesNetResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
       );
+
+      if (shouldCache) {
+        await localDataSource.cacheSalesNet(model);
+      }
+
+      return Right(model);
     } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedSalesNet();
+        if (cached != null) return Right(cached);
+      }
       return Left(mapExceptionToFailure(exception));
     } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedSalesNet();
+        if (cached != null) return Right(cached);
+      }
       return Left(UnexpectedFailure(error.toString()));
     }
+  }
+
+  @override
+  SalesNetResponseModel? getCachedSalesNet() {
+    return localDataSource.getCachedSalesNet();
   }
 
   @override
@@ -110,13 +157,15 @@ class SalesRepoImplementation implements SalesRepo {
     String? dateFrom,
     String? dateTo,
   }) async {
-    try {
-      final hasCustomDates =
-          dateFrom != null &&
-          dateFrom.isNotEmpty &&
-          dateTo != null &&
-          dateTo.isNotEmpty;
+    final hasCustomDates =
+        dateFrom != null &&
+        dateFrom.isNotEmpty &&
+        dateTo != null &&
+        dateTo.isNotEmpty;
+    final shouldCache =
+        !hasCustomDates && period == 4 && groupBy == 'day';
 
+    try {
       final response = await apiConsumer.get(
         EndPoints.salesReturnsNet,
         queryParameters: {
@@ -133,14 +182,33 @@ class SalesRepoImplementation implements SalesRepo {
         throw ServerException(AppStrings.invalidSalesReturnsResponse);
       }
 
-      return Right(
-        SalesNetResponseModel.fromJson(Map<String, dynamic>.from(response)),
+      final model = SalesNetResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
       );
+
+      if (shouldCache) {
+        await localDataSource.cacheSalesReturns(model);
+      }
+
+      return Right(model);
     } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedSalesReturns();
+        if (cached != null) return Right(cached);
+      }
       return Left(mapExceptionToFailure(exception));
     } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedSalesReturns();
+        if (cached != null) return Right(cached);
+      }
       return Left(UnexpectedFailure(error.toString()));
     }
+  }
+
+  @override
+  SalesNetResponseModel? getCachedSalesReturns() {
+    return localDataSource.getCachedSalesReturns();
   }
 
   @override
@@ -152,13 +220,14 @@ class SalesRepoImplementation implements SalesRepo {
     int page = 1,
     int perPage = 25,
   }) async {
-    try {
-      final hasCustomDates =
-          dateFrom != null &&
-          dateFrom.isNotEmpty &&
-          dateTo != null &&
-          dateTo.isNotEmpty;
+    final hasCustomDates =
+        dateFrom != null &&
+        dateFrom.isNotEmpty &&
+        dateTo != null &&
+        dateTo.isNotEmpty;
+    final shouldCache = page == 1 && !hasCustomDates && period == 4;
 
+    try {
       final response = await apiConsumer.get(
         EndPoints.salesItemsMovement,
         queryParameters: {
@@ -176,16 +245,33 @@ class SalesRepoImplementation implements SalesRepo {
         throw ServerException(AppStrings.invalidSalesItemMovementResponse);
       }
 
-      return Right(
-        SalesItemsMovementResponseModel.fromJson(
-          Map<String, dynamic>.from(response),
-        ),
+      final model = SalesItemsMovementResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
       );
+
+      if (shouldCache) {
+        await localDataSource.cacheSalesItemsMovement(model);
+      }
+
+      return Right(model);
     } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedSalesItemsMovement();
+        if (cached != null) return Right(cached);
+      }
       return Left(mapExceptionToFailure(exception));
     } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedSalesItemsMovement();
+        if (cached != null) return Right(cached);
+      }
       return Left(UnexpectedFailure(error.toString()));
     }
+  }
+
+  @override
+  SalesItemsMovementResponseModel? getCachedSalesItemsMovement() {
+    return localDataSource.getCachedSalesItemsMovement();
   }
 
   @override
@@ -196,13 +282,14 @@ class SalesRepoImplementation implements SalesRepo {
     int page = 1,
     int perPage = 25,
   }) async {
-    try {
-      final hasCustomDates =
-          dateFrom != null &&
-          dateFrom.isNotEmpty &&
-          dateTo != null &&
-          dateTo.isNotEmpty;
+    final hasCustomDates =
+        dateFrom != null &&
+        dateFrom.isNotEmpty &&
+        dateTo != null &&
+        dateTo.isNotEmpty;
+    final shouldCache = page == 1 && !hasCustomDates && period == 4;
 
+    try {
       final response = await apiConsumer.get(
         EndPoints.salesSessions,
         queryParameters: {
@@ -220,16 +307,33 @@ class SalesRepoImplementation implements SalesRepo {
         throw ServerException(AppStrings.invalidSalesSessionsResponse);
       }
 
-      return Right(
-        SalesSessionsResponseModel.fromJson(
-          Map<String, dynamic>.from(response),
-        ),
+      final model = SalesSessionsResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
       );
+
+      if (shouldCache) {
+        await localDataSource.cacheSalesSessions(model);
+      }
+
+      return Right(model);
     } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedSalesSessions();
+        if (cached != null) return Right(cached);
+      }
       return Left(mapExceptionToFailure(exception));
     } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedSalesSessions();
+        if (cached != null) return Right(cached);
+      }
       return Left(UnexpectedFailure(error.toString()));
     }
+  }
+
+  @override
+  SalesSessionsResponseModel? getCachedSalesSessions() {
+    return localDataSource.getCachedSalesSessions();
   }
 
   @override

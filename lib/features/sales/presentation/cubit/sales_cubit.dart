@@ -59,11 +59,11 @@ class SalesCubit extends Cubit<SalesState> {
   bool _isLoadingMoreSessions = false;
   final List<SalesSessionModel> _sessions = [];
 
-  Future<void> loadSalesInvoices() async {
+  Future<void> loadSalesInvoices({bool forceRefresh = false}) async {
     _invoicesPeriod = defaultPeriod;
     _invoicesDateFrom = null;
     _invoicesDateTo = null;
-    await _loadInvoicesInitial();
+    await _loadInvoicesInitial(forceRefresh: forceRefresh);
   }
 
   Future<void> changeInvoicesPeriod(int period) async {
@@ -82,7 +82,8 @@ class SalesCubit extends Cubit<SalesState> {
     await _loadInvoicesInitial();
   }
 
-  Future<void> retrySalesInvoices() => _loadInvoicesInitial();
+  Future<void> retrySalesInvoices() =>
+      _loadInvoicesInitial(forceRefresh: true);
 
   Future<void> loadMoreInvoices() async {
     if (_isLoadingMoreInvoices) return;
@@ -97,13 +98,13 @@ class SalesCubit extends Cubit<SalesState> {
     _isLoadingMoreInvoices = false;
   }
 
-  Future<void> loadSalesNet() async {
+  Future<void> loadSalesNet({bool forceRefresh = false}) async {
     _netPeriod = defaultPeriod;
     _netDateFrom = null;
     _netDateTo = null;
     _includeReturns = true;
     _groupBy = defaultGroupBy;
-    await _fetchSalesNet();
+    await _fetchSalesNet(forceRefresh: forceRefresh);
   }
 
   Future<void> changeNetPeriod(int period) async {
@@ -132,14 +133,14 @@ class SalesCubit extends Cubit<SalesState> {
     await _fetchSalesNet();
   }
 
-  Future<void> retrySalesNet() => _fetchSalesNet();
+  Future<void> retrySalesNet() => _fetchSalesNet(forceRefresh: true);
 
-  Future<void> loadSalesReturns() async {
+  Future<void> loadSalesReturns({bool forceRefresh = false}) async {
     _returnsPeriod = defaultPeriod;
     _returnsDateFrom = null;
     _returnsDateTo = null;
     _returnsGroupBy = defaultGroupBy;
-    await _fetchSalesReturns();
+    await _fetchSalesReturns(forceRefresh: forceRefresh);
   }
 
   Future<void> changeReturnsPeriod(int period) async {
@@ -163,13 +164,13 @@ class SalesCubit extends Cubit<SalesState> {
     await _fetchSalesReturns();
   }
 
-  Future<void> retrySalesReturns() => _fetchSalesReturns();
+  Future<void> retrySalesReturns() => _fetchSalesReturns(forceRefresh: true);
 
-  Future<void> loadSalesItemsMovement() async {
+  Future<void> loadSalesItemsMovement({bool forceRefresh = false}) async {
     _itemsMovementPeriod = defaultPeriod;
     _itemsMovementDateFrom = null;
     _itemsMovementDateTo = null;
-    await _loadItemsMovementInitial();
+    await _loadItemsMovementInitial(forceRefresh: forceRefresh);
   }
 
   Future<void> changeItemsMovementPeriod(int period) async {
@@ -188,7 +189,8 @@ class SalesCubit extends Cubit<SalesState> {
     await _loadItemsMovementInitial();
   }
 
-  Future<void> retrySalesItemsMovement() => _loadItemsMovementInitial();
+  Future<void> retrySalesItemsMovement() =>
+      _loadItemsMovementInitial(forceRefresh: true);
 
   Future<void> loadMoreItemsMovement() async {
     if (_isLoadingMoreItemsMovement) return;
@@ -206,11 +208,11 @@ class SalesCubit extends Cubit<SalesState> {
     _isLoadingMoreItemsMovement = false;
   }
 
-  Future<void> loadSalesSessions() async {
+  Future<void> loadSalesSessions({bool forceRefresh = false}) async {
     _sessionsPeriod = defaultPeriod;
     _sessionsDateFrom = null;
     _sessionsDateTo = null;
-    await _loadSessionsInitial();
+    await _loadSessionsInitial(forceRefresh: forceRefresh);
   }
 
   Future<void> changeSessionsPeriod(int period) async {
@@ -229,7 +231,8 @@ class SalesCubit extends Cubit<SalesState> {
     await _loadSessionsInitial();
   }
 
-  Future<void> retrySalesSessions() => _loadSessionsInitial();
+  Future<void> retrySalesSessions() =>
+      _loadSessionsInitial(forceRefresh: true);
 
   Future<void> loadMoreSessions() async {
     if (_isLoadingMoreSessions) return;
@@ -256,10 +259,53 @@ class SalesCubit extends Cubit<SalesState> {
   Future<void> retrySalesSessionDetail(String num) =>
       loadSalesSessionDetail(num);
 
-  Future<void> _loadInvoicesInitial() async {
+  Future<void> _loadInvoicesInitial({bool forceRefresh = false}) async {
     _invoicesCurrentPage = 1;
     _invoices.clear();
     _invoicesTotals = null;
+
+    final hasCustomDates =
+        _invoicesDateFrom != null &&
+        _invoicesDateFrom!.isNotEmpty &&
+        _invoicesDateTo != null &&
+        _invoicesDateTo!.isNotEmpty;
+    final canUseCache = !hasCustomDates && _invoicesPeriod == defaultPeriod;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedSalesInvoices();
+      if (cached != null) {
+        _invoicesCurrentPage = cached.meta.currentPage;
+        _invoicesLastPage = cached.meta.lastPage;
+        _invoicesTotals = cached.totals;
+        _invoices.addAll(cached.data);
+
+        if (_invoices.isEmpty) {
+          emit(
+            SalesInvoicesEmpty(
+              totals: _invoicesTotals,
+              period: _invoicesPeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          SalesInvoicesSuccess(
+            invoices: List.unmodifiable(_invoices),
+            totals: _invoicesTotals,
+            period: _invoicesPeriod,
+            dateFrom: null,
+            dateTo: null,
+            hasReachedMax: _invoicesCurrentPage >= _invoicesLastPage,
+            isLoadingMore: false,
+          ),
+        );
+        return;
+      }
+    }
+
     emit(const SalesInvoicesLoading());
     await _fetchInvoicesPage(page: 1, append: false);
   }
@@ -340,12 +386,47 @@ class SalesCubit extends Cubit<SalesState> {
     );
   }
 
-  Future<void> _fetchSalesNet() async {
+  Future<void> _fetchSalesNet({bool forceRefresh = false}) async {
     final hasCustomDates =
         _netDateFrom != null &&
         _netDateFrom!.isNotEmpty &&
         _netDateTo != null &&
         _netDateTo!.isNotEmpty;
+    final canUseCache =
+        !hasCustomDates &&
+        _netPeriod == defaultPeriod &&
+        _groupBy == defaultGroupBy &&
+        _includeReturns;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedSalesNet();
+      if (cached != null) {
+        if (cached.data.isEmpty) {
+          emit(
+            SalesNetEmpty(
+              groupBy: _groupBy,
+              includeReturns: _includeReturns,
+              period: _netPeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          SalesNetSuccess(
+            buckets: List.unmodifiable(cached.data),
+            groupBy: _groupBy,
+            includeReturns: _includeReturns,
+            period: _netPeriod,
+            dateFrom: null,
+            dateTo: null,
+          ),
+        );
+        return;
+      }
+    }
 
     emit(
       SalesNetLoading(
@@ -394,12 +475,44 @@ class SalesCubit extends Cubit<SalesState> {
     });
   }
 
-  Future<void> _fetchSalesReturns() async {
+  Future<void> _fetchSalesReturns({bool forceRefresh = false}) async {
     final hasCustomDates =
         _returnsDateFrom != null &&
         _returnsDateFrom!.isNotEmpty &&
         _returnsDateTo != null &&
         _returnsDateTo!.isNotEmpty;
+    final canUseCache =
+        !hasCustomDates &&
+        _returnsPeriod == defaultPeriod &&
+        _returnsGroupBy == defaultGroupBy;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedSalesReturns();
+      if (cached != null) {
+        if (cached.data.isEmpty) {
+          emit(
+            SalesReturnsEmpty(
+              groupBy: _returnsGroupBy,
+              period: _returnsPeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          SalesReturnsSuccess(
+            buckets: List.unmodifiable(cached.data),
+            groupBy: _returnsGroupBy,
+            period: _returnsPeriod,
+            dateFrom: null,
+            dateTo: null,
+          ),
+        );
+        return;
+      }
+    }
 
     emit(
       SalesReturnsLoading(
@@ -444,10 +557,55 @@ class SalesCubit extends Cubit<SalesState> {
     });
   }
 
-  Future<void> _loadItemsMovementInitial() async {
+  Future<void> _loadItemsMovementInitial({bool forceRefresh = false}) async {
     _itemsMovementCurrentPage = 1;
     _itemsMovement.clear();
     _itemsMovementTotals = null;
+
+    final hasCustomDates =
+        _itemsMovementDateFrom != null &&
+        _itemsMovementDateFrom!.isNotEmpty &&
+        _itemsMovementDateTo != null &&
+        _itemsMovementDateTo!.isNotEmpty;
+    final canUseCache =
+        !hasCustomDates && _itemsMovementPeriod == defaultPeriod;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedSalesItemsMovement();
+      if (cached != null) {
+        _itemsMovementCurrentPage = cached.meta.currentPage;
+        _itemsMovementLastPage = cached.meta.lastPage;
+        _itemsMovementTotals = cached.totals;
+        _itemsMovement.addAll(cached.data);
+
+        if (_itemsMovement.isEmpty) {
+          emit(
+            SalesItemsMovementEmpty(
+              totals: _itemsMovementTotals,
+              period: _itemsMovementPeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          SalesItemsMovementSuccess(
+            items: List.unmodifiable(_itemsMovement),
+            totals: _itemsMovementTotals,
+            period: _itemsMovementPeriod,
+            dateFrom: null,
+            dateTo: null,
+            hasReachedMax:
+                _itemsMovementCurrentPage >= _itemsMovementLastPage,
+            isLoadingMore: false,
+          ),
+        );
+        return;
+      }
+    }
+
     emit(const SalesItemsMovementLoading());
     await _fetchItemsMovementPage(page: 1, append: false);
   }
@@ -529,9 +687,49 @@ class SalesCubit extends Cubit<SalesState> {
     );
   }
 
-  Future<void> _loadSessionsInitial() async {
+  Future<void> _loadSessionsInitial({bool forceRefresh = false}) async {
     _sessionsCurrentPage = 1;
     _sessions.clear();
+
+    final hasCustomDates =
+        _sessionsDateFrom != null &&
+        _sessionsDateFrom!.isNotEmpty &&
+        _sessionsDateTo != null &&
+        _sessionsDateTo!.isNotEmpty;
+    final canUseCache = !hasCustomDates && _sessionsPeriod == defaultPeriod;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedSalesSessions();
+      if (cached != null) {
+        _sessionsCurrentPage = cached.meta.currentPage;
+        _sessionsLastPage = cached.meta.lastPage;
+        _sessions.addAll(cached.data);
+
+        if (_sessions.isEmpty) {
+          emit(
+            SalesSessionsEmpty(
+              period: _sessionsPeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          SalesSessionsSuccess(
+            sessions: List.unmodifiable(_sessions),
+            period: _sessionsPeriod,
+            dateFrom: null,
+            dateTo: null,
+            hasReachedMax: _sessionsCurrentPage >= _sessionsLastPage,
+            isLoadingMore: false,
+          ),
+        );
+        return;
+      }
+    }
+
     emit(const SalesSessionsLoading());
     await _fetchSessionsPage(page: 1, append: false);
   }
