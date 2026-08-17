@@ -27,6 +27,9 @@ class SharedPrefsKeys {
   static const String purchaseReturnItemsMovement =
       'purchase_return_items_movement_cache';
   static const String purchaseItemTotals = 'purchase_item_totals_cache';
+  static const String accountTrialBalance = 'account_trial_balance_cache';
+  static const String journalEntries = 'journal_entries_cache';
+  static const String taxReport = 'tax_report_cache';
 
   static String customerStatistics(String code) =>
       '$customerStatisticsPrefix$code';

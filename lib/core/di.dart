@@ -9,6 +9,7 @@ import 'package:insta_soft_app/core/networking/dio_consumer.dart';
 import 'package:insta_soft_app/core/networking/dio_factory.dart';
 import 'package:insta_soft_app/core/networking/internet_checker/network_info.dart';
 import 'package:insta_soft_app/core/networking/internet_checker/network_info_impl.dart';
+import 'package:insta_soft_app/features/accounts/data/local/accounts_local_data_source.dart';
 import 'package:insta_soft_app/features/accounts/data/repo/accounts_repo.dart';
 import 'package:insta_soft_app/features/accounts/data/repo/accounts_repo_implementation.dart';
 import 'package:insta_soft_app/features/accounts/presentation/cubit/accounts_cubit.dart';
@@ -70,6 +71,9 @@ Future<void> initiateGetIt() async {
   sl.registerLazySingleton<PurchasesLocalDataSource>(
     () => PurchasesLocalDataSource(sl()),
   );
+  sl.registerLazySingleton<AccountsLocalDataSource>(
+    () => AccountsLocalDataSource(sl()),
+  );
 
   // Network check
   sl.registerLazySingleton<InternetConnection>(() => InternetConnection());
@@ -91,6 +95,7 @@ Future<void> initiateGetIt() async {
       supplierBalancesLocalDataSource: sl(),
       salesLocalDataSource: sl(),
       purchasesLocalDataSource: sl(),
+      accountsLocalDataSource: sl(),
     ),
   );
   sl.registerLazySingleton<HomeRepo>(
@@ -121,7 +126,10 @@ Future<void> initiateGetIt() async {
     ),
   );
   sl.registerLazySingleton<AccountsRepo>(
-    () => AccountsRepoImplementation(apiConsumer: sl()),
+    () => AccountsRepoImplementation(
+      apiConsumer: sl(),
+      localDataSource: sl(),
+    ),
   );
   sl.registerLazySingleton<InstallmentsRepo>(
     () => InstallmentsRepoImplementation(apiConsumer: sl()),

@@ -178,12 +178,26 @@ class _AccountTrialBalanceScreenState extends State<AccountTrialBalanceScreen> {
                 }
 
                 if (state is AccountTrialBalanceEmpty) {
-                  return Center(
-                    child: Text(
-                      AppStrings.noAccountTrialBalance,
-                      style: AppTextStyles.subtitle.copyWith(
-                        color: AppColors.secondaryText,
-                      ),
+                  return RefreshIndicator(
+                    color: AppColors.primary,
+                    onRefresh: () => context
+                        .read<AccountsCubit>()
+                        .retryAccountTrialBalance(),
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        SizedBox(
+                          height: MediaQuery.sizeOf(context).height * 0.25,
+                        ),
+                        Center(
+                          child: Text(
+                            AppStrings.noAccountTrialBalance,
+                            style: AppTextStyles.subtitle.copyWith(
+                              color: AppColors.secondaryText,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   );
                 }

@@ -37,6 +37,11 @@ class JournalEntriesResponseModel {
       ),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'entries': entries.map((e) => e.toJson()).toList(),
+    'meta': meta.toJson(),
+  };
 }
 
 class JournalEntriesMetaModel {
@@ -51,6 +56,13 @@ class JournalEntriesMetaModel {
   final int lastPage;
   final int perPage;
   final int total;
+
+  Map<String, dynamic> toJson() => {
+    'current_page': currentPage,
+    'last_page': lastPage,
+    'per_page': perPage,
+    'total': total,
+  };
 }
 
 int _asInt(dynamic value) {

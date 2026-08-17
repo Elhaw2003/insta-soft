@@ -45,6 +45,12 @@ class AccountTrialBalanceResponseModel {
           : null,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'data': data.map((e) => e.toJson()).toList(),
+    'meta': meta.toJson(),
+    if (totals != null) 'totals': totals!.toJson(),
+  };
 }
 
 class AccountTrialBalanceMetaModel {
@@ -59,6 +65,13 @@ class AccountTrialBalanceMetaModel {
   final int lastPage;
   final int perPage;
   final int total;
+
+  Map<String, dynamic> toJson() => {
+    'current_page': currentPage,
+    'last_page': lastPage,
+    'per_page': perPage,
+    'total': total,
+  };
 }
 
 class AccountTrialBalanceTotalsModel {
@@ -79,6 +92,12 @@ class AccountTrialBalanceTotalsModel {
       difference: _asNum(json['difference']),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'debit': debit,
+    'credit': credit,
+    'difference': difference,
+  };
 }
 
 int _asInt(dynamic value) {

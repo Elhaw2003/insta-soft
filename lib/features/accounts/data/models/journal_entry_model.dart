@@ -34,6 +34,13 @@ class JournalEntryModel {
           .toList(),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'entry_code': entryCode,
+    'entry_type': entryType,
+    'entry_datetime': entryDatetime,
+    'lines': lines.map((e) => e.toJson()).toList(),
+  };
 }
 
 class JournalEntryLineModel {
@@ -59,6 +66,13 @@ class JournalEntryLineModel {
       credit: _numFromJson(json['credit']),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'account_code': accountCode,
+    'account_name': accountName,
+    'debit': debit,
+    'credit': credit,
+  };
 }
 
 String _stringFromJson(dynamic value) => value?.toString() ?? '';
