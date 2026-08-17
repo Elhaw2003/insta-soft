@@ -15,8 +15,12 @@ abstract class InstallmentsRepo {
     int perPage = 25,
   });
 
+  DueInstallmentsResponseModel? getCachedDueInstallments();
+
   Future<Either<Failure, InstallmentStatementsResponseModel>>
   getInstallmentStatements({int page = 1, int perPage = 25});
+
+  InstallmentStatementsResponseModel? getCachedInstallmentStatements();
 
   Future<Either<Failure, OverdueInstallmentsResponseModel>>
   getOverdueInstallments({int page = 1, int perPage = 25});
