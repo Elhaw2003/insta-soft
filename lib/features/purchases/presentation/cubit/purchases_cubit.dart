@@ -384,19 +384,24 @@ class PurchasesCubit extends Cubit<PurchasesState> {
               dateTo: null,
             ),
           );
-          return;
+        } else {
+          emit(
+            PurchaseInvoicesSuccess(
+              invoices: List.unmodifiable(_invoices),
+              totals: _invoicesTotals,
+              period: _invoicesPeriod,
+              dateFrom: null,
+              dateTo: null,
+              hasReachedMax: _invoicesCurrentPage >= _invoicesLastPage,
+              isLoadingMore: false,
+            ),
+          );
         }
 
-        emit(
-          PurchaseInvoicesSuccess(
-            invoices: List.unmodifiable(_invoices),
-            totals: _invoicesTotals,
-            period: _invoicesPeriod,
-            dateFrom: null,
-            dateTo: null,
-            hasReachedMax: _invoicesCurrentPage >= _invoicesLastPage,
-            isLoadingMore: false,
-          ),
+        await _fetchInvoicesPage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
         );
         return;
       }
@@ -409,6 +414,7 @@ class PurchasesCubit extends Cubit<PurchasesState> {
   Future<void> _fetchInvoicesPage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final hasCustomDates =
         _invoicesDateFrom != null &&
@@ -426,6 +432,11 @@ class PurchasesCubit extends Cubit<PurchasesState> {
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is PurchaseInvoicesSuccess ||
+                state is PurchaseInvoicesEmpty)) {
+          return;
+        }
         if (append && _invoices.isNotEmpty) {
           emit(
             PurchaseInvoicesSuccess(
@@ -493,6 +504,7 @@ class PurchasesCubit extends Cubit<PurchasesState> {
         _netPeriod == defaultPeriod &&
         _groupBy == ReportGroupByHelper.defaultGroupBy &&
         !_includeReturns;
+    var keepCurrentOnFailure = false;
 
     if (!forceRefresh && canUseCache) {
       final cached = _repo.getCachedPurchaseNet();
@@ -507,32 +519,33 @@ class PurchasesCubit extends Cubit<PurchasesState> {
               dateTo: null,
             ),
           );
-          return;
+        } else {
+          emit(
+            PurchaseNetSuccess(
+              buckets: List.unmodifiable(cached.data),
+              includeReturns: _includeReturns,
+              groupBy: _groupBy,
+              period: _netPeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
         }
-
-        emit(
-          PurchaseNetSuccess(
-            buckets: List.unmodifiable(cached.data),
-            includeReturns: _includeReturns,
-            groupBy: _groupBy,
-            period: _netPeriod,
-            dateFrom: null,
-            dateTo: null,
-          ),
-        );
-        return;
+        keepCurrentOnFailure = true;
       }
     }
 
-    emit(
-      PurchaseNetLoading(
-        groupBy: _groupBy,
-        includeReturns: _includeReturns,
-        period: hasCustomDates ? null : _netPeriod,
-        dateFrom: hasCustomDates ? _netDateFrom : null,
-        dateTo: hasCustomDates ? _netDateTo : null,
-      ),
-    );
+    if (!keepCurrentOnFailure) {
+      emit(
+        PurchaseNetLoading(
+          groupBy: _groupBy,
+          includeReturns: _includeReturns,
+          period: hasCustomDates ? null : _netPeriod,
+          dateFrom: hasCustomDates ? _netDateFrom : null,
+          dateTo: hasCustomDates ? _netDateTo : null,
+        ),
+      );
+    }
 
     final result = await _repo.getPurchaseNet(
       groupBy: _groupBy,
@@ -542,12 +555,31 @@ class PurchasesCubit extends Cubit<PurchasesState> {
       dateTo: hasCustomDates ? _netDateTo : null,
     );
 
-    result.fold((failure) => emit(PurchaseNetFailure(failure.message)), (
-      response,
-    ) {
-      if (response.data.isEmpty) {
+    result.fold(
+      (failure) {
+        if (keepCurrentOnFailure &&
+            (state is PurchaseNetSuccess || state is PurchaseNetEmpty)) {
+          return;
+        }
+        emit(PurchaseNetFailure(failure.message));
+      },
+      (response) {
+        if (response.data.isEmpty) {
+          emit(
+            PurchaseNetEmpty(
+              includeReturns: _includeReturns,
+              groupBy: _groupBy,
+              period: hasCustomDates ? null : _netPeriod,
+              dateFrom: hasCustomDates ? _netDateFrom : null,
+              dateTo: hasCustomDates ? _netDateTo : null,
+            ),
+          );
+          return;
+        }
+
         emit(
-          PurchaseNetEmpty(
+          PurchaseNetSuccess(
+            buckets: List.unmodifiable(response.data),
             includeReturns: _includeReturns,
             groupBy: _groupBy,
             period: hasCustomDates ? null : _netPeriod,
@@ -555,20 +587,8 @@ class PurchasesCubit extends Cubit<PurchasesState> {
             dateTo: hasCustomDates ? _netDateTo : null,
           ),
         );
-        return;
-      }
-
-      emit(
-        PurchaseNetSuccess(
-          buckets: List.unmodifiable(response.data),
-          includeReturns: _includeReturns,
-          groupBy: _groupBy,
-          period: hasCustomDates ? null : _netPeriod,
-          dateFrom: hasCustomDates ? _netDateFrom : null,
-          dateTo: hasCustomDates ? _netDateTo : null,
-        ),
-      );
-    });
+      },
+    );
   }
 
   Future<void> _loadReturnInvoicesInitial({bool forceRefresh = false}) async {
@@ -601,20 +621,25 @@ class PurchasesCubit extends Cubit<PurchasesState> {
               dateTo: null,
             ),
           );
-          return;
+        } else {
+          emit(
+            PurchaseReturnInvoicesSuccess(
+              invoices: List.unmodifiable(_returnInvoices),
+              totals: _returnInvoicesTotals,
+              period: _returnInvoicesPeriod,
+              dateFrom: null,
+              dateTo: null,
+              hasReachedMax:
+                  _returnInvoicesCurrentPage >= _returnInvoicesLastPage,
+              isLoadingMore: false,
+            ),
+          );
         }
 
-        emit(
-          PurchaseReturnInvoicesSuccess(
-            invoices: List.unmodifiable(_returnInvoices),
-            totals: _returnInvoicesTotals,
-            period: _returnInvoicesPeriod,
-            dateFrom: null,
-            dateTo: null,
-            hasReachedMax:
-                _returnInvoicesCurrentPage >= _returnInvoicesLastPage,
-            isLoadingMore: false,
-          ),
+        await _fetchReturnInvoicesPage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
         );
         return;
       }
@@ -627,6 +652,7 @@ class PurchasesCubit extends Cubit<PurchasesState> {
   Future<void> _fetchReturnInvoicesPage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final hasCustomDates =
         _returnInvoicesDateFrom != null &&
@@ -644,6 +670,11 @@ class PurchasesCubit extends Cubit<PurchasesState> {
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is PurchaseReturnInvoicesSuccess ||
+                state is PurchaseReturnInvoicesEmpty)) {
+          return;
+        }
         if (append && _returnInvoices.isNotEmpty) {
           emit(
             PurchaseReturnInvoicesSuccess(
@@ -712,6 +743,7 @@ class PurchasesCubit extends Cubit<PurchasesState> {
         !hasCustomDates &&
         _returnsNetPeriod == defaultPeriod &&
         _returnsNetGroupBy == ReportGroupByHelper.defaultGroupBy;
+    var keepCurrentOnFailure = false;
 
     if (!forceRefresh && canUseCache) {
       final cached = _repo.getCachedPurchaseReturnsNet();
@@ -725,30 +757,31 @@ class PurchasesCubit extends Cubit<PurchasesState> {
               dateTo: null,
             ),
           );
-          return;
+        } else {
+          emit(
+            PurchaseReturnsNetSuccess(
+              buckets: List.unmodifiable(cached.data),
+              groupBy: _returnsNetGroupBy,
+              period: _returnsNetPeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
         }
-
-        emit(
-          PurchaseReturnsNetSuccess(
-            buckets: List.unmodifiable(cached.data),
-            groupBy: _returnsNetGroupBy,
-            period: _returnsNetPeriod,
-            dateFrom: null,
-            dateTo: null,
-          ),
-        );
-        return;
+        keepCurrentOnFailure = true;
       }
     }
 
-    emit(
-      PurchaseReturnsNetLoading(
-        groupBy: _returnsNetGroupBy,
-        period: hasCustomDates ? null : _returnsNetPeriod,
-        dateFrom: hasCustomDates ? _returnsNetDateFrom : null,
-        dateTo: hasCustomDates ? _returnsNetDateTo : null,
-      ),
-    );
+    if (!keepCurrentOnFailure) {
+      emit(
+        PurchaseReturnsNetLoading(
+          groupBy: _returnsNetGroupBy,
+          period: hasCustomDates ? null : _returnsNetPeriod,
+          dateFrom: hasCustomDates ? _returnsNetDateFrom : null,
+          dateTo: hasCustomDates ? _returnsNetDateTo : null,
+        ),
+      );
+    }
 
     final result = await _repo.getPurchaseReturnsNet(
       groupBy: _returnsNetGroupBy,
@@ -757,31 +790,39 @@ class PurchasesCubit extends Cubit<PurchasesState> {
       dateTo: hasCustomDates ? _returnsNetDateTo : null,
     );
 
-    result.fold((failure) => emit(PurchaseReturnsNetFailure(failure.message)), (
-      response,
-    ) {
-      if (response.data.isEmpty) {
+    result.fold(
+      (failure) {
+        if (keepCurrentOnFailure &&
+            (state is PurchaseReturnsNetSuccess ||
+                state is PurchaseReturnsNetEmpty)) {
+          return;
+        }
+        emit(PurchaseReturnsNetFailure(failure.message));
+      },
+      (response) {
+        if (response.data.isEmpty) {
+          emit(
+            PurchaseReturnsNetEmpty(
+              groupBy: _returnsNetGroupBy,
+              period: hasCustomDates ? null : _returnsNetPeriod,
+              dateFrom: hasCustomDates ? _returnsNetDateFrom : null,
+              dateTo: hasCustomDates ? _returnsNetDateTo : null,
+            ),
+          );
+          return;
+        }
+
         emit(
-          PurchaseReturnsNetEmpty(
+          PurchaseReturnsNetSuccess(
+            buckets: List.unmodifiable(response.data),
             groupBy: _returnsNetGroupBy,
             period: hasCustomDates ? null : _returnsNetPeriod,
             dateFrom: hasCustomDates ? _returnsNetDateFrom : null,
             dateTo: hasCustomDates ? _returnsNetDateTo : null,
           ),
         );
-        return;
-      }
-
-      emit(
-        PurchaseReturnsNetSuccess(
-          buckets: List.unmodifiable(response.data),
-          groupBy: _returnsNetGroupBy,
-          period: hasCustomDates ? null : _returnsNetPeriod,
-          dateFrom: hasCustomDates ? _returnsNetDateFrom : null,
-          dateTo: hasCustomDates ? _returnsNetDateTo : null,
-        ),
-      );
-    });
+      },
+    );
   }
 
   Future<void> _loadItemsMovementInitial({bool forceRefresh = false}) async {
@@ -814,20 +855,25 @@ class PurchasesCubit extends Cubit<PurchasesState> {
               dateTo: null,
             ),
           );
-          return;
+        } else {
+          emit(
+            PurchaseItemsMovementSuccess(
+              items: List.unmodifiable(_itemsMovement),
+              totals: _itemsMovementTotals,
+              period: _itemsMovementPeriod,
+              dateFrom: null,
+              dateTo: null,
+              hasReachedMax:
+                  _itemsMovementCurrentPage >= _itemsMovementLastPage,
+              isLoadingMore: false,
+            ),
+          );
         }
 
-        emit(
-          PurchaseItemsMovementSuccess(
-            items: List.unmodifiable(_itemsMovement),
-            totals: _itemsMovementTotals,
-            period: _itemsMovementPeriod,
-            dateFrom: null,
-            dateTo: null,
-            hasReachedMax:
-                _itemsMovementCurrentPage >= _itemsMovementLastPage,
-            isLoadingMore: false,
-          ),
+        await _fetchItemsMovementPage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
         );
         return;
       }
@@ -840,6 +886,7 @@ class PurchasesCubit extends Cubit<PurchasesState> {
   Future<void> _fetchItemsMovementPage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final hasCustomDates =
         _itemsMovementDateFrom != null &&
@@ -857,6 +904,11 @@ class PurchasesCubit extends Cubit<PurchasesState> {
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is PurchaseItemsMovementSuccess ||
+                state is PurchaseItemsMovementEmpty)) {
+          return;
+        }
         if (append && _itemsMovement.isNotEmpty) {
           emit(
             PurchaseItemsMovementSuccess(
@@ -946,21 +998,26 @@ class PurchasesCubit extends Cubit<PurchasesState> {
               dateTo: null,
             ),
           );
-          return;
+        } else {
+          emit(
+            PurchaseReturnItemsMovementSuccess(
+              items: List.unmodifiable(_returnItemsMovement),
+              totals: _returnItemsMovementTotals,
+              period: _returnItemsMovementPeriod,
+              dateFrom: null,
+              dateTo: null,
+              hasReachedMax:
+                  _returnItemsMovementCurrentPage >=
+                  _returnItemsMovementLastPage,
+              isLoadingMore: false,
+            ),
+          );
         }
 
-        emit(
-          PurchaseReturnItemsMovementSuccess(
-            items: List.unmodifiable(_returnItemsMovement),
-            totals: _returnItemsMovementTotals,
-            period: _returnItemsMovementPeriod,
-            dateFrom: null,
-            dateTo: null,
-            hasReachedMax:
-                _returnItemsMovementCurrentPage >=
-                _returnItemsMovementLastPage,
-            isLoadingMore: false,
-          ),
+        await _fetchReturnItemsMovementPage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
         );
         return;
       }
@@ -973,6 +1030,7 @@ class PurchasesCubit extends Cubit<PurchasesState> {
   Future<void> _fetchReturnItemsMovementPage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final hasCustomDates =
         _returnItemsMovementDateFrom != null &&
@@ -990,6 +1048,11 @@ class PurchasesCubit extends Cubit<PurchasesState> {
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is PurchaseReturnItemsMovementSuccess ||
+                state is PurchaseReturnItemsMovementEmpty)) {
+          return;
+        }
         if (append && _returnItemsMovement.isNotEmpty) {
           emit(
             PurchaseReturnItemsMovementSuccess(
@@ -1076,18 +1139,23 @@ class PurchasesCubit extends Cubit<PurchasesState> {
               dateTo: null,
             ),
           );
-          return;
+        } else {
+          emit(
+            PurchaseItemTotalsSuccess(
+              items: List.unmodifiable(_itemTotals),
+              period: _itemTotalsPeriod,
+              dateFrom: null,
+              dateTo: null,
+              hasReachedMax: _itemTotalsCurrentPage >= _itemTotalsLastPage,
+              isLoadingMore: false,
+            ),
+          );
         }
 
-        emit(
-          PurchaseItemTotalsSuccess(
-            items: List.unmodifiable(_itemTotals),
-            period: _itemTotalsPeriod,
-            dateFrom: null,
-            dateTo: null,
-            hasReachedMax: _itemTotalsCurrentPage >= _itemTotalsLastPage,
-            isLoadingMore: false,
-          ),
+        await _fetchItemTotalsPage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
         );
         return;
       }
@@ -1100,6 +1168,7 @@ class PurchasesCubit extends Cubit<PurchasesState> {
   Future<void> _fetchItemTotalsPage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final hasCustomDates =
         _itemTotalsDateFrom != null &&
@@ -1117,6 +1186,11 @@ class PurchasesCubit extends Cubit<PurchasesState> {
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is PurchaseItemTotalsSuccess ||
+                state is PurchaseItemTotalsEmpty)) {
+          return;
+        }
         if (append && _itemTotals.isNotEmpty) {
           emit(
             PurchaseItemTotalsSuccess(
