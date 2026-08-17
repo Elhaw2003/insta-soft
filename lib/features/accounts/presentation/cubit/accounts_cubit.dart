@@ -154,6 +154,7 @@ class AccountsCubit extends Cubit<AccountsState> {
         _taxReportDateTo != null &&
         _taxReportDateTo!.isNotEmpty;
     final canUseCache = !hasCustomDates && _taxReportPeriod == defaultPeriod;
+    var keepCurrentOnFailure = false;
 
     if (!forceRefresh && canUseCache) {
       final cached = _repo.getCachedTaxReport();
@@ -166,17 +167,19 @@ class AccountsCubit extends Cubit<AccountsState> {
             dateTo: null,
           ),
         );
-        return;
+        keepCurrentOnFailure = true;
       }
     }
 
-    emit(
-      TaxReportLoading(
-        period: hasCustomDates ? null : _taxReportPeriod,
-        dateFrom: hasCustomDates ? _taxReportDateFrom : null,
-        dateTo: hasCustomDates ? _taxReportDateTo : null,
-      ),
-    );
+    if (!keepCurrentOnFailure) {
+      emit(
+        TaxReportLoading(
+          period: hasCustomDates ? null : _taxReportPeriod,
+          dateFrom: hasCustomDates ? _taxReportDateFrom : null,
+          dateTo: hasCustomDates ? _taxReportDateTo : null,
+        ),
+      );
+    }
 
     final result = await _repo.getTaxReport(
       period: _taxReportPeriod,
@@ -185,7 +188,12 @@ class AccountsCubit extends Cubit<AccountsState> {
     );
 
     result.fold(
-      (failure) => emit(TaxReportFailure(failure.message)),
+      (failure) {
+        if (keepCurrentOnFailure && state is TaxReportSuccess) {
+          return;
+        }
+        emit(TaxReportFailure(failure.message));
+      },
       (response) => emit(
         TaxReportSuccess(
           report: response.data,
@@ -227,19 +235,24 @@ class AccountsCubit extends Cubit<AccountsState> {
               dateTo: null,
             ),
           );
-          return;
+        } else {
+          emit(
+            AccountTrialBalanceSuccess(
+              items: List.unmodifiable(_trialBalances),
+              totals: _trialBalanceTotals,
+              period: _trialBalancePeriod,
+              dateFrom: null,
+              dateTo: null,
+              hasReachedMax: _trialBalanceCurrentPage >= _trialBalanceLastPage,
+              isLoadingMore: false,
+            ),
+          );
         }
 
-        emit(
-          AccountTrialBalanceSuccess(
-            items: List.unmodifiable(_trialBalances),
-            totals: _trialBalanceTotals,
-            period: _trialBalancePeriod,
-            dateFrom: null,
-            dateTo: null,
-            hasReachedMax: _trialBalanceCurrentPage >= _trialBalanceLastPage,
-            isLoadingMore: false,
-          ),
+        await _fetchTrialBalancePage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
         );
         return;
       }
@@ -252,6 +265,7 @@ class AccountsCubit extends Cubit<AccountsState> {
   Future<void> _fetchTrialBalancePage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final hasCustomDates =
         _trialBalanceDateFrom != null &&
@@ -269,6 +283,11 @@ class AccountsCubit extends Cubit<AccountsState> {
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is AccountTrialBalanceSuccess ||
+                state is AccountTrialBalanceEmpty)) {
+          return;
+        }
         if (append && _trialBalances.isNotEmpty) {
           emit(
             AccountTrialBalanceSuccess(
@@ -355,19 +374,24 @@ class AccountsCubit extends Cubit<AccountsState> {
               dateTo: null,
             ),
           );
-          return;
+        } else {
+          emit(
+            JournalEntriesSuccess(
+              entries: List.unmodifiable(_journalEntries),
+              period: _journalEntriesPeriod,
+              dateFrom: null,
+              dateTo: null,
+              hasReachedMax:
+                  _journalEntriesCurrentPage >= _journalEntriesLastPage,
+              isLoadingMore: false,
+            ),
+          );
         }
 
-        emit(
-          JournalEntriesSuccess(
-            entries: List.unmodifiable(_journalEntries),
-            period: _journalEntriesPeriod,
-            dateFrom: null,
-            dateTo: null,
-            hasReachedMax:
-                _journalEntriesCurrentPage >= _journalEntriesLastPage,
-            isLoadingMore: false,
-          ),
+        await _fetchJournalEntriesPage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
         );
         return;
       }
@@ -380,6 +404,7 @@ class AccountsCubit extends Cubit<AccountsState> {
   Future<void> _fetchJournalEntriesPage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final hasCustomDates =
         _journalEntriesDateFrom != null &&
@@ -397,6 +422,10 @@ class AccountsCubit extends Cubit<AccountsState> {
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is JournalEntriesSuccess || state is JournalEntriesEmpty)) {
+          return;
+        }
         if (append && _journalEntries.isNotEmpty) {
           emit(
             JournalEntriesSuccess(
