@@ -288,19 +288,24 @@ class SalesCubit extends Cubit<SalesState> {
               dateTo: null,
             ),
           );
-          return;
+        } else {
+          emit(
+            SalesInvoicesSuccess(
+              invoices: List.unmodifiable(_invoices),
+              totals: _invoicesTotals,
+              period: _invoicesPeriod,
+              dateFrom: null,
+              dateTo: null,
+              hasReachedMax: _invoicesCurrentPage >= _invoicesLastPage,
+              isLoadingMore: false,
+            ),
+          );
         }
 
-        emit(
-          SalesInvoicesSuccess(
-            invoices: List.unmodifiable(_invoices),
-            totals: _invoicesTotals,
-            period: _invoicesPeriod,
-            dateFrom: null,
-            dateTo: null,
-            hasReachedMax: _invoicesCurrentPage >= _invoicesLastPage,
-            isLoadingMore: false,
-          ),
+        await _fetchInvoicesPage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
         );
         return;
       }
@@ -313,6 +318,7 @@ class SalesCubit extends Cubit<SalesState> {
   Future<void> _fetchInvoicesPage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final hasCustomDates =
         _invoicesDateFrom != null &&
@@ -330,6 +336,10 @@ class SalesCubit extends Cubit<SalesState> {
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is SalesInvoicesSuccess || state is SalesInvoicesEmpty)) {
+          return;
+        }
         if (append && _invoices.isNotEmpty) {
           emit(
             SalesInvoicesSuccess(
@@ -397,6 +407,7 @@ class SalesCubit extends Cubit<SalesState> {
         _netPeriod == defaultPeriod &&
         _groupBy == defaultGroupBy &&
         _includeReturns;
+    var keepCurrentOnFailure = false;
 
     if (!forceRefresh && canUseCache) {
       final cached = _repo.getCachedSalesNet();
@@ -411,32 +422,33 @@ class SalesCubit extends Cubit<SalesState> {
               dateTo: null,
             ),
           );
-          return;
+        } else {
+          emit(
+            SalesNetSuccess(
+              buckets: List.unmodifiable(cached.data),
+              groupBy: _groupBy,
+              includeReturns: _includeReturns,
+              period: _netPeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
         }
-
-        emit(
-          SalesNetSuccess(
-            buckets: List.unmodifiable(cached.data),
-            groupBy: _groupBy,
-            includeReturns: _includeReturns,
-            period: _netPeriod,
-            dateFrom: null,
-            dateTo: null,
-          ),
-        );
-        return;
+        keepCurrentOnFailure = true;
       }
     }
 
-    emit(
-      SalesNetLoading(
-        groupBy: _groupBy,
-        includeReturns: _includeReturns,
-        period: hasCustomDates ? null : _netPeriod,
-        dateFrom: hasCustomDates ? _netDateFrom : null,
-        dateTo: hasCustomDates ? _netDateTo : null,
-      ),
-    );
+    if (!keepCurrentOnFailure) {
+      emit(
+        SalesNetLoading(
+          groupBy: _groupBy,
+          includeReturns: _includeReturns,
+          period: hasCustomDates ? null : _netPeriod,
+          dateFrom: hasCustomDates ? _netDateFrom : null,
+          dateTo: hasCustomDates ? _netDateTo : null,
+        ),
+      );
+    }
 
     final result = await _repo.getSalesNet(
       groupBy: _groupBy,
@@ -446,12 +458,31 @@ class SalesCubit extends Cubit<SalesState> {
       dateTo: hasCustomDates ? _netDateTo : null,
     );
 
-    result.fold((failure) => emit(SalesNetFailure(failure.message)), (
-      response,
-    ) {
-      if (response.data.isEmpty) {
+    result.fold(
+      (failure) {
+        if (keepCurrentOnFailure &&
+            (state is SalesNetSuccess || state is SalesNetEmpty)) {
+          return;
+        }
+        emit(SalesNetFailure(failure.message));
+      },
+      (response) {
+        if (response.data.isEmpty) {
+          emit(
+            SalesNetEmpty(
+              groupBy: _groupBy,
+              includeReturns: _includeReturns,
+              period: hasCustomDates ? null : _netPeriod,
+              dateFrom: hasCustomDates ? _netDateFrom : null,
+              dateTo: hasCustomDates ? _netDateTo : null,
+            ),
+          );
+          return;
+        }
+
         emit(
-          SalesNetEmpty(
+          SalesNetSuccess(
+            buckets: List.unmodifiable(response.data),
             groupBy: _groupBy,
             includeReturns: _includeReturns,
             period: hasCustomDates ? null : _netPeriod,
@@ -459,20 +490,8 @@ class SalesCubit extends Cubit<SalesState> {
             dateTo: hasCustomDates ? _netDateTo : null,
           ),
         );
-        return;
-      }
-
-      emit(
-        SalesNetSuccess(
-          buckets: List.unmodifiable(response.data),
-          groupBy: _groupBy,
-          includeReturns: _includeReturns,
-          period: hasCustomDates ? null : _netPeriod,
-          dateFrom: hasCustomDates ? _netDateFrom : null,
-          dateTo: hasCustomDates ? _netDateTo : null,
-        ),
-      );
-    });
+      },
+    );
   }
 
   Future<void> _fetchSalesReturns({bool forceRefresh = false}) async {
@@ -485,6 +504,7 @@ class SalesCubit extends Cubit<SalesState> {
         !hasCustomDates &&
         _returnsPeriod == defaultPeriod &&
         _returnsGroupBy == defaultGroupBy;
+    var keepCurrentOnFailure = false;
 
     if (!forceRefresh && canUseCache) {
       final cached = _repo.getCachedSalesReturns();
@@ -498,30 +518,31 @@ class SalesCubit extends Cubit<SalesState> {
               dateTo: null,
             ),
           );
-          return;
+        } else {
+          emit(
+            SalesReturnsSuccess(
+              buckets: List.unmodifiable(cached.data),
+              groupBy: _returnsGroupBy,
+              period: _returnsPeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
         }
-
-        emit(
-          SalesReturnsSuccess(
-            buckets: List.unmodifiable(cached.data),
-            groupBy: _returnsGroupBy,
-            period: _returnsPeriod,
-            dateFrom: null,
-            dateTo: null,
-          ),
-        );
-        return;
+        keepCurrentOnFailure = true;
       }
     }
 
-    emit(
-      SalesReturnsLoading(
-        groupBy: _returnsGroupBy,
-        period: hasCustomDates ? null : _returnsPeriod,
-        dateFrom: hasCustomDates ? _returnsDateFrom : null,
-        dateTo: hasCustomDates ? _returnsDateTo : null,
-      ),
-    );
+    if (!keepCurrentOnFailure) {
+      emit(
+        SalesReturnsLoading(
+          groupBy: _returnsGroupBy,
+          period: hasCustomDates ? null : _returnsPeriod,
+          dateFrom: hasCustomDates ? _returnsDateFrom : null,
+          dateTo: hasCustomDates ? _returnsDateTo : null,
+        ),
+      );
+    }
 
     final result = await _repo.getSalesReturnsNet(
       groupBy: _returnsGroupBy,
@@ -530,31 +551,38 @@ class SalesCubit extends Cubit<SalesState> {
       dateTo: hasCustomDates ? _returnsDateTo : null,
     );
 
-    result.fold((failure) => emit(SalesReturnsFailure(failure.message)), (
-      response,
-    ) {
-      if (response.data.isEmpty) {
+    result.fold(
+      (failure) {
+        if (keepCurrentOnFailure &&
+            (state is SalesReturnsSuccess || state is SalesReturnsEmpty)) {
+          return;
+        }
+        emit(SalesReturnsFailure(failure.message));
+      },
+      (response) {
+        if (response.data.isEmpty) {
+          emit(
+            SalesReturnsEmpty(
+              groupBy: _returnsGroupBy,
+              period: hasCustomDates ? null : _returnsPeriod,
+              dateFrom: hasCustomDates ? _returnsDateFrom : null,
+              dateTo: hasCustomDates ? _returnsDateTo : null,
+            ),
+          );
+          return;
+        }
+
         emit(
-          SalesReturnsEmpty(
+          SalesReturnsSuccess(
+            buckets: List.unmodifiable(response.data),
             groupBy: _returnsGroupBy,
             period: hasCustomDates ? null : _returnsPeriod,
             dateFrom: hasCustomDates ? _returnsDateFrom : null,
             dateTo: hasCustomDates ? _returnsDateTo : null,
           ),
         );
-        return;
-      }
-
-      emit(
-        SalesReturnsSuccess(
-          buckets: List.unmodifiable(response.data),
-          groupBy: _returnsGroupBy,
-          period: hasCustomDates ? null : _returnsPeriod,
-          dateFrom: hasCustomDates ? _returnsDateFrom : null,
-          dateTo: hasCustomDates ? _returnsDateTo : null,
-        ),
-      );
-    });
+      },
+    );
   }
 
   Future<void> _loadItemsMovementInitial({bool forceRefresh = false}) async {
@@ -587,20 +615,25 @@ class SalesCubit extends Cubit<SalesState> {
               dateTo: null,
             ),
           );
-          return;
+        } else {
+          emit(
+            SalesItemsMovementSuccess(
+              items: List.unmodifiable(_itemsMovement),
+              totals: _itemsMovementTotals,
+              period: _itemsMovementPeriod,
+              dateFrom: null,
+              dateTo: null,
+              hasReachedMax:
+                  _itemsMovementCurrentPage >= _itemsMovementLastPage,
+              isLoadingMore: false,
+            ),
+          );
         }
 
-        emit(
-          SalesItemsMovementSuccess(
-            items: List.unmodifiable(_itemsMovement),
-            totals: _itemsMovementTotals,
-            period: _itemsMovementPeriod,
-            dateFrom: null,
-            dateTo: null,
-            hasReachedMax:
-                _itemsMovementCurrentPage >= _itemsMovementLastPage,
-            isLoadingMore: false,
-          ),
+        await _fetchItemsMovementPage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
         );
         return;
       }
@@ -613,6 +646,7 @@ class SalesCubit extends Cubit<SalesState> {
   Future<void> _fetchItemsMovementPage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final hasCustomDates =
         _itemsMovementDateFrom != null &&
@@ -630,6 +664,11 @@ class SalesCubit extends Cubit<SalesState> {
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is SalesItemsMovementSuccess ||
+                state is SalesItemsMovementEmpty)) {
+          return;
+        }
         if (append && _itemsMovement.isNotEmpty) {
           emit(
             SalesItemsMovementSuccess(
@@ -713,18 +752,23 @@ class SalesCubit extends Cubit<SalesState> {
               dateTo: null,
             ),
           );
-          return;
+        } else {
+          emit(
+            SalesSessionsSuccess(
+              sessions: List.unmodifiable(_sessions),
+              period: _sessionsPeriod,
+              dateFrom: null,
+              dateTo: null,
+              hasReachedMax: _sessionsCurrentPage >= _sessionsLastPage,
+              isLoadingMore: false,
+            ),
+          );
         }
 
-        emit(
-          SalesSessionsSuccess(
-            sessions: List.unmodifiable(_sessions),
-            period: _sessionsPeriod,
-            dateFrom: null,
-            dateTo: null,
-            hasReachedMax: _sessionsCurrentPage >= _sessionsLastPage,
-            isLoadingMore: false,
-          ),
+        await _fetchSessionsPage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
         );
         return;
       }
@@ -737,6 +781,7 @@ class SalesCubit extends Cubit<SalesState> {
   Future<void> _fetchSessionsPage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final hasCustomDates =
         _sessionsDateFrom != null &&
@@ -754,6 +799,10 @@ class SalesCubit extends Cubit<SalesState> {
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is SalesSessionsSuccess || state is SalesSessionsEmpty)) {
+          return;
+        }
         if (append && _sessions.isNotEmpty) {
           emit(
             SalesSessionsSuccess(
