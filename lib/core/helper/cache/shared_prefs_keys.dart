@@ -32,6 +32,11 @@ class SharedPrefsKeys {
   static const String taxReport = 'tax_report_cache';
   static const String dueInstallments = 'due_installments_cache';
   static const String installmentStatements = 'installment_statements_cache';
+  static const String overdueInstallments = 'overdue_installments_cache';
+  static const String expectedRevenue = 'expected_revenue_cache';
+  static const String activeContracts = 'active_contracts_cache';
+  static const String installmentProfit = 'installment_profit_cache';
+  static const String guarantors = 'guarantors_cache';
 
   static String customerStatistics(String code) =>
       '$customerStatisticsPrefix$code';
