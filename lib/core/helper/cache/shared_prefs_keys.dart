@@ -19,6 +19,14 @@ class SharedPrefsKeys {
   static const String salesReturns = 'sales_returns_cache';
   static const String salesItemsMovement = 'sales_items_movement_cache';
   static const String salesSessions = 'sales_sessions_cache';
+  static const String purchaseInvoices = 'purchase_invoices_cache';
+  static const String purchaseNet = 'purchase_net_cache';
+  static const String purchaseReturnInvoices = 'purchase_return_invoices_cache';
+  static const String purchaseReturnsNet = 'purchase_returns_net_cache';
+  static const String purchaseItemsMovement = 'purchase_items_movement_cache';
+  static const String purchaseReturnItemsMovement =
+      'purchase_return_items_movement_cache';
+  static const String purchaseItemTotals = 'purchase_item_totals_cache';
 
   static String customerStatistics(String code) =>
       '$customerStatisticsPrefix$code';

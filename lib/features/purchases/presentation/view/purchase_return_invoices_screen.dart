@@ -159,22 +159,32 @@ class _PurchaseReturnInvoicesScreenState extends State<PurchaseReturnInvoicesScr
                 }
 
                 if (state is PurchaseReturnInvoicesEmpty) {
-                  return ListView(
-                    padding: EdgeInsets.all(AppSpacing.lg),
-                    children: [
-                      if (state.totals != null) ...[
-                        _TotalsHeader(totals: state.totals!),
-                        SizedBox(height: AppSpacing.xl),
-                      ],
-                      Center(
-                        child: Text(
-                          AppStrings.noPurchaseReturnInvoices,
-                          style: AppTextStyles.subtitle.copyWith(
-                            color: AppColors.secondaryText,
+                  return RefreshIndicator(
+                    color: AppColors.primary,
+                    onRefresh: () => context
+                        .read<PurchasesCubit>()
+                        .retryPurchaseReturnInvoices(),
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.all(AppSpacing.lg),
+                      children: [
+                        if (state.totals != null) ...[
+                          _TotalsHeader(totals: state.totals!),
+                          SizedBox(height: AppSpacing.xl),
+                        ],
+                        SizedBox(
+                          height: MediaQuery.sizeOf(context).height * 0.2,
+                        ),
+                        Center(
+                          child: Text(
+                            AppStrings.noPurchaseReturnInvoices,
+                            style: AppTextStyles.subtitle.copyWith(
+                              color: AppColors.secondaryText,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   );
                 }
 

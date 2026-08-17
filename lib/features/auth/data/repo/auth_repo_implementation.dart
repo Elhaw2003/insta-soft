@@ -10,6 +10,7 @@ import 'package:insta_soft_app/features/auth/data/repo/auth_repo.dart';
 import 'package:insta_soft_app/features/auth/data/models/login_request_model.dart';
 import 'package:insta_soft_app/features/auth/data/models/login_response_model.dart';
 import 'package:insta_soft_app/features/customers/data/local/customer_balances_local_data_source.dart';
+import 'package:insta_soft_app/features/purchases/data/local/purchases_local_data_source.dart';
 import 'package:insta_soft_app/features/sales/data/local/sales_local_data_source.dart';
 import 'package:insta_soft_app/features/suppliers/data/local/supplier_balances_local_data_source.dart';
 
@@ -20,6 +21,7 @@ class AuthRepoImplementation implements AuthRepo {
     required this.customerBalancesLocalDataSource,
     required this.supplierBalancesLocalDataSource,
     required this.salesLocalDataSource,
+    required this.purchasesLocalDataSource,
   });
 
   final ApiConsumer apiConsumer;
@@ -27,6 +29,7 @@ class AuthRepoImplementation implements AuthRepo {
   final CustomerBalancesLocalDataSource customerBalancesLocalDataSource;
   final SupplierBalancesLocalDataSource supplierBalancesLocalDataSource;
   final SalesLocalDataSource salesLocalDataSource;
+  final PurchasesLocalDataSource purchasesLocalDataSource;
 
   @override
   Future<Either<Failure, LoginResponseModel>> login(
@@ -79,6 +82,7 @@ class AuthRepoImplementation implements AuthRepo {
       await customerBalancesLocalDataSource.clearCustomerBalancesCache();
       await supplierBalancesLocalDataSource.clearSupplierBalancesCache();
       await salesLocalDataSource.clearSalesCache();
+      await purchasesLocalDataSource.clearPurchasesCache();
       return Right(message);
     } on AppException catch (exception) {
       return Left(mapExceptionToFailure(exception));

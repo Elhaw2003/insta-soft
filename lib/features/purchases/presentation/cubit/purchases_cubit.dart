@@ -75,11 +75,11 @@ class PurchasesCubit extends Cubit<PurchasesState> {
   bool _isLoadingMoreItemTotals = false;
   final List<PurchaseItemTotalModel> _itemTotals = [];
 
-  Future<void> loadPurchaseInvoices() async {
+  Future<void> loadPurchaseInvoices({bool forceRefresh = false}) async {
     _invoicesPeriod = defaultPeriod;
     _invoicesDateFrom = null;
     _invoicesDateTo = null;
-    await _loadInvoicesInitial();
+    await _loadInvoicesInitial(forceRefresh: forceRefresh);
   }
 
   Future<void> changeInvoicesPeriod(int period) async {
@@ -98,7 +98,8 @@ class PurchasesCubit extends Cubit<PurchasesState> {
     await _loadInvoicesInitial();
   }
 
-  Future<void> retryPurchaseInvoices() => _loadInvoicesInitial();
+  Future<void> retryPurchaseInvoices() =>
+      _loadInvoicesInitial(forceRefresh: true);
 
   Future<void> loadMoreInvoices() async {
     if (_isLoadingMoreInvoices) return;
@@ -113,13 +114,13 @@ class PurchasesCubit extends Cubit<PurchasesState> {
     _isLoadingMoreInvoices = false;
   }
 
-  Future<void> loadPurchaseNet() async {
+  Future<void> loadPurchaseNet({bool forceRefresh = false}) async {
     _netPeriod = defaultPeriod;
     _netDateFrom = null;
     _netDateTo = null;
     _includeReturns = false;
     _groupBy = ReportGroupByHelper.defaultGroupBy;
-    await _fetchPurchaseNet();
+    await _fetchPurchaseNet(forceRefresh: forceRefresh);
   }
 
   Future<void> changeNetPeriod(int period) async {
@@ -148,13 +149,13 @@ class PurchasesCubit extends Cubit<PurchasesState> {
     await _fetchPurchaseNet();
   }
 
-  Future<void> retryPurchaseNet() => _fetchPurchaseNet();
+  Future<void> retryPurchaseNet() => _fetchPurchaseNet(forceRefresh: true);
 
-  Future<void> loadPurchaseReturnInvoices() async {
+  Future<void> loadPurchaseReturnInvoices({bool forceRefresh = false}) async {
     _returnInvoicesPeriod = defaultPeriod;
     _returnInvoicesDateFrom = null;
     _returnInvoicesDateTo = null;
-    await _loadReturnInvoicesInitial();
+    await _loadReturnInvoicesInitial(forceRefresh: forceRefresh);
   }
 
   Future<void> changeReturnInvoicesPeriod(int period) async {
@@ -173,7 +174,8 @@ class PurchasesCubit extends Cubit<PurchasesState> {
     await _loadReturnInvoicesInitial();
   }
 
-  Future<void> retryPurchaseReturnInvoices() => _loadReturnInvoicesInitial();
+  Future<void> retryPurchaseReturnInvoices() =>
+      _loadReturnInvoicesInitial(forceRefresh: true);
 
   Future<void> loadMoreReturnInvoices() async {
     if (_isLoadingMoreReturnInvoices) return;
@@ -191,12 +193,12 @@ class PurchasesCubit extends Cubit<PurchasesState> {
     _isLoadingMoreReturnInvoices = false;
   }
 
-  Future<void> loadPurchaseReturnsNet() async {
+  Future<void> loadPurchaseReturnsNet({bool forceRefresh = false}) async {
     _returnsNetPeriod = defaultPeriod;
     _returnsNetDateFrom = null;
     _returnsNetDateTo = null;
     _returnsNetGroupBy = ReportGroupByHelper.defaultGroupBy;
-    await _fetchPurchaseReturnsNet();
+    await _fetchPurchaseReturnsNet(forceRefresh: forceRefresh);
   }
 
   Future<void> changeReturnsNetPeriod(int period) async {
@@ -220,13 +222,14 @@ class PurchasesCubit extends Cubit<PurchasesState> {
     await _fetchPurchaseReturnsNet();
   }
 
-  Future<void> retryPurchaseReturnsNet() => _fetchPurchaseReturnsNet();
+  Future<void> retryPurchaseReturnsNet() =>
+      _fetchPurchaseReturnsNet(forceRefresh: true);
 
-  Future<void> loadPurchaseItemsMovement() async {
+  Future<void> loadPurchaseItemsMovement({bool forceRefresh = false}) async {
     _itemsMovementPeriod = defaultPeriod;
     _itemsMovementDateFrom = null;
     _itemsMovementDateTo = null;
-    await _loadItemsMovementInitial();
+    await _loadItemsMovementInitial(forceRefresh: forceRefresh);
   }
 
   Future<void> changePurchaseItemsMovementPeriod(int period) async {
@@ -245,7 +248,8 @@ class PurchasesCubit extends Cubit<PurchasesState> {
     await _loadItemsMovementInitial();
   }
 
-  Future<void> retryPurchaseItemsMovement() => _loadItemsMovementInitial();
+  Future<void> retryPurchaseItemsMovement() =>
+      _loadItemsMovementInitial(forceRefresh: true);
 
   Future<void> loadMorePurchaseItemsMovement() async {
     if (_isLoadingMoreItemsMovement) return;
@@ -263,11 +267,13 @@ class PurchasesCubit extends Cubit<PurchasesState> {
     _isLoadingMoreItemsMovement = false;
   }
 
-  Future<void> loadPurchaseReturnItemsMovement() async {
+  Future<void> loadPurchaseReturnItemsMovement({
+    bool forceRefresh = false,
+  }) async {
     _returnItemsMovementPeriod = defaultPeriod;
     _returnItemsMovementDateFrom = null;
     _returnItemsMovementDateTo = null;
-    await _loadReturnItemsMovementInitial();
+    await _loadReturnItemsMovementInitial(forceRefresh: forceRefresh);
   }
 
   Future<void> changePurchaseReturnItemsMovementPeriod(int period) async {
@@ -287,7 +293,7 @@ class PurchasesCubit extends Cubit<PurchasesState> {
   }
 
   Future<void> retryPurchaseReturnItemsMovement() =>
-      _loadReturnItemsMovementInitial();
+      _loadReturnItemsMovementInitial(forceRefresh: true);
 
   Future<void> loadMorePurchaseReturnItemsMovement() async {
     if (_isLoadingMoreReturnItemsMovement) return;
@@ -307,11 +313,11 @@ class PurchasesCubit extends Cubit<PurchasesState> {
     _isLoadingMoreReturnItemsMovement = false;
   }
 
-  Future<void> loadPurchaseItemTotals() async {
+  Future<void> loadPurchaseItemTotals({bool forceRefresh = false}) async {
     _itemTotalsPeriod = defaultPeriod;
     _itemTotalsDateFrom = null;
     _itemTotalsDateTo = null;
-    await _loadItemTotalsInitial();
+    await _loadItemTotalsInitial(forceRefresh: forceRefresh);
   }
 
   Future<void> changePurchaseItemTotalsPeriod(int period) async {
@@ -330,7 +336,8 @@ class PurchasesCubit extends Cubit<PurchasesState> {
     await _loadItemTotalsInitial();
   }
 
-  Future<void> retryPurchaseItemTotals() => _loadItemTotalsInitial();
+  Future<void> retryPurchaseItemTotals() =>
+      _loadItemTotalsInitial(forceRefresh: true);
 
   Future<void> loadMorePurchaseItemTotals() async {
     if (_isLoadingMoreItemTotals) return;
@@ -348,10 +355,53 @@ class PurchasesCubit extends Cubit<PurchasesState> {
     _isLoadingMoreItemTotals = false;
   }
 
-  Future<void> _loadInvoicesInitial() async {
+  Future<void> _loadInvoicesInitial({bool forceRefresh = false}) async {
     _invoicesCurrentPage = 1;
     _invoices.clear();
     _invoicesTotals = null;
+
+    final hasCustomDates =
+        _invoicesDateFrom != null &&
+        _invoicesDateFrom!.isNotEmpty &&
+        _invoicesDateTo != null &&
+        _invoicesDateTo!.isNotEmpty;
+    final canUseCache = !hasCustomDates && _invoicesPeriod == defaultPeriod;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedPurchaseInvoices();
+      if (cached != null) {
+        _invoicesCurrentPage = cached.meta.currentPage;
+        _invoicesLastPage = cached.meta.lastPage;
+        _invoicesTotals = cached.totals;
+        _invoices.addAll(cached.data);
+
+        if (_invoices.isEmpty) {
+          emit(
+            PurchaseInvoicesEmpty(
+              totals: _invoicesTotals,
+              period: _invoicesPeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          PurchaseInvoicesSuccess(
+            invoices: List.unmodifiable(_invoices),
+            totals: _invoicesTotals,
+            period: _invoicesPeriod,
+            dateFrom: null,
+            dateTo: null,
+            hasReachedMax: _invoicesCurrentPage >= _invoicesLastPage,
+            isLoadingMore: false,
+          ),
+        );
+        return;
+      }
+    }
+
     emit(const PurchaseInvoicesLoading());
     await _fetchInvoicesPage(page: 1, append: false);
   }
@@ -432,12 +482,47 @@ class PurchasesCubit extends Cubit<PurchasesState> {
     );
   }
 
-  Future<void> _fetchPurchaseNet() async {
+  Future<void> _fetchPurchaseNet({bool forceRefresh = false}) async {
     final hasCustomDates =
         _netDateFrom != null &&
         _netDateFrom!.isNotEmpty &&
         _netDateTo != null &&
         _netDateTo!.isNotEmpty;
+    final canUseCache =
+        !hasCustomDates &&
+        _netPeriod == defaultPeriod &&
+        _groupBy == ReportGroupByHelper.defaultGroupBy &&
+        !_includeReturns;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedPurchaseNet();
+      if (cached != null) {
+        if (cached.data.isEmpty) {
+          emit(
+            PurchaseNetEmpty(
+              includeReturns: _includeReturns,
+              groupBy: _groupBy,
+              period: _netPeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          PurchaseNetSuccess(
+            buckets: List.unmodifiable(cached.data),
+            includeReturns: _includeReturns,
+            groupBy: _groupBy,
+            period: _netPeriod,
+            dateFrom: null,
+            dateTo: null,
+          ),
+        );
+        return;
+      }
+    }
 
     emit(
       PurchaseNetLoading(
@@ -486,10 +571,55 @@ class PurchasesCubit extends Cubit<PurchasesState> {
     });
   }
 
-  Future<void> _loadReturnInvoicesInitial() async {
+  Future<void> _loadReturnInvoicesInitial({bool forceRefresh = false}) async {
     _returnInvoicesCurrentPage = 1;
     _returnInvoices.clear();
     _returnInvoicesTotals = null;
+
+    final hasCustomDates =
+        _returnInvoicesDateFrom != null &&
+        _returnInvoicesDateFrom!.isNotEmpty &&
+        _returnInvoicesDateTo != null &&
+        _returnInvoicesDateTo!.isNotEmpty;
+    final canUseCache =
+        !hasCustomDates && _returnInvoicesPeriod == defaultPeriod;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedPurchaseReturnInvoices();
+      if (cached != null) {
+        _returnInvoicesCurrentPage = cached.meta.currentPage;
+        _returnInvoicesLastPage = cached.meta.lastPage;
+        _returnInvoicesTotals = cached.totals;
+        _returnInvoices.addAll(cached.data);
+
+        if (_returnInvoices.isEmpty) {
+          emit(
+            PurchaseReturnInvoicesEmpty(
+              totals: _returnInvoicesTotals,
+              period: _returnInvoicesPeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          PurchaseReturnInvoicesSuccess(
+            invoices: List.unmodifiable(_returnInvoices),
+            totals: _returnInvoicesTotals,
+            period: _returnInvoicesPeriod,
+            dateFrom: null,
+            dateTo: null,
+            hasReachedMax:
+                _returnInvoicesCurrentPage >= _returnInvoicesLastPage,
+            isLoadingMore: false,
+          ),
+        );
+        return;
+      }
+    }
+
     emit(const PurchaseReturnInvoicesLoading());
     await _fetchReturnInvoicesPage(page: 1, append: false);
   }
@@ -572,12 +702,44 @@ class PurchasesCubit extends Cubit<PurchasesState> {
     );
   }
 
-  Future<void> _fetchPurchaseReturnsNet() async {
+  Future<void> _fetchPurchaseReturnsNet({bool forceRefresh = false}) async {
     final hasCustomDates =
         _returnsNetDateFrom != null &&
         _returnsNetDateFrom!.isNotEmpty &&
         _returnsNetDateTo != null &&
         _returnsNetDateTo!.isNotEmpty;
+    final canUseCache =
+        !hasCustomDates &&
+        _returnsNetPeriod == defaultPeriod &&
+        _returnsNetGroupBy == ReportGroupByHelper.defaultGroupBy;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedPurchaseReturnsNet();
+      if (cached != null) {
+        if (cached.data.isEmpty) {
+          emit(
+            PurchaseReturnsNetEmpty(
+              groupBy: _returnsNetGroupBy,
+              period: _returnsNetPeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          PurchaseReturnsNetSuccess(
+            buckets: List.unmodifiable(cached.data),
+            groupBy: _returnsNetGroupBy,
+            period: _returnsNetPeriod,
+            dateFrom: null,
+            dateTo: null,
+          ),
+        );
+        return;
+      }
+    }
 
     emit(
       PurchaseReturnsNetLoading(
@@ -622,10 +784,55 @@ class PurchasesCubit extends Cubit<PurchasesState> {
     });
   }
 
-  Future<void> _loadItemsMovementInitial() async {
+  Future<void> _loadItemsMovementInitial({bool forceRefresh = false}) async {
     _itemsMovementCurrentPage = 1;
     _itemsMovement.clear();
     _itemsMovementTotals = null;
+
+    final hasCustomDates =
+        _itemsMovementDateFrom != null &&
+        _itemsMovementDateFrom!.isNotEmpty &&
+        _itemsMovementDateTo != null &&
+        _itemsMovementDateTo!.isNotEmpty;
+    final canUseCache =
+        !hasCustomDates && _itemsMovementPeriod == defaultPeriod;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedPurchaseItemsMovement();
+      if (cached != null) {
+        _itemsMovementCurrentPage = cached.meta.currentPage;
+        _itemsMovementLastPage = cached.meta.lastPage;
+        _itemsMovementTotals = cached.totals;
+        _itemsMovement.addAll(cached.data);
+
+        if (_itemsMovement.isEmpty) {
+          emit(
+            PurchaseItemsMovementEmpty(
+              totals: _itemsMovementTotals,
+              period: _itemsMovementPeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          PurchaseItemsMovementSuccess(
+            items: List.unmodifiable(_itemsMovement),
+            totals: _itemsMovementTotals,
+            period: _itemsMovementPeriod,
+            dateFrom: null,
+            dateTo: null,
+            hasReachedMax:
+                _itemsMovementCurrentPage >= _itemsMovementLastPage,
+            isLoadingMore: false,
+          ),
+        );
+        return;
+      }
+    }
+
     emit(const PurchaseItemsMovementLoading());
     await _fetchItemsMovementPage(page: 1, append: false);
   }
@@ -707,10 +914,58 @@ class PurchasesCubit extends Cubit<PurchasesState> {
     );
   }
 
-  Future<void> _loadReturnItemsMovementInitial() async {
+  Future<void> _loadReturnItemsMovementInitial({
+    bool forceRefresh = false,
+  }) async {
     _returnItemsMovementCurrentPage = 1;
     _returnItemsMovement.clear();
     _returnItemsMovementTotals = null;
+
+    final hasCustomDates =
+        _returnItemsMovementDateFrom != null &&
+        _returnItemsMovementDateFrom!.isNotEmpty &&
+        _returnItemsMovementDateTo != null &&
+        _returnItemsMovementDateTo!.isNotEmpty;
+    final canUseCache =
+        !hasCustomDates && _returnItemsMovementPeriod == defaultPeriod;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedPurchaseReturnItemsMovement();
+      if (cached != null) {
+        _returnItemsMovementCurrentPage = cached.meta.currentPage;
+        _returnItemsMovementLastPage = cached.meta.lastPage;
+        _returnItemsMovementTotals = cached.totals;
+        _returnItemsMovement.addAll(cached.data);
+
+        if (_returnItemsMovement.isEmpty) {
+          emit(
+            PurchaseReturnItemsMovementEmpty(
+              totals: _returnItemsMovementTotals,
+              period: _returnItemsMovementPeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          PurchaseReturnItemsMovementSuccess(
+            items: List.unmodifiable(_returnItemsMovement),
+            totals: _returnItemsMovementTotals,
+            period: _returnItemsMovementPeriod,
+            dateFrom: null,
+            dateTo: null,
+            hasReachedMax:
+                _returnItemsMovementCurrentPage >=
+                _returnItemsMovementLastPage,
+            isLoadingMore: false,
+          ),
+        );
+        return;
+      }
+    }
+
     emit(const PurchaseReturnItemsMovementLoading());
     await _fetchReturnItemsMovementPage(page: 1, append: false);
   }
@@ -795,9 +1050,49 @@ class PurchasesCubit extends Cubit<PurchasesState> {
     );
   }
 
-  Future<void> _loadItemTotalsInitial() async {
+  Future<void> _loadItemTotalsInitial({bool forceRefresh = false}) async {
     _itemTotalsCurrentPage = 1;
     _itemTotals.clear();
+
+    final hasCustomDates =
+        _itemTotalsDateFrom != null &&
+        _itemTotalsDateFrom!.isNotEmpty &&
+        _itemTotalsDateTo != null &&
+        _itemTotalsDateTo!.isNotEmpty;
+    final canUseCache = !hasCustomDates && _itemTotalsPeriod == defaultPeriod;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedPurchaseItemTotals();
+      if (cached != null) {
+        _itemTotalsCurrentPage = cached.meta.currentPage;
+        _itemTotalsLastPage = cached.meta.lastPage;
+        _itemTotals.addAll(cached.data);
+
+        if (_itemTotals.isEmpty) {
+          emit(
+            PurchaseItemTotalsEmpty(
+              period: _itemTotalsPeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
+          return;
+        }
+
+        emit(
+          PurchaseItemTotalsSuccess(
+            items: List.unmodifiable(_itemTotals),
+            period: _itemTotalsPeriod,
+            dateFrom: null,
+            dateTo: null,
+            hasReachedMax: _itemTotalsCurrentPage >= _itemTotalsLastPage,
+            isLoadingMore: false,
+          ),
+        );
+        return;
+      }
+    }
+
     emit(const PurchaseItemTotalsLoading());
     await _fetchItemTotalsPage(page: 1, append: false);
   }
