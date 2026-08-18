@@ -41,6 +41,7 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
   int _currentPage = 1;
   int _lastPage = 1;
   bool _isLoadingMore = false;
+  CustomerBalancesResponseModel? Function()? _cachedListGetter;
   final List<CustomerBalanceModel> _customers = [];
   CustomerBalancesTotalsModel? _totals;
   _CustomerListRequest? _activeListRequest;
@@ -106,32 +107,48 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
   final List<CustomerLifecycleSummaryRow> _lifecycleSummaryRows = [];
   final List<CustomerLifecycleDetailedRow> _lifecycleDetailedRows = [];
 
-  Future<void> loadCustomerBalances() {
+  Future<void> loadCustomerBalances({bool forceRefresh = false}) {
     _activeListRequest = _repo.getCustomerBalances;
-    return _loadInitial();
+    _cachedListGetter = _repo.getCachedCustomerBalances;
+    return _loadInitial(
+      forceRefresh: forceRefresh,
+      revalidateInBackground: true,
+    );
   }
 
-  Future<void> loadCustomerDebtors() {
+  Future<void> loadCustomerDebtors({bool forceRefresh = false}) {
     _activeListRequest = _repo.getCustomerDebtors;
-    return _loadInitial();
+    _cachedListGetter = _repo.getCachedCustomerDebtors;
+    return _loadInitial(
+      forceRefresh: forceRefresh,
+      revalidateInBackground: true,
+    );
   }
 
-  Future<void> loadCustomerCreditors() {
+  Future<void> loadCustomerCreditors({bool forceRefresh = false}) {
     _activeListRequest = _repo.getCustomerCreditors;
-    return _loadInitial();
+    _cachedListGetter = _repo.getCachedCustomerCreditors;
+    return _loadInitial(
+      forceRefresh: forceRefresh,
+      revalidateInBackground: true,
+    );
   }
 
-  Future<void> loadCustomerOverCredit() {
+  Future<void> loadCustomerOverCredit({bool forceRefresh = false}) {
     _activeListRequest = _repo.getCustomerOverCredit;
-    return _loadInitial();
+    _cachedListGetter = _repo.getCachedCustomerOverCredit;
+    return _loadInitial(
+      forceRefresh: forceRefresh,
+      revalidateInBackground: true,
+    );
   }
 
-  Future<void> loadCustomerEarnings() async {
+  Future<void> loadCustomerEarnings({bool forceRefresh = false}) async {
     _earningsPeriod = defaultPeriod;
     _earningsDateFrom = null;
     _earningsDateTo = null;
     _earningsSort = defaultEarningsSort;
-    await _loadEarningsInitial();
+    await _loadEarningsInitial(forceRefresh: forceRefresh);
   }
 
   Future<void> changeEarningsPeriod(int period) async {
@@ -156,7 +173,8 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
     await _loadEarningsInitial();
   }
 
-  Future<void> retryCustomerEarnings() => _loadEarningsInitial();
+  Future<void> retryCustomerEarnings() =>
+      _loadEarningsInitial(forceRefresh: true);
 
   Future<void> loadMoreEarnings() async {
     if (_isLoadingMoreEarnings) return;
@@ -171,11 +189,11 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
     _isLoadingMoreEarnings = false;
   }
 
-  Future<void> loadCustomerStagnant() async {
+  Future<void> loadCustomerStagnant({bool forceRefresh = false}) async {
     _stagnantPeriod = defaultPeriod;
     _stagnantDateFrom = null;
     _stagnantDateTo = null;
-    await _loadStagnantInitial();
+    await _loadStagnantInitial(forceRefresh: forceRefresh);
   }
 
   Future<void> changeStagnantPeriod(int period) async {
@@ -194,7 +212,8 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
     await _loadStagnantInitial();
   }
 
-  Future<void> retryCustomerStagnant() => _loadStagnantInitial();
+  Future<void> retryCustomerStagnant() =>
+      _loadStagnantInitial(forceRefresh: true);
 
   Future<void> loadMoreStagnant() async {
     if (_isLoadingMoreStagnant) return;
@@ -209,11 +228,11 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
     _isLoadingMoreStagnant = false;
   }
 
-  Future<void> loadCustomerTrialBalance() async {
+  Future<void> loadCustomerTrialBalance({bool forceRefresh = false}) async {
     _trialBalancePeriod = defaultPeriod;
     _trialBalanceDateFrom = null;
     _trialBalanceDateTo = null;
-    await _loadTrialBalanceInitial();
+    await _loadTrialBalanceInitial(forceRefresh: forceRefresh);
   }
 
   Future<void> changeTrialBalancePeriod(int period) async {
@@ -232,7 +251,8 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
     await _loadTrialBalanceInitial();
   }
 
-  Future<void> retryCustomerTrialBalance() => _loadTrialBalanceInitial();
+  Future<void> retryCustomerTrialBalance() =>
+      _loadTrialBalanceInitial(forceRefresh: true);
 
   Future<void> loadMoreTrialBalance() async {
     if (_isLoadingMoreTrialBalance) return;
@@ -419,12 +439,15 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
     _isLoadingMore = false;
   }
 
-  Future<void> loadCustomerStatistics({required String code}) async {
+  Future<void> loadCustomerStatistics({
+    required String code,
+    bool forceRefresh = false,
+  }) async {
     _statisticsCode = code;
     _statisticsPeriod = defaultPeriod;
     _statisticsDateFrom = null;
     _statisticsDateTo = null;
-    await _fetchStatistics();
+    await _fetchStatistics(forceRefresh: forceRefresh);
   }
 
   Future<void> changeStatisticsPeriod(int period) async {
@@ -443,32 +466,214 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
     await _fetchStatistics();
   }
 
-  Future<void> retryCustomerStatistics() => _fetchStatistics();
+  Future<void> retryCustomerStatistics() =>
+      _fetchStatistics(forceRefresh: true);
 
-  Future<void> _loadInitial() async {
+  Future<void> _loadInitial({
+    bool forceRefresh = false,
+    bool revalidateInBackground = false,
+  }) async {
     _currentPage = 1;
     _customers.clear();
+
+    final hasSearchQuery = _query.trim().isNotEmpty;
+    final cachedGetter = _cachedListGetter;
+    if (!forceRefresh && cachedGetter != null && !hasSearchQuery) {
+      final cached = cachedGetter();
+      if (cached != null) {
+        _currentPage = cached.meta.currentPage;
+        _lastPage = cached.meta.lastPage;
+        _totals = cached.totals;
+        _customers.addAll(cached.data);
+
+        if (_customers.isEmpty) {
+          emit(const CustomerBalancesEmpty());
+        } else {
+          emit(
+            CustomerBalancesSuccess(
+              customers: List.unmodifiable(_customers),
+              totals: _totals,
+              hasReachedMax: _currentPage >= _lastPage,
+              isLoadingMore: false,
+            ),
+          );
+        }
+
+        if (!revalidateInBackground) {
+          return;
+        }
+
+        await _fetchPage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
+        );
+        return;
+      }
+    }
+
     emit(const CustomerBalancesLoading());
     await _fetchPage(page: 1, append: false);
   }
 
-  Future<void> _loadEarningsInitial() async {
+  Future<void> _loadEarningsInitial({bool forceRefresh = false}) async {
     _earningsCurrentPage = 1;
     _earnings.clear();
+
+    final hasCustomDates =
+        _earningsDateFrom != null &&
+        _earningsDateFrom!.isNotEmpty &&
+        _earningsDateTo != null &&
+        _earningsDateTo!.isNotEmpty;
+    final canUseCache =
+        !hasCustomDates &&
+        _earningsPeriod == defaultPeriod &&
+        _earningsSort == defaultEarningsSort;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedCustomerEarnings();
+      if (cached != null) {
+        _earningsCurrentPage = cached.meta.currentPage;
+        _earningsLastPage = cached.meta.lastPage;
+        _earnings.addAll(cached.data);
+
+        if (_earnings.isEmpty) {
+          emit(
+            CustomerEarningsEmpty(
+              period: _earningsPeriod,
+              dateFrom: null,
+              dateTo: null,
+              sort: _earningsSort,
+            ),
+          );
+        } else {
+          emit(
+            CustomerEarningsSuccess(
+              earnings: List.unmodifiable(_earnings),
+              period: _earningsPeriod,
+              dateFrom: null,
+              dateTo: null,
+              sort: _earningsSort,
+              hasReachedMax: _earningsCurrentPage >= _earningsLastPage,
+              isLoadingMore: false,
+            ),
+          );
+        }
+
+        await _fetchEarningsPage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
+        );
+        return;
+      }
+    }
+
     emit(const CustomerEarningsLoading());
     await _fetchEarningsPage(page: 1, append: false);
   }
 
-  Future<void> _loadStagnantInitial() async {
+  Future<void> _loadStagnantInitial({bool forceRefresh = false}) async {
     _stagnantCurrentPage = 1;
     _stagnantCustomers.clear();
+
+    final hasCustomDates =
+        _stagnantDateFrom != null &&
+        _stagnantDateFrom!.isNotEmpty &&
+        _stagnantDateTo != null &&
+        _stagnantDateTo!.isNotEmpty;
+    final canUseCache = !hasCustomDates && _stagnantPeriod == defaultPeriod;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedCustomerStagnant();
+      if (cached != null) {
+        _stagnantCurrentPage = cached.meta.currentPage;
+        _stagnantLastPage = cached.meta.lastPage;
+        _stagnantCustomers.addAll(cached.data);
+
+        if (_stagnantCustomers.isEmpty) {
+          emit(
+            CustomerStagnantEmpty(
+              period: _stagnantPeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
+        } else {
+          emit(
+            CustomerStagnantSuccess(
+              customers: List.unmodifiable(_stagnantCustomers),
+              period: _stagnantPeriod,
+              dateFrom: null,
+              dateTo: null,
+              hasReachedMax: _stagnantCurrentPage >= _stagnantLastPage,
+              isLoadingMore: false,
+            ),
+          );
+        }
+
+        await _fetchStagnantPage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
+        );
+        return;
+      }
+    }
+
     emit(const CustomerStagnantLoading());
     await _fetchStagnantPage(page: 1, append: false);
   }
 
-  Future<void> _loadTrialBalanceInitial() async {
+  Future<void> _loadTrialBalanceInitial({bool forceRefresh = false}) async {
     _trialBalanceCurrentPage = 1;
     _trialBalances.clear();
+
+    final hasCustomDates =
+        _trialBalanceDateFrom != null &&
+        _trialBalanceDateFrom!.isNotEmpty &&
+        _trialBalanceDateTo != null &&
+        _trialBalanceDateTo!.isNotEmpty;
+    final canUseCache =
+        !hasCustomDates && _trialBalancePeriod == defaultPeriod;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedCustomerTrialBalance();
+      if (cached != null) {
+        _trialBalanceCurrentPage = cached.meta.currentPage;
+        _trialBalanceLastPage = cached.meta.lastPage;
+        _trialBalances.addAll(cached.data);
+
+        if (_trialBalances.isEmpty) {
+          emit(
+            CustomerTrialBalanceEmpty(
+              period: _trialBalancePeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
+        } else {
+          emit(
+            CustomerTrialBalanceSuccess(
+              items: List.unmodifiable(_trialBalances),
+              period: _trialBalancePeriod,
+              dateFrom: null,
+              dateTo: null,
+              hasReachedMax: _trialBalanceCurrentPage >= _trialBalanceLastPage,
+              isLoadingMore: false,
+            ),
+          );
+        }
+
+        await _fetchTrialBalancePage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
+        );
+        return;
+      }
+    }
+
     emit(const CustomerTrialBalanceLoading());
     await _fetchTrialBalancePage(page: 1, append: false);
   }
@@ -496,17 +701,34 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
     await _fetchLifecyclePage(page: 1, append: false);
   }
 
-  Future<void> _fetchStatistics() async {
+  Future<void> _fetchStatistics({bool forceRefresh = false}) async {
     final code = _statisticsCode;
     if (code == null || code.isEmpty) return;
-
-    emit(const CustomerStatisticsLoading());
 
     final hasCustomDates =
         _statisticsDateFrom != null &&
         _statisticsDateFrom!.isNotEmpty &&
         _statisticsDateTo != null &&
         _statisticsDateTo!.isNotEmpty;
+    final canUseCache =
+        !hasCustomDates && _statisticsPeriod == defaultPeriod;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedCustomerStatistics(code);
+      if (cached != null) {
+        emit(
+          CustomerStatisticsSuccess(
+            statistics: cached,
+            period: _statisticsPeriod,
+            dateFrom: null,
+            dateTo: null,
+          ),
+        );
+        return;
+      }
+    }
+
+    emit(const CustomerStatisticsLoading());
 
     final result = await _repo.getCustomerStatistics(
       code: code,
@@ -531,6 +753,7 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
   Future<void> _fetchEarningsPage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final hasCustomDates =
         _earningsDateFrom != null &&
@@ -549,6 +772,11 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is CustomerEarningsSuccess ||
+                state is CustomerEarningsEmpty)) {
+          return;
+        }
         if (append && _earnings.isNotEmpty) {
           emit(
             CustomerEarningsSuccess(
@@ -607,6 +835,7 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
   Future<void> _fetchStagnantPage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final hasCustomDates =
         _stagnantDateFrom != null &&
@@ -624,6 +853,11 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is CustomerStagnantSuccess ||
+                state is CustomerStagnantEmpty)) {
+          return;
+        }
         if (append && _stagnantCustomers.isNotEmpty) {
           emit(
             CustomerStagnantSuccess(
@@ -679,6 +913,7 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
   Future<void> _fetchTrialBalancePage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final hasCustomDates =
         _trialBalanceDateFrom != null &&
@@ -696,6 +931,11 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is CustomerTrialBalanceSuccess ||
+                state is CustomerTrialBalanceEmpty)) {
+          return;
+        }
         if (append && _trialBalances.isNotEmpty) {
           emit(
             CustomerTrialBalanceSuccess(
@@ -1016,7 +1256,11 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
     );
   }
 
-  Future<void> _fetchPage({required int page, required bool append}) async {
+  Future<void> _fetchPage({
+    required int page,
+    required bool append,
+    bool keepCurrentOnFailure = false,
+  }) async {
     final request = _activeListRequest;
     if (request == null) return;
 
@@ -1028,6 +1272,11 @@ class CustomerBalancesCubit extends Cubit<CustomerBalancesState> {
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is CustomerBalancesSuccess ||
+                state is CustomerBalancesEmpty)) {
+          return;
+        }
         if (append && _customers.isNotEmpty) {
           emit(
             CustomerBalancesSuccess(

@@ -1,3 +1,4 @@
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
 import 'package:insta_soft_app/features/accounts/data/models/account_trial_balance_model.dart';
 
 class AccountTrialBalanceResponseModel {
@@ -13,10 +14,10 @@ class AccountTrialBalanceResponseModel {
 
   factory AccountTrialBalanceResponseModel.fromJson(Map<String, dynamic> json) {
     final metaMap = Map<String, dynamic>.from(json['meta'] as Map? ?? {});
-    final currentPage = _asInt(metaMap['current_page']);
-    final perPage = _asInt(metaMap['per_page']);
-    final total = _asInt(metaMap['total']);
-    var lastPage = _asInt(metaMap['last_page']);
+    final currentPage = intFromJson(metaMap['current_page']);
+    final perPage = intFromJson(metaMap['per_page']);
+    final total = intFromJson(metaMap['total']);
+    var lastPage = intFromJson(metaMap['last_page']);
     if (lastPage <= 0) {
       lastPage = perPage <= 0 ? 1 : ((total + perPage - 1) ~/ perPage);
       if (lastPage < 1) lastPage = 1;
@@ -45,6 +46,12 @@ class AccountTrialBalanceResponseModel {
           : null,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'data': data.map((e) => e.toJson()).toList(),
+    'meta': meta.toJson(),
+    if (totals != null) 'totals': totals!.toJson(),
+  };
 }
 
 class AccountTrialBalanceMetaModel {
@@ -59,6 +66,13 @@ class AccountTrialBalanceMetaModel {
   final int lastPage;
   final int perPage;
   final int total;
+
+  Map<String, dynamic> toJson() => {
+    'current_page': currentPage,
+    'last_page': lastPage,
+    'per_page': perPage,
+    'total': total,
+  };
 }
 
 class AccountTrialBalanceTotalsModel {
@@ -74,22 +88,15 @@ class AccountTrialBalanceTotalsModel {
 
   factory AccountTrialBalanceTotalsModel.fromJson(Map<String, dynamic> json) {
     return AccountTrialBalanceTotalsModel(
-      debit: _asNum(json['debit']),
-      credit: _asNum(json['credit']),
-      difference: _asNum(json['difference']),
+      debit: numFromJson(json['debit']),
+      credit: numFromJson(json['credit']),
+      difference: numFromJson(json['difference']),
     );
   }
-}
 
-int _asInt(dynamic value) {
-  if (value is int) return value;
-  if (value is num) return value.toInt();
-  if (value is String) return int.tryParse(value) ?? 0;
-  return 0;
-}
-
-num _asNum(dynamic value) {
-  if (value is num) return value;
-  if (value is String) return num.tryParse(value) ?? 0;
-  return 0;
+  Map<String, dynamic> toJson() => {
+    'debit': debit,
+    'credit': credit,
+    'difference': difference,
+  };
 }

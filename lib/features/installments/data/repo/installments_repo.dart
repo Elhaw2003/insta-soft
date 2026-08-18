@@ -15,31 +15,45 @@ abstract class InstallmentsRepo {
     int perPage = 25,
   });
 
+  DueInstallmentsResponseModel? getCachedDueInstallments();
+
   Future<Either<Failure, InstallmentStatementsResponseModel>>
   getInstallmentStatements({int page = 1, int perPage = 25});
 
+  InstallmentStatementsResponseModel? getCachedInstallmentStatements();
+
   Future<Either<Failure, OverdueInstallmentsResponseModel>>
   getOverdueInstallments({int page = 1, int perPage = 25});
+
+  OverdueInstallmentsResponseModel? getCachedOverdueInstallments();
 
   Future<Either<Failure, ExpectedRevenueResponseModel>> getExpectedRevenue({
     int page = 1,
     int perPage = 25,
   });
 
+  ExpectedRevenueResponseModel? getCachedExpectedRevenue();
+
   Future<Either<Failure, ActiveContractsResponseModel>> getActiveContracts({
     int page = 1,
     int perPage = 25,
   });
+
+  ActiveContractsResponseModel? getCachedActiveContracts();
 
   Future<Either<Failure, InstallmentProfitResponseModel>> getInstallmentProfit({
     int page = 1,
     int perPage = 25,
   });
 
+  InstallmentProfitResponseModel? getCachedInstallmentProfit();
+
   Future<Either<Failure, GuarantorsResponseModel>> getGuarantors({
     int page = 1,
     int perPage = 25,
   });
+
+  GuarantorsResponseModel? getCachedGuarantors();
 
   Future<Either<Failure, GuarantorDetailResponseModel>> getGuarantorDetail({
     required String guarantorCode,

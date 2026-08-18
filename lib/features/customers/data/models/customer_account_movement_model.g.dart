@@ -2,13 +2,17 @@
 
 part of 'customer_account_movement_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 CustomerAccountMovementModel _$CustomerAccountMovementModelFromJson(
   Map<String, dynamic> json,
 ) => CustomerAccountMovementModel(
-  date: _stringFromJson(json['date']),
-  debit: _numFromJson(json['debit']),
-  credit: _numFromJson(json['credit']),
-  runningBalance: _numFromJson(json['running_balance']),
+  date: stringFromJson(json['date']),
+  debit: numFromJson(json['debit']),
+  credit: numFromJson(json['credit']),
+  runningBalance: numFromJson(json['running_balance']),
 );
 
 Map<String, dynamic> _$CustomerAccountMovementModelToJson(

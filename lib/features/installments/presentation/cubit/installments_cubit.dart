@@ -77,11 +77,12 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
   String _guarantorDetailName = '';
   final List<GuarantorContractModel> _guarantorDetailContracts = [];
 
-  Future<void> loadDueInstallments() async {
-    await _loadDueInstallmentsInitial();
+  Future<void> loadDueInstallments({bool forceRefresh = false}) async {
+    await _loadDueInstallmentsInitial(forceRefresh: forceRefresh);
   }
 
-  Future<void> retryDueInstallments() => _loadDueInstallmentsInitial();
+  Future<void> retryDueInstallments() =>
+      _loadDueInstallmentsInitial(forceRefresh: true);
 
   Future<void> loadMoreDueInstallments() async {
     if (_isLoadingMoreDue) return;
@@ -96,11 +97,12 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
     _isLoadingMoreDue = false;
   }
 
-  Future<void> loadInstallmentStatements() async {
-    await _loadStatementsInitial();
+  Future<void> loadInstallmentStatements({bool forceRefresh = false}) async {
+    await _loadStatementsInitial(forceRefresh: forceRefresh);
   }
 
-  Future<void> retryInstallmentStatements() => _loadStatementsInitial();
+  Future<void> retryInstallmentStatements() =>
+      _loadStatementsInitial(forceRefresh: true);
 
   Future<void> loadMoreInstallmentStatements() async {
     if (_isLoadingMoreStatements) return;
@@ -115,11 +117,12 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
     _isLoadingMoreStatements = false;
   }
 
-  Future<void> loadOverdueInstallments() async {
-    await _loadOverdueInstallmentsInitial();
+  Future<void> loadOverdueInstallments({bool forceRefresh = false}) async {
+    await _loadOverdueInstallmentsInitial(forceRefresh: forceRefresh);
   }
 
-  Future<void> retryOverdueInstallments() => _loadOverdueInstallmentsInitial();
+  Future<void> retryOverdueInstallments() =>
+      _loadOverdueInstallmentsInitial(forceRefresh: true);
 
   Future<void> loadMoreOverdueInstallments() async {
     if (_isLoadingMoreOverdue) return;
@@ -137,11 +140,12 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
     _isLoadingMoreOverdue = false;
   }
 
-  Future<void> loadExpectedRevenue() async {
-    await _loadExpectedRevenueInitial();
+  Future<void> loadExpectedRevenue({bool forceRefresh = false}) async {
+    await _loadExpectedRevenueInitial(forceRefresh: forceRefresh);
   }
 
-  Future<void> retryExpectedRevenue() => _loadExpectedRevenueInitial();
+  Future<void> retryExpectedRevenue() =>
+      _loadExpectedRevenueInitial(forceRefresh: true);
 
   Future<void> loadMoreExpectedRevenue() async {
     if (_isLoadingMoreExpectedRevenue) return;
@@ -159,11 +163,12 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
     _isLoadingMoreExpectedRevenue = false;
   }
 
-  Future<void> loadActiveContracts() async {
-    await _loadActiveContractsInitial();
+  Future<void> loadActiveContracts({bool forceRefresh = false}) async {
+    await _loadActiveContractsInitial(forceRefresh: forceRefresh);
   }
 
-  Future<void> retryActiveContracts() => _loadActiveContractsInitial();
+  Future<void> retryActiveContracts() =>
+      _loadActiveContractsInitial(forceRefresh: true);
 
   Future<void> loadMoreActiveContracts() async {
     if (_isLoadingMoreActiveContracts) return;
@@ -181,11 +186,12 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
     _isLoadingMoreActiveContracts = false;
   }
 
-  Future<void> loadInstallmentProfit() async {
-    await _loadInstallmentProfitInitial();
+  Future<void> loadInstallmentProfit({bool forceRefresh = false}) async {
+    await _loadInstallmentProfitInitial(forceRefresh: forceRefresh);
   }
 
-  Future<void> retryInstallmentProfit() => _loadInstallmentProfitInitial();
+  Future<void> retryInstallmentProfit() =>
+      _loadInstallmentProfitInitial(forceRefresh: true);
 
   Future<void> loadMoreInstallmentProfit() async {
     if (_isLoadingMoreProfit) return;
@@ -203,11 +209,12 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
     _isLoadingMoreProfit = false;
   }
 
-  Future<void> loadGuarantors() async {
-    await _loadGuarantorsInitial();
+  Future<void> loadGuarantors({bool forceRefresh = false}) async {
+    await _loadGuarantorsInitial(forceRefresh: forceRefresh);
   }
 
-  Future<void> retryGuarantors() => _loadGuarantorsInitial();
+  Future<void> retryGuarantors() =>
+      _loadGuarantorsInitial(forceRefresh: true);
 
   Future<void> loadMoreGuarantors() async {
     if (_isLoadingMoreGuarantors) return;
@@ -247,55 +254,276 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
     _isLoadingMoreGuarantorDetail = false;
   }
 
-  Future<void> _loadDueInstallmentsInitial() async {
+  Future<void> _loadDueInstallmentsInitial({bool forceRefresh = false}) async {
     _dueCurrentPage = 1;
     _dueInstallments.clear();
     _dueTotals = null;
+
+    if (!forceRefresh) {
+      final cached = _repo.getCachedDueInstallments();
+      if (cached != null) {
+        _dueCurrentPage = cached.meta.currentPage;
+        _dueLastPage = cached.meta.lastPage;
+        _dueTotals = cached.totals;
+        _dueInstallments.addAll(cached.data);
+
+        if (_dueInstallments.isEmpty) {
+          emit(DueInstallmentsEmpty(totals: _dueTotals));
+        } else {
+          emit(
+            DueInstallmentsSuccess(
+              installments: List.unmodifiable(_dueInstallments),
+              totals: _dueTotals,
+              hasReachedMax: _dueCurrentPage >= _dueLastPage,
+              isLoadingMore: false,
+            ),
+          );
+        }
+
+        await _fetchDueInstallmentsPage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
+        );
+        return;
+      }
+    }
+
     emit(const DueInstallmentsLoading());
     await _fetchDueInstallmentsPage(page: 1, append: false);
   }
 
-  Future<void> _loadStatementsInitial() async {
+  Future<void> _loadStatementsInitial({bool forceRefresh = false}) async {
     _statementsCurrentPage = 1;
     _statements.clear();
     _statementsTotals = null;
+
+    if (!forceRefresh) {
+      final cached = _repo.getCachedInstallmentStatements();
+      if (cached != null) {
+        _statementsCurrentPage = cached.meta.currentPage;
+        _statementsLastPage = cached.meta.lastPage;
+        _statementsTotals = cached.totals;
+        _statements.addAll(cached.data);
+
+        if (_statements.isEmpty) {
+          emit(InstallmentStatementsEmpty(totals: _statementsTotals));
+        } else {
+          emit(
+            InstallmentStatementsSuccess(
+              statements: List.unmodifiable(_statements),
+              totals: _statementsTotals,
+              hasReachedMax: _statementsCurrentPage >= _statementsLastPage,
+              isLoadingMore: false,
+            ),
+          );
+        }
+
+        await _fetchStatementsPage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
+        );
+        return;
+      }
+    }
+
     emit(const InstallmentStatementsLoading());
     await _fetchStatementsPage(page: 1, append: false);
   }
 
-  Future<void> _loadOverdueInstallmentsInitial() async {
+  Future<void> _loadOverdueInstallmentsInitial({
+    bool forceRefresh = false,
+  }) async {
     _overdueCurrentPage = 1;
     _overdueInstallments.clear();
     _overdueTotals = null;
+
+    if (!forceRefresh) {
+      final cached = _repo.getCachedOverdueInstallments();
+      if (cached != null) {
+        _overdueCurrentPage = cached.meta.currentPage;
+        _overdueLastPage = cached.meta.lastPage;
+        _overdueTotals = cached.totals;
+        _overdueInstallments.addAll(cached.data);
+
+        if (_overdueInstallments.isEmpty) {
+          emit(OverdueInstallmentsEmpty(totals: _overdueTotals));
+        } else {
+          emit(
+            OverdueInstallmentsSuccess(
+              installments: List.unmodifiable(_overdueInstallments),
+              totals: _overdueTotals,
+              hasReachedMax: _overdueCurrentPage >= _overdueLastPage,
+              isLoadingMore: false,
+            ),
+          );
+        }
+
+        await _fetchOverdueInstallmentsPage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
+        );
+        return;
+      }
+    }
+
     emit(const OverdueInstallmentsLoading());
     await _fetchOverdueInstallmentsPage(page: 1, append: false);
   }
 
-  Future<void> _loadExpectedRevenueInitial() async {
+  Future<void> _loadExpectedRevenueInitial({
+    bool forceRefresh = false,
+  }) async {
     _expectedRevenueCurrentPage = 1;
     _expectedRevenueItems.clear();
+
+    if (!forceRefresh) {
+      final cached = _repo.getCachedExpectedRevenue();
+      if (cached != null) {
+        _expectedRevenueCurrentPage = cached.meta.currentPage;
+        _expectedRevenueLastPage = cached.meta.lastPage;
+        _expectedRevenueItems.addAll(cached.data);
+
+        if (_expectedRevenueItems.isEmpty) {
+          emit(const ExpectedRevenueEmpty());
+        } else {
+          emit(
+            ExpectedRevenueSuccess(
+              items: List.unmodifiable(_expectedRevenueItems),
+              hasReachedMax:
+                  _expectedRevenueCurrentPage >= _expectedRevenueLastPage,
+              isLoadingMore: false,
+            ),
+          );
+        }
+
+        await _fetchExpectedRevenuePage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
+        );
+        return;
+      }
+    }
+
     emit(const ExpectedRevenueLoading());
     await _fetchExpectedRevenuePage(page: 1, append: false);
   }
 
-  Future<void> _loadActiveContractsInitial() async {
+  Future<void> _loadActiveContractsInitial({
+    bool forceRefresh = false,
+  }) async {
     _activeContractsCurrentPage = 1;
     _activeContracts.clear();
+
+    if (!forceRefresh) {
+      final cached = _repo.getCachedActiveContracts();
+      if (cached != null) {
+        _activeContractsCurrentPage = cached.meta.currentPage;
+        _activeContractsLastPage = cached.meta.lastPage;
+        _activeContracts.addAll(cached.data);
+
+        if (_activeContracts.isEmpty) {
+          emit(const ActiveContractsEmpty());
+        } else {
+          emit(
+            ActiveContractsSuccess(
+              contracts: List.unmodifiable(_activeContracts),
+              hasReachedMax:
+                  _activeContractsCurrentPage >= _activeContractsLastPage,
+              isLoadingMore: false,
+            ),
+          );
+        }
+
+        await _fetchActiveContractsPage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
+        );
+        return;
+      }
+    }
+
     emit(const ActiveContractsLoading());
     await _fetchActiveContractsPage(page: 1, append: false);
   }
 
-  Future<void> _loadInstallmentProfitInitial() async {
+  Future<void> _loadInstallmentProfitInitial({
+    bool forceRefresh = false,
+  }) async {
     _profitCurrentPage = 1;
     _profitItems.clear();
     _profitTotals = null;
+
+    if (!forceRefresh) {
+      final cached = _repo.getCachedInstallmentProfit();
+      if (cached != null) {
+        _profitCurrentPage = cached.meta.currentPage;
+        _profitLastPage = cached.meta.lastPage;
+        _profitTotals = cached.totals;
+        _profitItems.addAll(cached.data);
+
+        if (_profitItems.isEmpty) {
+          emit(InstallmentProfitEmpty(totals: _profitTotals));
+        } else {
+          emit(
+            InstallmentProfitSuccess(
+              items: List.unmodifiable(_profitItems),
+              totals: _profitTotals,
+              hasReachedMax: _profitCurrentPage >= _profitLastPage,
+              isLoadingMore: false,
+            ),
+          );
+        }
+
+        await _fetchInstallmentProfitPage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
+        );
+        return;
+      }
+    }
+
     emit(const InstallmentProfitLoading());
     await _fetchInstallmentProfitPage(page: 1, append: false);
   }
 
-  Future<void> _loadGuarantorsInitial() async {
+  Future<void> _loadGuarantorsInitial({bool forceRefresh = false}) async {
     _guarantorsCurrentPage = 1;
     _guarantors.clear();
+
+    if (!forceRefresh) {
+      final cached = _repo.getCachedGuarantors();
+      if (cached != null) {
+        _guarantorsCurrentPage = cached.meta.currentPage;
+        _guarantorsLastPage = cached.meta.lastPage;
+        _guarantors.addAll(cached.data);
+
+        if (_guarantors.isEmpty) {
+          emit(const GuarantorsEmpty());
+        } else {
+          emit(
+            GuarantorsSuccess(
+              guarantors: List.unmodifiable(_guarantors),
+              hasReachedMax: _guarantorsCurrentPage >= _guarantorsLastPage,
+              isLoadingMore: false,
+            ),
+          );
+        }
+
+        await _fetchGuarantorsPage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
+        );
+        return;
+      }
+    }
+
     emit(const GuarantorsLoading());
     await _fetchGuarantorsPage(page: 1, append: false);
   }
@@ -316,14 +544,21 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
   Future<void> _fetchDueInstallmentsPage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final result = await _repo.getDueInstallments(
       page: page,
       perPage: _perPage,
     );
+    if (isClosed) return;
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is DueInstallmentsSuccess ||
+                state is DueInstallmentsEmpty)) {
+          return;
+        }
         if (append && _dueInstallments.isNotEmpty) {
           emit(
             DueInstallmentsSuccess(
@@ -372,14 +607,21 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
   Future<void> _fetchStatementsPage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final result = await _repo.getInstallmentStatements(
       page: page,
       perPage: _perPage,
     );
+    if (isClosed) return;
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is InstallmentStatementsSuccess ||
+                state is InstallmentStatementsEmpty)) {
+          return;
+        }
         if (append && _statements.isNotEmpty) {
           emit(
             InstallmentStatementsSuccess(
@@ -428,14 +670,21 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
   Future<void> _fetchOverdueInstallmentsPage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final result = await _repo.getOverdueInstallments(
       page: page,
       perPage: _perPage,
     );
+    if (isClosed) return;
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is OverdueInstallmentsSuccess ||
+                state is OverdueInstallmentsEmpty)) {
+          return;
+        }
         if (append && _overdueInstallments.isNotEmpty) {
           emit(
             OverdueInstallmentsSuccess(
@@ -484,14 +733,21 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
   Future<void> _fetchExpectedRevenuePage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final result = await _repo.getExpectedRevenue(
       page: page,
       perPage: _perPage,
     );
+    if (isClosed) return;
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is ExpectedRevenueSuccess ||
+                state is ExpectedRevenueEmpty)) {
+          return;
+        }
         if (append && _expectedRevenueItems.isNotEmpty) {
           emit(
             ExpectedRevenueSuccess(
@@ -537,14 +793,21 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
   Future<void> _fetchActiveContractsPage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final result = await _repo.getActiveContracts(
       page: page,
       perPage: _perPage,
     );
+    if (isClosed) return;
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is ActiveContractsSuccess ||
+                state is ActiveContractsEmpty)) {
+          return;
+        }
         if (append && _activeContracts.isNotEmpty) {
           emit(
             ActiveContractsSuccess(
@@ -590,14 +853,21 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
   Future<void> _fetchInstallmentProfitPage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final result = await _repo.getInstallmentProfit(
       page: page,
       perPage: _perPage,
     );
+    if (isClosed) return;
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is InstallmentProfitSuccess ||
+                state is InstallmentProfitEmpty)) {
+          return;
+        }
         if (append && _profitItems.isNotEmpty) {
           emit(
             InstallmentProfitSuccess(
@@ -646,11 +916,17 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
   Future<void> _fetchGuarantorsPage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final result = await _repo.getGuarantors(page: page, perPage: _perPage);
+    if (isClosed) return;
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is GuarantorsSuccess || state is GuarantorsEmpty)) {
+          return;
+        }
         if (append && _guarantors.isNotEmpty) {
           emit(
             GuarantorsSuccess(
@@ -701,6 +977,7 @@ class InstallmentsCubit extends Cubit<InstallmentsState> {
       page: page,
       perPage: _perPage,
     );
+    if (isClosed) return;
 
     result.fold(
       (failure) {

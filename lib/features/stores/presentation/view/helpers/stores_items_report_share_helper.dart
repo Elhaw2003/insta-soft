@@ -189,7 +189,7 @@ class StoresItemsReportShareHelper {
     return [
       item.itemCode,
       item.name,
-      if (includeUnit) (item.unit ?? '-'),
+      if (includeUnit) item.unit,
       _num(item.qty),
       _num(item.returnQty),
       _num(item.netQty),
@@ -232,7 +232,7 @@ class StoresItemsReportShareHelper {
       buffer: buffer,
       items: items,
       lineBuilder: (item) {
-        final unit = (item.unit ?? '').trim();
+        final unit = item.unit.trim();
         final unitPart = unit.isEmpty ? '' : ' ($unit)';
         return '• ${item.name}$unitPart — ${AppStrings.netSalesLabel}: ${_num(item.netTotal)} ${AppStrings.currencyEgp}';
       },

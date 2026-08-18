@@ -14,6 +14,8 @@ abstract class AccountsRepo {
     int perPage = 25,
   });
 
+  AccountTrialBalanceResponseModel? getCachedAccountTrialBalance();
+
   Future<Either<Failure, JournalEntriesResponseModel>> getJournalEntries({
     int period = 4,
     String? dateFrom,
@@ -22,9 +24,13 @@ abstract class AccountsRepo {
     int perPage = 25,
   });
 
+  JournalEntriesResponseModel? getCachedJournalEntries();
+
   Future<Either<Failure, TaxReportResponseModel>> getTaxReport({
     int period = 4,
     String? dateFrom,
     String? dateTo,
   });
+
+  TaxReportResponseModel? getCachedTaxReport();
 }

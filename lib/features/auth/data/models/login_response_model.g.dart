@@ -8,8 +8,8 @@ part of 'login_response_model.dart';
 
 LoginResponseModel _$LoginResponseModelFromJson(Map<String, dynamic> json) =>
     LoginResponseModel(
-      token: json['token'] as String,
-      tokenType: json['token_type'] as String,
+      token: stringFromJson(json['token']),
+      tokenType: stringFromJson(json['token_type']),
       user: LoginUserModel.fromJson(json['user'] as Map<String, dynamic>),
     );
 
@@ -22,9 +22,9 @@ Map<String, dynamic> _$LoginResponseModelToJson(LoginResponseModel instance) =>
 
 LoginUserModel _$LoginUserModelFromJson(Map<String, dynamic> json) =>
     LoginUserModel(
-      userCode: _intFromJson(json['user_code']),
-      userName: json['user_name'] as String,
-      userPower: _intFromJson(json['user_power']),
+      userCode: intFromJson(json['user_code']),
+      userName: stringFromJson(json['user_name']),
+      userPower: intFromJson(json['user_power']),
     );
 
 Map<String, dynamic> _$LoginUserModelToJson(LoginUserModel instance) =>

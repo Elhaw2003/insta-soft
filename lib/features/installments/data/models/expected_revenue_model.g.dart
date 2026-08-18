@@ -2,13 +2,18 @@
 
 part of 'expected_revenue_model.dart';
 
-ExpectedRevenueModel _$ExpectedRevenueModelFromJson(Map<String, dynamic> json) =>
-    ExpectedRevenueModel(
-      month: _intFromJson(json['month']),
-      year: _intFromJson(json['year']),
-      expected: _numFromJson(json['expected']),
-      installmentsCount: _intFromJson(json['installments_count']),
-    );
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+ExpectedRevenueModel _$ExpectedRevenueModelFromJson(
+  Map<String, dynamic> json,
+) => ExpectedRevenueModel(
+  month: intFromJson(json['month']),
+  year: intFromJson(json['year']),
+  expected: numFromJson(json['expected']),
+  installmentsCount: intFromJson(json['installments_count']),
+);
 
 Map<String, dynamic> _$ExpectedRevenueModelToJson(
   ExpectedRevenueModel instance,

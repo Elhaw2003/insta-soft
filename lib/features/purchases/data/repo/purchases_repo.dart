@@ -14,6 +14,8 @@ abstract class PurchasesRepo {
     int perPage = 25,
   });
 
+  PurchaseInvoicesResponseModel? getCachedPurchaseInvoices();
+
   Future<Either<Failure, PurchaseNetResponseModel>> getPurchaseNet({
     String groupBy = 'day',
     bool includeReturns = false,
@@ -21,6 +23,8 @@ abstract class PurchasesRepo {
     String? dateFrom,
     String? dateTo,
   });
+
+  PurchaseNetResponseModel? getCachedPurchaseNet();
 
   Future<Either<Failure, PurchaseInvoicesResponseModel>>
   getPurchaseReturnInvoices({
@@ -31,12 +35,16 @@ abstract class PurchasesRepo {
     int perPage = 25,
   });
 
+  PurchaseInvoicesResponseModel? getCachedPurchaseReturnInvoices();
+
   Future<Either<Failure, PurchaseNetResponseModel>> getPurchaseReturnsNet({
     String groupBy = 'day',
     int period = 4,
     String? dateFrom,
     String? dateTo,
   });
+
+  PurchaseNetResponseModel? getCachedPurchaseReturnsNet();
 
   Future<Either<Failure, PurchaseItemsMovementResponseModel>>
   getPurchaseItemsMovement({
@@ -47,6 +55,8 @@ abstract class PurchasesRepo {
     int perPage = 25,
   });
 
+  PurchaseItemsMovementResponseModel? getCachedPurchaseItemsMovement();
+
   Future<Either<Failure, PurchaseItemsMovementResponseModel>>
   getPurchaseReturnItemsMovement({
     int period = 4,
@@ -56,6 +66,8 @@ abstract class PurchasesRepo {
     int perPage = 25,
   });
 
+  PurchaseItemsMovementResponseModel? getCachedPurchaseReturnItemsMovement();
+
   Future<Either<Failure, PurchaseItemTotalsResponseModel>>
   getPurchaseItemTotals({
     int period = 4,
@@ -64,4 +76,6 @@ abstract class PurchasesRepo {
     int page = 1,
     int perPage = 25,
   });
+
+  PurchaseItemTotalsResponseModel? getCachedPurchaseItemTotals();
 }

@@ -2,16 +2,20 @@
 
 part of 'overdue_installment_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 OverdueInstallmentModel _$OverdueInstallmentModelFromJson(
   Map<String, dynamic> json,
 ) => OverdueInstallmentModel(
-  contractId: _intFromJson(json['contract_id']),
-  customerName: _stringFromJson(json['customer_name']),
-  installmentNumber: _intFromJson(json['installment_number']),
-  dueDate: _stringFromJson(json['due_date']),
-  amount: _numFromJson(json['amount']),
-  remainingAmount: _numFromJson(json['remaining_amount']),
-  daysOverdue: _intFromJson(json['days_overdue']),
+  contractId: intFromJson(json['contract_id']),
+  customerName: stringFromJson(json['customer_name']),
+  installmentNumber: intFromJson(json['installment_number']),
+  dueDate: stringFromJson(json['due_date']),
+  amount: numFromJson(json['amount']),
+  remainingAmount: numFromJson(json['remaining_amount']),
+  daysOverdue: intFromJson(json['days_overdue']),
 );
 
 Map<String, dynamic> _$OverdueInstallmentModelToJson(

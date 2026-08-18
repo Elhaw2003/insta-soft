@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
 
 part 'customer_account_movement_model.g.dart';
 
@@ -11,25 +12,17 @@ class CustomerAccountMovementModel {
     required this.runningBalance,
   });
 
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String date;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num debit;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num credit;
-  @JsonKey(name: 'running_balance', fromJson: _numFromJson)
+  @JsonKey(name: 'running_balance', fromJson: numFromJson)
   final num runningBalance;
 
   factory CustomerAccountMovementModel.fromJson(Map<String, dynamic> json) =>
       _$CustomerAccountMovementModelFromJson(json);
 
   Map<String, dynamic> toJson() => _$CustomerAccountMovementModelToJson(this);
-}
-
-String _stringFromJson(dynamic value) => value?.toString() ?? '';
-
-num _numFromJson(dynamic value) {
-  if (value is num) return value;
-  if (value is String) return num.tryParse(value) ?? 0;
-  return 0;
 }

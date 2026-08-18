@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
 
 part 'login_response_model.g.dart';
 
@@ -10,8 +11,9 @@ class LoginResponseModel {
     required this.user,
   });
 
+  @JsonKey(fromJson: stringFromJson)
   final String token;
-  @JsonKey(name: 'token_type')
+  @JsonKey(name: 'token_type', fromJson: stringFromJson)
   final String tokenType;
   final LoginUserModel user;
 
@@ -29,22 +31,15 @@ class LoginUserModel {
     required this.userPower,
   });
 
-  @JsonKey(name: 'user_code', fromJson: _intFromJson)
+  @JsonKey(name: 'user_code', fromJson: intFromJson)
   final int userCode;
-  @JsonKey(name: 'user_name')
+  @JsonKey(name: 'user_name', fromJson: stringFromJson)
   final String userName;
-  @JsonKey(name: 'user_power', fromJson: _intFromJson)
+  @JsonKey(name: 'user_power', fromJson: intFromJson)
   final int userPower;
 
   factory LoginUserModel.fromJson(Map<String, dynamic> json) =>
       _$LoginUserModelFromJson(json);
 
   Map<String, dynamic> toJson() => _$LoginUserModelToJson(this);
-}
-
-int _intFromJson(dynamic value) {
-  if (value is int) return value;
-  if (value is num) return value.toInt();
-  if (value is String) return int.parse(value);
-  throw FormatException('Cannot parse int from: $value');
 }

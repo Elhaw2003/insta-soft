@@ -8,10 +8,10 @@ part of 'customer_basic_model.dart';
 
 CustomerBasicModel _$CustomerBasicModelFromJson(Map<String, dynamic> json) =>
     CustomerBasicModel(
-      code: _stringFromJson(json['code']),
-      name: _stringFromJson(json['name']),
-      address: _nullableStringFromJson(json['address']),
-      phone: _nullableStringFromJson(json['phone']),
+      code: stringFromJson(json['code']),
+      name: stringFromJson(json['name']),
+      address: nullableStringFromJson(json['address']),
+      phone: nullableStringFromJson(json['phone']),
     );
 
 Map<String, dynamic> _$CustomerBasicModelToJson(CustomerBasicModel instance) =>

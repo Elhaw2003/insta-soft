@@ -2,21 +2,25 @@
 
 part of 'supplier_lifecycle_summary_row.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 SupplierLifecycleSummaryRow _$SupplierLifecycleSummaryRowFromJson(
   Map<String, dynamic> json,
 ) => SupplierLifecycleSummaryRow(
-  itemCode: _stringFromJson(json['item_code']),
-  itemName: _stringFromJson(json['item_name']),
-  unit: _stringFromJson(json['unit']),
-  purchaseQty: _numFromJson(json['purchase_qty']),
-  purchaseReturnQty: _numFromJson(json['purchase_return_qty']),
-  netPurchases: _numFromJson(json['net_purchases']),
-  saleQty: _numFromJson(json['sale_qty']),
-  saleReturnQty: _numFromJson(json['sale_return_qty']),
-  netSales: _numFromJson(json['net_sales']),
-  remaining: _numFromJson(json['remaining']),
-  purchaseTotal: _numFromJson(json['purchase_total']),
-  saleTotal: _numFromJson(json['sale_total']),
+  itemCode: stringFromJson(json['item_code']),
+  itemName: stringFromJson(json['item_name']),
+  unit: stringFromJson(json['unit']),
+  purchaseQty: numFromJson(json['purchase_qty']),
+  purchaseReturnQty: numFromJson(json['purchase_return_qty']),
+  netPurchases: numFromJson(json['net_purchases']),
+  saleQty: numFromJson(json['sale_qty']),
+  saleReturnQty: numFromJson(json['sale_return_qty']),
+  netSales: numFromJson(json['net_sales']),
+  remaining: numFromJson(json['remaining']),
+  purchaseTotal: numFromJson(json['purchase_total']),
+  saleTotal: numFromJson(json['sale_total']),
 );
 
 Map<String, dynamic> _$SupplierLifecycleSummaryRowToJson(

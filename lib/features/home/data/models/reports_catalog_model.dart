@@ -1,3 +1,4 @@
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 part 'reports_catalog_model.g.dart';
@@ -23,9 +24,9 @@ class ReportGroupModel {
     required this.reports,
   });
 
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String key;
-  @JsonKey(name: 'name_ar', fromJson: _stringFromJson)
+  @JsonKey(name: 'name_ar', fromJson: stringFromJson)
   final String nameAr;
   @JsonKey(fromJson: _reportsFromJson)
   final List<ReportItemModel> reports;
@@ -45,11 +46,11 @@ class ReportItemModel {
     required this.params,
   });
 
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String key;
-  @JsonKey(name: 'name_ar', fromJson: _stringFromJson)
+  @JsonKey(name: 'name_ar', fromJson: stringFromJson)
   final String nameAr;
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String endpoint;
   @JsonKey(fromJson: _stringListFromJson)
   final List<String> params;
@@ -59,8 +60,6 @@ class ReportItemModel {
 
   Map<String, dynamic> toJson() => _$ReportItemModelToJson(this);
 }
-
-String _stringFromJson(dynamic value) => value?.toString() ?? '';
 
 List<ReportGroupModel> _groupsFromJson(dynamic value) {
   if (value is! List) return const [];

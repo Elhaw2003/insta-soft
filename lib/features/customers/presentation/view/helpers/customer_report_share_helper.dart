@@ -47,7 +47,7 @@ class CustomerReportShareHelper {
       context: context,
       contacts: state.customers
           .where((c) => WhatsAppLauncher.normalizePhone(c.phone) != null)
-          .map((c) => (name: c.name, phone: c.phone!))
+          .map((c) => (name: c.name, phone: c.phone))
           .toList(),
     );
     if (phone == null || !context.mounted) return;
@@ -272,7 +272,7 @@ class CustomerReportShareHelper {
                 c.code,
                 c.balance.toStringAsFixed(2),
                 c.creditLimit.toStringAsFixed(2),
-                c.phone ?? '-',
+                c.phone,
               ],
             )
             .toList(),
@@ -323,7 +323,7 @@ class CustomerReportShareHelper {
   }
 
   static String buildSingleBalanceMessage(CustomerBalanceModel customer) {
-    final location = (customer.address ?? '').trim();
+    final location = customer.address.trim();
     final customerLine = location.isEmpty
         ? customer.name
         : '${customer.name} | $location';

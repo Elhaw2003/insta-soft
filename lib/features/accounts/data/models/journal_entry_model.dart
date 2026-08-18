@@ -1,3 +1,5 @@
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
+
 class JournalEntryModel {
   const JournalEntryModel({
     required this.entryCode,
@@ -11,29 +13,33 @@ class JournalEntryModel {
   final String entryDatetime;
   final List<JournalEntryLineModel> lines;
 
-  num get totalDebit =>
-      lines.fold<num>(0, (sum, line) => sum + line.debit);
+  num get totalDebit => lines.fold<num>(0, (sum, line) => sum + line.debit);
 
-  num get totalCredit =>
-      lines.fold<num>(0, (sum, line) => sum + line.credit);
+  num get totalCredit => lines.fold<num>(0, (sum, line) => sum + line.credit);
 
   bool get isBalanced => (totalDebit - totalCredit).abs() < 0.01;
 
   factory JournalEntryModel.fromJson(Map<String, dynamic> json) {
     return JournalEntryModel(
-      entryCode: _stringFromJson(json['entry_code']),
-      entryType: _stringFromJson(json['entry_type']),
-      entryDatetime: _stringFromJson(json['entry_datetime']),
+      entryCode: stringFromJson(json['entry_code']),
+      entryType: stringFromJson(json['entry_type']),
+      entryDatetime: stringFromJson(json['entry_datetime']),
       lines: (json['lines'] as List<dynamic>? ?? const [])
           .whereType<Map>()
           .map(
-            (item) => JournalEntryLineModel.fromJson(
-              Map<String, dynamic>.from(item),
-            ),
+            (item) =>
+                JournalEntryLineModel.fromJson(Map<String, dynamic>.from(item)),
           )
           .toList(),
     );
   }
+
+  Map<String, dynamic> toJson() => {
+    'entry_code': entryCode,
+    'entry_type': entryType,
+    'entry_datetime': entryDatetime,
+    'lines': lines.map((e) => e.toJson()).toList(),
+  };
 }
 
 class JournalEntryLineModel {
@@ -53,18 +59,17 @@ class JournalEntryLineModel {
 
   factory JournalEntryLineModel.fromJson(Map<String, dynamic> json) {
     return JournalEntryLineModel(
-      accountCode: _stringFromJson(json['account_code']),
-      accountName: _stringFromJson(json['account_name']),
-      debit: _numFromJson(json['debit']),
-      credit: _numFromJson(json['credit']),
+      accountCode: stringFromJson(json['account_code']),
+      accountName: stringFromJson(json['account_name']),
+      debit: numFromJson(json['debit']),
+      credit: numFromJson(json['credit']),
     );
   }
-}
 
-String _stringFromJson(dynamic value) => value?.toString() ?? '';
-
-num _numFromJson(dynamic value) {
-  if (value is num) return value;
-  if (value is String) return num.tryParse(value) ?? 0;
-  return 0;
+  Map<String, dynamic> toJson() => {
+    'account_code': accountCode,
+    'account_name': accountName,
+    'debit': debit,
+    'credit': credit,
+  };
 }

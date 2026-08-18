@@ -9,12 +9,12 @@ part of 'customer_balance_model.dart';
 CustomerBalanceModel _$CustomerBalanceModelFromJson(
   Map<String, dynamic> json,
 ) => CustomerBalanceModel(
-  code: _stringFromJson(json['code']),
-  name: _stringFromJson(json['name']),
-  balance: _numFromJson(json['balance']),
-  creditLimit: _numFromJson(json['credit_limit']),
-  address: _nullableStringFromJson(json['address']),
-  phone: _nullableStringFromJson(json['phone']),
+  code: stringFromJson(json['code']),
+  name: stringFromJson(json['name']),
+  balance: numFromJson(json['balance']),
+  creditLimit: numFromJson(json['credit_limit']),
+  address: nullableStringFromJson(json['address']),
+  phone: nullableStringFromJson(json['phone']),
 );
 
 Map<String, dynamic> _$CustomerBalanceModelToJson(

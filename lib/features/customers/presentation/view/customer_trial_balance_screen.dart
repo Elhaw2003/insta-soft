@@ -142,12 +142,26 @@ class _CustomerTrialBalanceScreenState
                 }
 
                 if (state is CustomerTrialBalanceEmpty) {
-                  return Center(
-                    child: Text(
-                      AppStrings.noCustomersFound,
-                      style: AppTextStyles.subtitle.copyWith(
-                        color: AppColors.secondaryText,
-                      ),
+                  return RefreshIndicator(
+                    color: AppColors.primary,
+                    onRefresh: () => context
+                        .read<CustomerBalancesCubit>()
+                        .retryCustomerTrialBalance(),
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        SizedBox(
+                          height: MediaQuery.sizeOf(context).height * 0.25,
+                        ),
+                        Center(
+                          child: Text(
+                            AppStrings.noCustomersFound,
+                            style: AppTextStyles.subtitle.copyWith(
+                              color: AppColors.secondaryText,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   );
                 }

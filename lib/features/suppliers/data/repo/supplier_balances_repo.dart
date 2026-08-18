@@ -14,11 +14,15 @@ abstract class SupplierBalancesRepo {
     int perPage = 25,
   });
 
+  SupplierBalancesResponseModel? getCachedSupplierBalances();
+
   Future<Either<Failure, SupplierBalancesResponseModel>> getSupplierDebtors({
     String? query,
     int page = 1,
     int perPage = 25,
   });
+
+  SupplierBalancesResponseModel? getCachedSupplierDebtors();
 
   Future<Either<Failure, SupplierBalancesResponseModel>> getSupplierCreditors({
     String? query,
@@ -26,11 +30,15 @@ abstract class SupplierBalancesRepo {
     int perPage = 25,
   });
 
+  SupplierBalancesResponseModel? getCachedSupplierCreditors();
+
   Future<Either<Failure, SupplierBalancesResponseModel>> getSupplierOverCredit({
     String? query,
     int page = 1,
     int perPage = 25,
   });
+
+  SupplierBalancesResponseModel? getCachedSupplierOverCredit();
 
   Future<Either<Failure, SupplierTrialBalanceResponseModel>>
   getSupplierTrialBalance({
@@ -40,6 +48,8 @@ abstract class SupplierBalancesRepo {
     int page = 1,
     int perPage = 25,
   });
+
+  SupplierTrialBalanceResponseModel? getCachedSupplierTrialBalance();
 
   Future<Either<Failure, SupplierAccountMovementResponseModel>>
   getSupplierAccountMovement({

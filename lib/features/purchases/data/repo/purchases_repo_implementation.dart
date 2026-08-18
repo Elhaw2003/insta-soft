@@ -5,6 +5,7 @@ import 'package:insta_soft_app/core/errors/failure_mapper.dart';
 import 'package:insta_soft_app/core/networking/api_consumer.dart';
 import 'package:insta_soft_app/core/networking/end_points.dart';
 import 'package:insta_soft_app/core/utilities/app_strings.dart';
+import 'package:insta_soft_app/features/purchases/data/local/purchases_local_data_source.dart';
 import 'package:insta_soft_app/features/purchases/data/models/purchase_invoices_response_model.dart';
 import 'package:insta_soft_app/features/purchases/data/models/purchase_item_totals_response_model.dart';
 import 'package:insta_soft_app/features/purchases/data/models/purchase_items_movement_response_model.dart';
@@ -12,9 +13,13 @@ import 'package:insta_soft_app/features/purchases/data/models/purchase_net_respo
 import 'package:insta_soft_app/features/purchases/data/repo/purchases_repo.dart';
 
 class PurchasesRepoImplementation implements PurchasesRepo {
-  PurchasesRepoImplementation({required this.apiConsumer});
+  PurchasesRepoImplementation({
+    required this.apiConsumer,
+    required this.localDataSource,
+  });
 
   final ApiConsumer apiConsumer;
+  final PurchasesLocalDataSource localDataSource;
 
   @override
   Future<Either<Failure, PurchaseInvoicesResponseModel>> getPurchaseInvoices({
@@ -24,13 +29,14 @@ class PurchasesRepoImplementation implements PurchasesRepo {
     int page = 1,
     int perPage = 25,
   }) async {
-    try {
-      final hasCustomDates =
-          dateFrom != null &&
-          dateFrom.isNotEmpty &&
-          dateTo != null &&
-          dateTo.isNotEmpty;
+    final hasCustomDates =
+        dateFrom != null &&
+        dateFrom.isNotEmpty &&
+        dateTo != null &&
+        dateTo.isNotEmpty;
+    final shouldCache = page == 1 && !hasCustomDates && period == 4;
 
+    try {
       final response = await apiConsumer.get(
         EndPoints.purchasesTotals,
         queryParameters: {
@@ -48,16 +54,33 @@ class PurchasesRepoImplementation implements PurchasesRepo {
         throw ServerException(AppStrings.invalidPurchaseInvoicesResponse);
       }
 
-      return Right(
-        PurchaseInvoicesResponseModel.fromJson(
-          Map<String, dynamic>.from(response),
-        ),
+      final model = PurchaseInvoicesResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
       );
+
+      if (shouldCache) {
+        await localDataSource.cachePurchaseInvoices(model);
+      }
+
+      return Right(model);
     } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedPurchaseInvoices();
+        if (cached != null) return Right(cached);
+      }
       return Left(mapExceptionToFailure(exception));
     } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedPurchaseInvoices();
+        if (cached != null) return Right(cached);
+      }
       return Left(UnexpectedFailure(error.toString()));
     }
+  }
+
+  @override
+  PurchaseInvoicesResponseModel? getCachedPurchaseInvoices() {
+    return localDataSource.getCachedPurchaseInvoices();
   }
 
   @override
@@ -68,13 +91,18 @@ class PurchasesRepoImplementation implements PurchasesRepo {
     String? dateFrom,
     String? dateTo,
   }) async {
-    try {
-      final hasCustomDates =
-          dateFrom != null &&
-          dateFrom.isNotEmpty &&
-          dateTo != null &&
-          dateTo.isNotEmpty;
+    final hasCustomDates =
+        dateFrom != null &&
+        dateFrom.isNotEmpty &&
+        dateTo != null &&
+        dateTo.isNotEmpty;
+    final shouldCache =
+        !hasCustomDates &&
+        period == 4 &&
+        groupBy == 'day' &&
+        !includeReturns;
 
+    try {
       final response = await apiConsumer.get(
         EndPoints.purchasesNet,
         queryParameters: {
@@ -92,14 +120,33 @@ class PurchasesRepoImplementation implements PurchasesRepo {
         throw ServerException(AppStrings.invalidPurchaseNetResponse);
       }
 
-      return Right(
-        PurchaseNetResponseModel.fromJson(Map<String, dynamic>.from(response)),
+      final model = PurchaseNetResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
       );
+
+      if (shouldCache) {
+        await localDataSource.cachePurchaseNet(model);
+      }
+
+      return Right(model);
     } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedPurchaseNet();
+        if (cached != null) return Right(cached);
+      }
       return Left(mapExceptionToFailure(exception));
     } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedPurchaseNet();
+        if (cached != null) return Right(cached);
+      }
       return Left(UnexpectedFailure(error.toString()));
     }
+  }
+
+  @override
+  PurchaseNetResponseModel? getCachedPurchaseNet() {
+    return localDataSource.getCachedPurchaseNet();
   }
 
   @override
@@ -111,13 +158,14 @@ class PurchasesRepoImplementation implements PurchasesRepo {
     int page = 1,
     int perPage = 25,
   }) async {
-    try {
-      final hasCustomDates =
-          dateFrom != null &&
-          dateFrom.isNotEmpty &&
-          dateTo != null &&
-          dateTo.isNotEmpty;
+    final hasCustomDates =
+        dateFrom != null &&
+        dateFrom.isNotEmpty &&
+        dateTo != null &&
+        dateTo.isNotEmpty;
+    final shouldCache = page == 1 && !hasCustomDates && period == 4;
 
+    try {
       final response = await apiConsumer.get(
         EndPoints.purchasesReturnsTotals,
         queryParameters: {
@@ -135,16 +183,33 @@ class PurchasesRepoImplementation implements PurchasesRepo {
         throw ServerException(AppStrings.invalidPurchaseReturnInvoicesResponse);
       }
 
-      return Right(
-        PurchaseInvoicesResponseModel.fromJson(
-          Map<String, dynamic>.from(response),
-        ),
+      final model = PurchaseInvoicesResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
       );
+
+      if (shouldCache) {
+        await localDataSource.cachePurchaseReturnInvoices(model);
+      }
+
+      return Right(model);
     } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedPurchaseReturnInvoices();
+        if (cached != null) return Right(cached);
+      }
       return Left(mapExceptionToFailure(exception));
     } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedPurchaseReturnInvoices();
+        if (cached != null) return Right(cached);
+      }
       return Left(UnexpectedFailure(error.toString()));
     }
+  }
+
+  @override
+  PurchaseInvoicesResponseModel? getCachedPurchaseReturnInvoices() {
+    return localDataSource.getCachedPurchaseReturnInvoices();
   }
 
   @override
@@ -154,13 +219,15 @@ class PurchasesRepoImplementation implements PurchasesRepo {
     String? dateFrom,
     String? dateTo,
   }) async {
-    try {
-      final hasCustomDates =
-          dateFrom != null &&
-          dateFrom.isNotEmpty &&
-          dateTo != null &&
-          dateTo.isNotEmpty;
+    final hasCustomDates =
+        dateFrom != null &&
+        dateFrom.isNotEmpty &&
+        dateTo != null &&
+        dateTo.isNotEmpty;
+    final shouldCache =
+        !hasCustomDates && period == 4 && groupBy == 'day';
 
+    try {
       final response = await apiConsumer.get(
         EndPoints.purchasesReturnsNet,
         queryParameters: {
@@ -177,14 +244,33 @@ class PurchasesRepoImplementation implements PurchasesRepo {
         throw ServerException(AppStrings.invalidPurchaseReturnsNetResponse);
       }
 
-      return Right(
-        PurchaseNetResponseModel.fromJson(Map<String, dynamic>.from(response)),
+      final model = PurchaseNetResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
       );
+
+      if (shouldCache) {
+        await localDataSource.cachePurchaseReturnsNet(model);
+      }
+
+      return Right(model);
     } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedPurchaseReturnsNet();
+        if (cached != null) return Right(cached);
+      }
       return Left(mapExceptionToFailure(exception));
     } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedPurchaseReturnsNet();
+        if (cached != null) return Right(cached);
+      }
       return Left(UnexpectedFailure(error.toString()));
     }
+  }
+
+  @override
+  PurchaseNetResponseModel? getCachedPurchaseReturnsNet() {
+    return localDataSource.getCachedPurchaseReturnsNet();
   }
 
   @override
@@ -196,13 +282,14 @@ class PurchasesRepoImplementation implements PurchasesRepo {
     int page = 1,
     int perPage = 25,
   }) async {
-    try {
-      final hasCustomDates =
-          dateFrom != null &&
-          dateFrom.isNotEmpty &&
-          dateTo != null &&
-          dateTo.isNotEmpty;
+    final hasCustomDates =
+        dateFrom != null &&
+        dateFrom.isNotEmpty &&
+        dateTo != null &&
+        dateTo.isNotEmpty;
+    final shouldCache = page == 1 && !hasCustomDates && period == 4;
 
+    try {
       final response = await apiConsumer.get(
         EndPoints.purchasesItemsMovement,
         queryParameters: {
@@ -220,16 +307,33 @@ class PurchasesRepoImplementation implements PurchasesRepo {
         throw ServerException(AppStrings.invalidPurchaseItemMovementResponse);
       }
 
-      return Right(
-        PurchaseItemsMovementResponseModel.fromJson(
-          Map<String, dynamic>.from(response),
-        ),
+      final model = PurchaseItemsMovementResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
       );
+
+      if (shouldCache) {
+        await localDataSource.cachePurchaseItemsMovement(model);
+      }
+
+      return Right(model);
     } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedPurchaseItemsMovement();
+        if (cached != null) return Right(cached);
+      }
       return Left(mapExceptionToFailure(exception));
     } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedPurchaseItemsMovement();
+        if (cached != null) return Right(cached);
+      }
       return Left(UnexpectedFailure(error.toString()));
     }
+  }
+
+  @override
+  PurchaseItemsMovementResponseModel? getCachedPurchaseItemsMovement() {
+    return localDataSource.getCachedPurchaseItemsMovement();
   }
 
   @override
@@ -241,13 +345,14 @@ class PurchasesRepoImplementation implements PurchasesRepo {
     int page = 1,
     int perPage = 25,
   }) async {
-    try {
-      final hasCustomDates =
-          dateFrom != null &&
-          dateFrom.isNotEmpty &&
-          dateTo != null &&
-          dateTo.isNotEmpty;
+    final hasCustomDates =
+        dateFrom != null &&
+        dateFrom.isNotEmpty &&
+        dateTo != null &&
+        dateTo.isNotEmpty;
+    final shouldCache = page == 1 && !hasCustomDates && period == 4;
 
+    try {
       final response = await apiConsumer.get(
         EndPoints.purchasesReturnsItemsMovement,
         queryParameters: {
@@ -267,16 +372,33 @@ class PurchasesRepoImplementation implements PurchasesRepo {
         );
       }
 
-      return Right(
-        PurchaseItemsMovementResponseModel.fromJson(
-          Map<String, dynamic>.from(response),
-        ),
+      final model = PurchaseItemsMovementResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
       );
+
+      if (shouldCache) {
+        await localDataSource.cachePurchaseReturnItemsMovement(model);
+      }
+
+      return Right(model);
     } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedPurchaseReturnItemsMovement();
+        if (cached != null) return Right(cached);
+      }
       return Left(mapExceptionToFailure(exception));
     } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedPurchaseReturnItemsMovement();
+        if (cached != null) return Right(cached);
+      }
       return Left(UnexpectedFailure(error.toString()));
     }
+  }
+
+  @override
+  PurchaseItemsMovementResponseModel? getCachedPurchaseReturnItemsMovement() {
+    return localDataSource.getCachedPurchaseReturnItemsMovement();
   }
 
   @override
@@ -288,13 +410,14 @@ class PurchasesRepoImplementation implements PurchasesRepo {
     int page = 1,
     int perPage = 25,
   }) async {
-    try {
-      final hasCustomDates =
-          dateFrom != null &&
-          dateFrom.isNotEmpty &&
-          dateTo != null &&
-          dateTo.isNotEmpty;
+    final hasCustomDates =
+        dateFrom != null &&
+        dateFrom.isNotEmpty &&
+        dateTo != null &&
+        dateTo.isNotEmpty;
+    final shouldCache = page == 1 && !hasCustomDates && period == 4;
 
+    try {
       final response = await apiConsumer.get(
         EndPoints.itemsPurchaseTotals,
         queryParameters: {
@@ -312,15 +435,32 @@ class PurchasesRepoImplementation implements PurchasesRepo {
         throw ServerException(AppStrings.invalidPurchaseItemTotalsResponse);
       }
 
-      return Right(
-        PurchaseItemTotalsResponseModel.fromJson(
-          Map<String, dynamic>.from(response),
-        ),
+      final model = PurchaseItemTotalsResponseModel.fromJson(
+        Map<String, dynamic>.from(response),
       );
+
+      if (shouldCache) {
+        await localDataSource.cachePurchaseItemTotals(model);
+      }
+
+      return Right(model);
     } on AppException catch (exception) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedPurchaseItemTotals();
+        if (cached != null) return Right(cached);
+      }
       return Left(mapExceptionToFailure(exception));
     } catch (error) {
+      if (shouldCache) {
+        final cached = localDataSource.getCachedPurchaseItemTotals();
+        if (cached != null) return Right(cached);
+      }
       return Left(UnexpectedFailure(error.toString()));
     }
+  }
+
+  @override
+  PurchaseItemTotalsResponseModel? getCachedPurchaseItemTotals() {
+    return localDataSource.getCachedPurchaseItemTotals();
   }
 }

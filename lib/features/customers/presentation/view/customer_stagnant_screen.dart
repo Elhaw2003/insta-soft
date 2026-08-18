@@ -140,12 +140,26 @@ class _CustomerStagnantScreenState extends State<CustomerStagnantScreen> {
                 }
 
                 if (state is CustomerStagnantEmpty) {
-                  return Center(
-                    child: Text(
-                      AppStrings.noCustomersFound,
-                      style: AppTextStyles.subtitle.copyWith(
-                        color: AppColors.secondaryText,
-                      ),
+                  return RefreshIndicator(
+                    color: AppColors.primary,
+                    onRefresh: () => context
+                        .read<CustomerBalancesCubit>()
+                        .retryCustomerStagnant(),
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        SizedBox(
+                          height: MediaQuery.sizeOf(context).height * 0.25,
+                        ),
+                        Center(
+                          child: Text(
+                            AppStrings.noCustomersFound,
+                            style: AppTextStyles.subtitle.copyWith(
+                              color: AppColors.secondaryText,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   );
                 }

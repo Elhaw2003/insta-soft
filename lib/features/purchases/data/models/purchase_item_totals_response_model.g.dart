@@ -2,6 +2,10 @@
 
 part of 'purchase_item_totals_response_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 PurchaseItemTotalsResponseModel _$PurchaseItemTotalsResponseModelFromJson(
   Map<String, dynamic> json,
 ) => PurchaseItemTotalsResponseModel(
@@ -22,14 +26,12 @@ Map<String, dynamic> _$PurchaseItemTotalsResponseModelToJson(
 
 PurchaseItemTotalsMetaModel _$PurchaseItemTotalsMetaModelFromJson(
   Map<String, dynamic> json,
-) {
-  return PurchaseItemTotalsMetaModel(
-    currentPage: _intFromJson(json['current_page']),
-    lastPage: _intFromJson(json['last_page']),
-    perPage: _intFromJson(json['per_page']),
-    total: _intFromJson(json['total']),
-  );
-}
+) => PurchaseItemTotalsMetaModel(
+  currentPage: intFromJson(json['current_page']),
+  lastPage: intFromJson(json['last_page']),
+  perPage: intFromJson(json['per_page']),
+  total: intFromJson(json['total']),
+);
 
 Map<String, dynamic> _$PurchaseItemTotalsMetaModelToJson(
   PurchaseItemTotalsMetaModel instance,

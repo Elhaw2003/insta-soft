@@ -2,17 +2,22 @@
 
 part of 'purchase_invoice_model.dart';
 
-PurchaseInvoiceModel _$PurchaseInvoiceModelFromJson(Map<String, dynamic> json) =>
-    PurchaseInvoiceModel(
-      invoiceNumber: _stringFromJson(json['invoice_number']),
-      accountName: _stringFromJson(json['account_name']),
-      date: _stringFromJson(json['date']),
-      beforeTotal: _numFromJson(json['before_total']),
-      discount: _numFromJson(json['discount']),
-      tax: _numFromJson(json['tax']),
-      total: _numFromJson(json['total']),
-      items: _itemsFromJson(json['items']),
-    );
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
+PurchaseInvoiceModel _$PurchaseInvoiceModelFromJson(
+  Map<String, dynamic> json,
+) => PurchaseInvoiceModel(
+  invoiceNumber: stringFromJson(json['invoice_number']),
+  accountName: stringFromJson(json['account_name']),
+  date: stringFromJson(json['date']),
+  beforeTotal: numFromJson(json['before_total']),
+  discount: numFromJson(json['discount']),
+  tax: numFromJson(json['tax']),
+  total: numFromJson(json['total']),
+  items: json['items'] == null ? const [] : _itemsFromJson(json['items']),
+);
 
 Map<String, dynamic> _$PurchaseInvoiceModelToJson(
   PurchaseInvoiceModel instance,
@@ -30,9 +35,9 @@ Map<String, dynamic> _$PurchaseInvoiceModelToJson(
 PurchaseInvoiceItemModel _$PurchaseInvoiceItemModelFromJson(
   Map<String, dynamic> json,
 ) => PurchaseInvoiceItemModel(
-  name: _stringFromJson(json['name']),
-  qty: _numFromJson(json['qty']),
-  price: _numFromJson(json['price']),
+  name: stringFromJson(json['name']),
+  qty: numFromJson(json['qty']),
+  price: numFromJson(json['price']),
 );
 
 Map<String, dynamic> _$PurchaseInvoiceItemModelToJson(

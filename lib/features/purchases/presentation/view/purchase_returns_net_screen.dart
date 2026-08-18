@@ -162,12 +162,25 @@ class _PurchaseReturnsNetScreenState extends State<PurchaseReturnsNetScreen> {
                 }
 
                 if (state is PurchaseReturnsNetEmpty) {
-                  return Center(
-                    child: Text(
-                      AppStrings.noPurchaseReturnsNet,
-                      style: AppTextStyles.subtitle.copyWith(
-                        color: AppColors.secondaryText,
-                      ),
+                  return RefreshIndicator(
+                    color: AppColors.primary,
+                    onRefresh: () =>
+                        context.read<PurchasesCubit>().retryPurchaseReturnsNet(),
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        SizedBox(
+                          height: MediaQuery.sizeOf(context).height * 0.25,
+                        ),
+                        Center(
+                          child: Text(
+                            AppStrings.noPurchaseReturnsNet,
+                            style: AppTextStyles.subtitle.copyWith(
+                              color: AppColors.secondaryText,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   );
                 }

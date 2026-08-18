@@ -46,7 +46,7 @@ class CustomerBalanceTileWidget extends StatelessWidget {
           iconColor: AppColors.primary,
           collapsedIconColor: AppColors.secondaryText,
           title: Text(
-            "${customer.name} || ${(customer.address).toString()} || ${customer.balance.toStringAsFixed(2)}",
+            '${customer.name} || ${customer.address} || ${customer.balance.toStringAsFixed(2)}',
             style: AppTextStyles.subtitle.copyWith(
               color: AppColors.primaryDark,
               fontWeight: FontWeight.w700,
@@ -75,9 +75,9 @@ class CustomerBalanceTileWidget extends StatelessWidget {
               value: customer.creditLimit.toStringAsFixed(2),
             ),
             SizedBox(height: AppSpacing.sm),
-            _InfoRow(label: AppStrings.phone, value: customer.phone ?? '-'),
+            _InfoRow(label: AppStrings.phone, value: customer.phone),
             SizedBox(height: AppSpacing.sm),
-            _InfoRow(label: AppStrings.address, value: customer.address ?? '-'),
+            _InfoRow(label: AppStrings.address, value: customer.address),
             SizedBox(height: AppSpacing.lg),
             Row(
               children: [

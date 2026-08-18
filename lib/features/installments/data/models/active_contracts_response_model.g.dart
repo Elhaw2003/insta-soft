@@ -2,19 +2,17 @@
 
 part of 'active_contracts_response_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 ActiveContractsResponseModel _$ActiveContractsResponseModelFromJson(
   Map<String, dynamic> json,
 ) => ActiveContractsResponseModel(
-  data: (json['data'] as List? ?? const [])
-      .whereType<Map>()
-      .map(
-        (item) =>
-            ActiveContractModel.fromJson(Map<String, dynamic>.from(item)),
-      )
+  data: (json['data'] as List<dynamic>)
+      .map((e) => ActiveContractModel.fromJson(e as Map<String, dynamic>))
       .toList(),
-  meta: ActiveContractsMetaModel.fromJson(
-    Map<String, dynamic>.from(json['meta'] as Map? ?? const {}),
-  ),
+  meta: ActiveContractsMetaModel.fromJson(json['meta'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$ActiveContractsResponseModelToJson(
@@ -27,10 +25,10 @@ Map<String, dynamic> _$ActiveContractsResponseModelToJson(
 ActiveContractsMetaModel _$ActiveContractsMetaModelFromJson(
   Map<String, dynamic> json,
 ) => ActiveContractsMetaModel(
-  currentPage: _intFromJson(json['current_page']),
-  lastPage: _intFromJson(json['last_page']),
-  perPage: _intFromJson(json['per_page']),
-  total: _intFromJson(json['total']),
+  currentPage: intFromJson(json['current_page']),
+  lastPage: intFromJson(json['last_page']),
+  perPage: intFromJson(json['per_page']),
+  total: intFromJson(json['total']),
 );
 
 Map<String, dynamic> _$ActiveContractsMetaModelToJson(

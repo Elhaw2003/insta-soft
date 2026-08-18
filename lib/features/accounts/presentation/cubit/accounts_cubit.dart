@@ -38,11 +38,11 @@ class AccountsCubit extends Cubit<AccountsState> {
   String? _taxReportDateFrom;
   String? _taxReportDateTo;
 
-  Future<void> loadAccountTrialBalance() async {
+  Future<void> loadAccountTrialBalance({bool forceRefresh = false}) async {
     _trialBalancePeriod = defaultPeriod;
     _trialBalanceDateFrom = null;
     _trialBalanceDateTo = null;
-    await _loadTrialBalanceInitial();
+    await _loadTrialBalanceInitial(forceRefresh: forceRefresh);
   }
 
   Future<void> changeTrialBalancePeriod(int period) async {
@@ -61,7 +61,8 @@ class AccountsCubit extends Cubit<AccountsState> {
     await _loadTrialBalanceInitial();
   }
 
-  Future<void> retryAccountTrialBalance() => _loadTrialBalanceInitial();
+  Future<void> retryAccountTrialBalance() =>
+      _loadTrialBalanceInitial(forceRefresh: true);
 
   Future<void> loadMoreTrialBalance() async {
     if (_isLoadingMoreTrialBalance) return;
@@ -79,11 +80,11 @@ class AccountsCubit extends Cubit<AccountsState> {
     _isLoadingMoreTrialBalance = false;
   }
 
-  Future<void> loadJournalEntries() async {
+  Future<void> loadJournalEntries({bool forceRefresh = false}) async {
     _journalEntriesPeriod = defaultPeriod;
     _journalEntriesDateFrom = null;
     _journalEntriesDateTo = null;
-    await _loadJournalEntriesInitial();
+    await _loadJournalEntriesInitial(forceRefresh: forceRefresh);
   }
 
   Future<void> changeJournalEntriesPeriod(int period) async {
@@ -102,7 +103,8 @@ class AccountsCubit extends Cubit<AccountsState> {
     await _loadJournalEntriesInitial();
   }
 
-  Future<void> retryJournalEntries() => _loadJournalEntriesInitial();
+  Future<void> retryJournalEntries() =>
+      _loadJournalEntriesInitial(forceRefresh: true);
 
   Future<void> loadMoreJournalEntries() async {
     if (_isLoadingMoreJournalEntries) return;
@@ -120,11 +122,11 @@ class AccountsCubit extends Cubit<AccountsState> {
     _isLoadingMoreJournalEntries = false;
   }
 
-  Future<void> loadTaxReport() async {
+  Future<void> loadTaxReport({bool forceRefresh = false}) async {
     _taxReportPeriod = defaultPeriod;
     _taxReportDateFrom = null;
     _taxReportDateTo = null;
-    await _fetchTaxReport();
+    await _fetchTaxReport(forceRefresh: forceRefresh);
   }
 
   Future<void> changeTaxPeriod(int period) async {
@@ -143,22 +145,41 @@ class AccountsCubit extends Cubit<AccountsState> {
     await _fetchTaxReport();
   }
 
-  Future<void> retryTaxReport() => _fetchTaxReport();
+  Future<void> retryTaxReport() => _fetchTaxReport(forceRefresh: true);
 
-  Future<void> _fetchTaxReport() async {
+  Future<void> _fetchTaxReport({bool forceRefresh = false}) async {
     final hasCustomDates =
         _taxReportDateFrom != null &&
         _taxReportDateFrom!.isNotEmpty &&
         _taxReportDateTo != null &&
         _taxReportDateTo!.isNotEmpty;
+    final canUseCache = !hasCustomDates && _taxReportPeriod == defaultPeriod;
+    var keepCurrentOnFailure = false;
 
-    emit(
-      TaxReportLoading(
-        period: hasCustomDates ? null : _taxReportPeriod,
-        dateFrom: hasCustomDates ? _taxReportDateFrom : null,
-        dateTo: hasCustomDates ? _taxReportDateTo : null,
-      ),
-    );
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedTaxReport();
+      if (cached != null) {
+        emit(
+          TaxReportSuccess(
+            report: cached.data,
+            period: _taxReportPeriod,
+            dateFrom: null,
+            dateTo: null,
+          ),
+        );
+        keepCurrentOnFailure = true;
+      }
+    }
+
+    if (!keepCurrentOnFailure) {
+      emit(
+        TaxReportLoading(
+          period: hasCustomDates ? null : _taxReportPeriod,
+          dateFrom: hasCustomDates ? _taxReportDateFrom : null,
+          dateTo: hasCustomDates ? _taxReportDateTo : null,
+        ),
+      );
+    }
 
     final result = await _repo.getTaxReport(
       period: _taxReportPeriod,
@@ -167,7 +188,12 @@ class AccountsCubit extends Cubit<AccountsState> {
     );
 
     result.fold(
-      (failure) => emit(TaxReportFailure(failure.message)),
+      (failure) {
+        if (keepCurrentOnFailure && state is TaxReportSuccess) {
+          return;
+        }
+        emit(TaxReportFailure(failure.message));
+      },
       (response) => emit(
         TaxReportSuccess(
           report: response.data,
@@ -179,10 +205,59 @@ class AccountsCubit extends Cubit<AccountsState> {
     );
   }
 
-  Future<void> _loadTrialBalanceInitial() async {
+  Future<void> _loadTrialBalanceInitial({bool forceRefresh = false}) async {
     _trialBalanceCurrentPage = 1;
     _trialBalances.clear();
     _trialBalanceTotals = null;
+
+    final hasCustomDates =
+        _trialBalanceDateFrom != null &&
+        _trialBalanceDateFrom!.isNotEmpty &&
+        _trialBalanceDateTo != null &&
+        _trialBalanceDateTo!.isNotEmpty;
+    final canUseCache =
+        !hasCustomDates && _trialBalancePeriod == defaultPeriod;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedAccountTrialBalance();
+      if (cached != null) {
+        _trialBalanceCurrentPage = cached.meta.currentPage;
+        _trialBalanceLastPage = cached.meta.lastPage;
+        _trialBalanceTotals = cached.totals;
+        _trialBalances.addAll(cached.data);
+
+        if (_trialBalances.isEmpty) {
+          emit(
+            AccountTrialBalanceEmpty(
+              totals: _trialBalanceTotals,
+              period: _trialBalancePeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
+        } else {
+          emit(
+            AccountTrialBalanceSuccess(
+              items: List.unmodifiable(_trialBalances),
+              totals: _trialBalanceTotals,
+              period: _trialBalancePeriod,
+              dateFrom: null,
+              dateTo: null,
+              hasReachedMax: _trialBalanceCurrentPage >= _trialBalanceLastPage,
+              isLoadingMore: false,
+            ),
+          );
+        }
+
+        await _fetchTrialBalancePage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
+        );
+        return;
+      }
+    }
+
     emit(const AccountTrialBalanceLoading());
     await _fetchTrialBalancePage(page: 1, append: false);
   }
@@ -190,6 +265,7 @@ class AccountsCubit extends Cubit<AccountsState> {
   Future<void> _fetchTrialBalancePage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final hasCustomDates =
         _trialBalanceDateFrom != null &&
@@ -207,6 +283,11 @@ class AccountsCubit extends Cubit<AccountsState> {
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is AccountTrialBalanceSuccess ||
+                state is AccountTrialBalanceEmpty)) {
+          return;
+        }
         if (append && _trialBalances.isNotEmpty) {
           emit(
             AccountTrialBalanceSuccess(
@@ -266,9 +347,56 @@ class AccountsCubit extends Cubit<AccountsState> {
     );
   }
 
-  Future<void> _loadJournalEntriesInitial() async {
+  Future<void> _loadJournalEntriesInitial({bool forceRefresh = false}) async {
     _journalEntriesCurrentPage = 1;
     _journalEntries.clear();
+
+    final hasCustomDates =
+        _journalEntriesDateFrom != null &&
+        _journalEntriesDateFrom!.isNotEmpty &&
+        _journalEntriesDateTo != null &&
+        _journalEntriesDateTo!.isNotEmpty;
+    final canUseCache =
+        !hasCustomDates && _journalEntriesPeriod == defaultPeriod;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedJournalEntries();
+      if (cached != null) {
+        _journalEntriesCurrentPage = cached.meta.currentPage;
+        _journalEntriesLastPage = cached.meta.lastPage;
+        _journalEntries.addAll(cached.entries);
+
+        if (_journalEntries.isEmpty) {
+          emit(
+            JournalEntriesEmpty(
+              period: _journalEntriesPeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
+        } else {
+          emit(
+            JournalEntriesSuccess(
+              entries: List.unmodifiable(_journalEntries),
+              period: _journalEntriesPeriod,
+              dateFrom: null,
+              dateTo: null,
+              hasReachedMax:
+                  _journalEntriesCurrentPage >= _journalEntriesLastPage,
+              isLoadingMore: false,
+            ),
+          );
+        }
+
+        await _fetchJournalEntriesPage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
+        );
+        return;
+      }
+    }
+
     emit(const JournalEntriesLoading());
     await _fetchJournalEntriesPage(page: 1, append: false);
   }
@@ -276,6 +404,7 @@ class AccountsCubit extends Cubit<AccountsState> {
   Future<void> _fetchJournalEntriesPage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final hasCustomDates =
         _journalEntriesDateFrom != null &&
@@ -293,6 +422,10 @@ class AccountsCubit extends Cubit<AccountsState> {
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is JournalEntriesSuccess || state is JournalEntriesEmpty)) {
+          return;
+        }
         if (append && _journalEntries.isNotEmpty) {
           emit(
             JournalEntriesSuccess(

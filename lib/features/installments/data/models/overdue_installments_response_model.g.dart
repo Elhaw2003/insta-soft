@@ -2,22 +2,21 @@
 
 part of 'overdue_installments_response_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 OverdueInstallmentsResponseModel _$OverdueInstallmentsResponseModelFromJson(
   Map<String, dynamic> json,
 ) => OverdueInstallmentsResponseModel(
-  data: (json['data'] as List? ?? const [])
-      .whereType<Map>()
-      .map(
-        (item) => OverdueInstallmentModel.fromJson(
-          Map<String, dynamic>.from(item),
-        ),
-      )
+  data: (json['data'] as List<dynamic>)
+      .map((e) => OverdueInstallmentModel.fromJson(e as Map<String, dynamic>))
       .toList(),
   meta: OverdueInstallmentsMetaModel.fromJson(
-    Map<String, dynamic>.from(json['meta'] as Map? ?? const {}),
+    json['meta'] as Map<String, dynamic>,
   ),
   totals: OverdueInstallmentsTotalsModel.fromJson(
-    Map<String, dynamic>.from(json['totals'] as Map? ?? const {}),
+    json['totals'] as Map<String, dynamic>,
   ),
 );
 
@@ -32,10 +31,10 @@ Map<String, dynamic> _$OverdueInstallmentsResponseModelToJson(
 OverdueInstallmentsMetaModel _$OverdueInstallmentsMetaModelFromJson(
   Map<String, dynamic> json,
 ) => OverdueInstallmentsMetaModel(
-  currentPage: _intFromJson(json['current_page']),
-  lastPage: _intFromJson(json['last_page']),
-  perPage: _intFromJson(json['per_page']),
-  total: _intFromJson(json['total']),
+  currentPage: intFromJson(json['current_page']),
+  lastPage: intFromJson(json['last_page']),
+  perPage: intFromJson(json['per_page']),
+  total: intFromJson(json['total']),
 );
 
 Map<String, dynamic> _$OverdueInstallmentsMetaModelToJson(
@@ -50,9 +49,9 @@ Map<String, dynamic> _$OverdueInstallmentsMetaModelToJson(
 OverdueInstallmentsTotalsModel _$OverdueInstallmentsTotalsModelFromJson(
   Map<String, dynamic> json,
 ) => OverdueInstallmentsTotalsModel(
-  installmentsCount: _intFromJson(json['installments_count']),
-  totalAmount: _numFromJson(json['total_amount']),
-  totalRemaining: _numFromJson(json['total_remaining']),
+  installmentsCount: intFromJson(json['installments_count']),
+  totalAmount: numFromJson(json['total_amount']),
+  totalRemaining: numFromJson(json['total_remaining']),
 );
 
 Map<String, dynamic> _$OverdueInstallmentsTotalsModelToJson(

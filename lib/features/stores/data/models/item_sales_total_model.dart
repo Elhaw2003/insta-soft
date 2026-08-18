@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
 
 part 'item_sales_total_model.g.dart';
 
@@ -13,44 +14,30 @@ class ItemSalesTotalModel {
     required this.total,
     required this.returnTotal,
     required this.netTotal,
-    this.unit,
+    required this.unit,
   });
 
-  @JsonKey(name: 'item_code', fromJson: _stringFromJson)
+  @JsonKey(name: 'item_code', fromJson: stringFromJson)
   final String itemCode;
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String name;
-  @JsonKey(fromJson: _nullableStringFromJson)
-  final String? unit;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: nullableStringFromJson)
+  final String unit;
+  @JsonKey(fromJson: numFromJson)
   final num qty;
-  @JsonKey(name: 'return_qty', fromJson: _numFromJson)
+  @JsonKey(name: 'return_qty', fromJson: numFromJson)
   final num returnQty;
-  @JsonKey(name: 'net_qty', fromJson: _numFromJson)
+  @JsonKey(name: 'net_qty', fromJson: numFromJson)
   final num netQty;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num total;
-  @JsonKey(name: 'return_total', fromJson: _numFromJson)
+  @JsonKey(name: 'return_total', fromJson: numFromJson)
   final num returnTotal;
-  @JsonKey(name: 'net_total', fromJson: _numFromJson)
+  @JsonKey(name: 'net_total', fromJson: numFromJson)
   final num netTotal;
 
   factory ItemSalesTotalModel.fromJson(Map<String, dynamic> json) =>
       _$ItemSalesTotalModelFromJson(json);
 
   Map<String, dynamic> toJson() => _$ItemSalesTotalModelToJson(this);
-}
-
-String _stringFromJson(dynamic value) => value?.toString() ?? '';
-
-String? _nullableStringFromJson(dynamic value) {
-  if (value == null) return null;
-  final text = value.toString();
-  return text.isEmpty ? null : text;
-}
-
-num _numFromJson(dynamic value) {
-  if (value is num) return value;
-  if (value is String) return num.tryParse(value) ?? 0;
-  return 0;
 }

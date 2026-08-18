@@ -15,6 +15,8 @@ abstract class SalesRepo {
     int perPage = 25,
   });
 
+  SalesInvoicesResponseModel? getCachedSalesInvoices();
+
   Future<Either<Failure, SalesNetResponseModel>> getSalesNet({
     String groupBy = 'day',
     bool includeReturns = true,
@@ -23,12 +25,16 @@ abstract class SalesRepo {
     String? dateTo,
   });
 
+  SalesNetResponseModel? getCachedSalesNet();
+
   Future<Either<Failure, SalesNetResponseModel>> getSalesReturnsNet({
     String groupBy = 'day',
     int period = 4,
     String? dateFrom,
     String? dateTo,
   });
+
+  SalesNetResponseModel? getCachedSalesReturns();
 
   Future<Either<Failure, SalesItemsMovementResponseModel>>
   getSalesItemsMovement({
@@ -39,6 +45,8 @@ abstract class SalesRepo {
     int perPage = 25,
   });
 
+  SalesItemsMovementResponseModel? getCachedSalesItemsMovement();
+
   Future<Either<Failure, SalesSessionsResponseModel>> getSalesSessions({
     int period = 4,
     String? dateFrom,
@@ -46,6 +54,8 @@ abstract class SalesRepo {
     int page = 1,
     int perPage = 25,
   });
+
+  SalesSessionsResponseModel? getCachedSalesSessions();
 
   Future<Either<Failure, SalesSessionDetailModel>> getSalesSessionDetail({
     required String num,

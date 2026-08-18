@@ -2,19 +2,23 @@
 
 part of 'supplier_lifecycle_detailed_row.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 SupplierLifecycleDetailedRow _$SupplierLifecycleDetailedRowFromJson(
   Map<String, dynamic> json,
 ) => SupplierLifecycleDetailedRow(
-  date: _stringFromJson(json['date']),
-  type: _stringFromJson(json['type']),
-  invoiceNumber: _stringFromJson(json['invoice_number']),
-  accountName: _stringFromJson(json['account_name']),
-  itemCode: _stringFromJson(json['item_code']),
-  itemName: _stringFromJson(json['item_name']),
-  unit: _stringFromJson(json['unit']),
-  qty: _numFromJson(json['qty']),
-  price: _numFromJson(json['price']),
-  total: _numFromJson(json['total']),
+  date: stringFromJson(json['date']),
+  type: stringFromJson(json['type']),
+  invoiceNumber: stringFromJson(json['invoice_number']),
+  accountName: stringFromJson(json['account_name']),
+  itemCode: stringFromJson(json['item_code']),
+  itemName: stringFromJson(json['item_name']),
+  unit: stringFromJson(json['unit']),
+  qty: numFromJson(json['qty']),
+  price: numFromJson(json['price']),
+  total: numFromJson(json['total']),
 );
 
 Map<String, dynamic> _$SupplierLifecycleDetailedRowToJson(

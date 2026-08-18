@@ -2,15 +2,19 @@
 
 part of 'inventory_cost_item_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 InventoryCostItemModel _$InventoryCostItemModelFromJson(
   Map<String, dynamic> json,
 ) => InventoryCostItemModel(
-  itemCode: _stringFromJson(json['item_code']),
-  name: _stringFromJson(json['name']),
-  unit: _stringFromJson(json['unit']),
-  qty: _numFromJson(json['qty']),
-  unitCost: _numFromJson(json['unit_cost']),
-  totalCost: _numFromJson(json['total_cost']),
+  itemCode: stringFromJson(json['item_code']),
+  name: stringFromJson(json['name']),
+  unit: stringFromJson(json['unit']),
+  qty: numFromJson(json['qty']),
+  unitCost: numFromJson(json['unit_cost']),
+  totalCost: numFromJson(json['total_cost']),
 );
 
 Map<String, dynamic> _$InventoryCostItemModelToJson(

@@ -2,21 +2,21 @@
 
 part of 'installment_profit_response_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 InstallmentProfitResponseModel _$InstallmentProfitResponseModelFromJson(
   Map<String, dynamic> json,
 ) => InstallmentProfitResponseModel(
-  data: (json['data'] as List? ?? const [])
-      .whereType<Map>()
-      .map(
-        (item) =>
-            InstallmentProfitModel.fromJson(Map<String, dynamic>.from(item)),
-      )
+  data: (json['data'] as List<dynamic>)
+      .map((e) => InstallmentProfitModel.fromJson(e as Map<String, dynamic>))
       .toList(),
   meta: InstallmentProfitMetaModel.fromJson(
-    Map<String, dynamic>.from(json['meta'] as Map? ?? const {}),
+    json['meta'] as Map<String, dynamic>,
   ),
   totals: InstallmentProfitTotalsModel.fromJson(
-    Map<String, dynamic>.from(json['totals'] as Map? ?? const {}),
+    json['totals'] as Map<String, dynamic>,
   ),
 );
 
@@ -31,10 +31,10 @@ Map<String, dynamic> _$InstallmentProfitResponseModelToJson(
 InstallmentProfitMetaModel _$InstallmentProfitMetaModelFromJson(
   Map<String, dynamic> json,
 ) => InstallmentProfitMetaModel(
-  currentPage: _intFromJson(json['current_page']),
-  lastPage: _intFromJson(json['last_page']),
-  perPage: _intFromJson(json['per_page']),
-  total: _intFromJson(json['total']),
+  currentPage: intFromJson(json['current_page']),
+  lastPage: intFromJson(json['last_page']),
+  perPage: intFromJson(json['per_page']),
+  total: intFromJson(json['total']),
 );
 
 Map<String, dynamic> _$InstallmentProfitMetaModelToJson(
@@ -48,9 +48,7 @@ Map<String, dynamic> _$InstallmentProfitMetaModelToJson(
 
 InstallmentProfitTotalsModel _$InstallmentProfitTotalsModelFromJson(
   Map<String, dynamic> json,
-) => InstallmentProfitTotalsModel(
-  profitSum: _numFromJson(json['profit_sum']),
-);
+) => InstallmentProfitTotalsModel(profitSum: numFromJson(json['profit_sum']));
 
 Map<String, dynamic> _$InstallmentProfitTotalsModelToJson(
   InstallmentProfitTotalsModel instance,

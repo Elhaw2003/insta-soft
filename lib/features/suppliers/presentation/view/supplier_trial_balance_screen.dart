@@ -139,12 +139,26 @@ class _SupplierTrialBalanceScreenState
                 }
 
                 if (state is SupplierTrialBalanceEmpty) {
-                  return Center(
-                    child: Text(
-                      AppStrings.noSuppliersFound,
-                      style: AppTextStyles.subtitle.copyWith(
-                        color: AppColors.secondaryText,
-                      ),
+                  return RefreshIndicator(
+                    color: AppColors.primary,
+                    onRefresh: () => context
+                        .read<SupplierBalancesCubit>()
+                        .retrySupplierTrialBalance(),
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      children: [
+                        SizedBox(
+                          height: MediaQuery.sizeOf(context).height * 0.25,
+                        ),
+                        Center(
+                          child: Text(
+                            AppStrings.noSuppliersFound,
+                            style: AppTextStyles.subtitle.copyWith(
+                              color: AppColors.secondaryText,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   );
                 }

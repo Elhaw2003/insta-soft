@@ -2,17 +2,21 @@
 
 part of 'item_sales_total_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 ItemSalesTotalModel _$ItemSalesTotalModelFromJson(Map<String, dynamic> json) =>
     ItemSalesTotalModel(
-      itemCode: _stringFromJson(json['item_code']),
-      name: _stringFromJson(json['name']),
-      unit: _nullableStringFromJson(json['unit']),
-      qty: _numFromJson(json['qty']),
-      returnQty: _numFromJson(json['return_qty']),
-      netQty: _numFromJson(json['net_qty']),
-      total: _numFromJson(json['total']),
-      returnTotal: _numFromJson(json['return_total']),
-      netTotal: _numFromJson(json['net_total']),
+      itemCode: stringFromJson(json['item_code']),
+      name: stringFromJson(json['name']),
+      qty: numFromJson(json['qty']),
+      returnQty: numFromJson(json['return_qty']),
+      netQty: numFromJson(json['net_qty']),
+      total: numFromJson(json['total']),
+      returnTotal: numFromJson(json['return_total']),
+      netTotal: numFromJson(json['net_total']),
+      unit: nullableStringFromJson(json['unit']),
     );
 
 Map<String, dynamic> _$ItemSalesTotalModelToJson(

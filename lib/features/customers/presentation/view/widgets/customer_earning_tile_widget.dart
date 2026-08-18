@@ -68,9 +68,9 @@ class CustomerEarningTileWidget extends StatelessWidget {
                   : AppColors.success,
             ),
             SizedBox(height: AppSpacing.sm),
-            _InfoRow(label: AppStrings.phone, value: earning.phone ?? '-'),
+            _InfoRow(label: AppStrings.phone, value: earning.phone),
             SizedBox(height: AppSpacing.sm),
-            _InfoRow(label: AppStrings.address, value: earning.address ?? '-'),
+            _InfoRow(label: AppStrings.address, value: earning.address),
             SizedBox(height: AppSpacing.lg),
             CustomButtonWidget(
               title: AppStrings.customerProfile,

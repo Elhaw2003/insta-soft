@@ -38,6 +38,7 @@ class SupplierBalancesCubit extends Cubit<SupplierBalancesState> {
   int _currentPage = 1;
   int _lastPage = 1;
   bool _isLoadingMore = false;
+  SupplierBalancesResponseModel? Function()? _cachedListGetter;
   final List<SupplierBalanceModel> _suppliers = [];
   SupplierBalancesTotalsModel? _totals;
   _SupplierListRequest? _activeListRequest;
@@ -82,31 +83,47 @@ class SupplierBalancesCubit extends Cubit<SupplierBalancesState> {
   final List<SupplierLifecycleSummaryRow> _lifecycleSummaryRows = [];
   final List<SupplierLifecycleDetailedRow> _lifecycleDetailedRows = [];
 
-  Future<void> loadSupplierBalances() {
+  Future<void> loadSupplierBalances({bool forceRefresh = false}) {
     _activeListRequest = _repo.getSupplierBalances;
-    return _loadInitial();
+    _cachedListGetter = _repo.getCachedSupplierBalances;
+    return _loadInitial(
+      forceRefresh: forceRefresh,
+      revalidateInBackground: true,
+    );
   }
 
-  Future<void> loadSupplierDebtors() {
+  Future<void> loadSupplierDebtors({bool forceRefresh = false}) {
     _activeListRequest = _repo.getSupplierDebtors;
-    return _loadInitial();
+    _cachedListGetter = _repo.getCachedSupplierDebtors;
+    return _loadInitial(
+      forceRefresh: forceRefresh,
+      revalidateInBackground: true,
+    );
   }
 
-  Future<void> loadSupplierCreditors() {
+  Future<void> loadSupplierCreditors({bool forceRefresh = false}) {
     _activeListRequest = _repo.getSupplierCreditors;
-    return _loadInitial();
+    _cachedListGetter = _repo.getCachedSupplierCreditors;
+    return _loadInitial(
+      forceRefresh: forceRefresh,
+      revalidateInBackground: true,
+    );
   }
 
-  Future<void> loadSupplierOverCredit() {
+  Future<void> loadSupplierOverCredit({bool forceRefresh = false}) {
     _activeListRequest = _repo.getSupplierOverCredit;
-    return _loadInitial();
+    _cachedListGetter = _repo.getCachedSupplierOverCredit;
+    return _loadInitial(
+      forceRefresh: forceRefresh,
+      revalidateInBackground: true,
+    );
   }
 
-  Future<void> loadSupplierTrialBalance() async {
+  Future<void> loadSupplierTrialBalance({bool forceRefresh = false}) async {
     _trialBalancePeriod = defaultPeriod;
     _trialBalanceDateFrom = null;
     _trialBalanceDateTo = null;
-    await _loadTrialBalanceInitial();
+    await _loadTrialBalanceInitial(forceRefresh: forceRefresh);
   }
 
   Future<void> changeTrialBalancePeriod(int period) async {
@@ -125,7 +142,8 @@ class SupplierBalancesCubit extends Cubit<SupplierBalancesState> {
     await _loadTrialBalanceInitial();
   }
 
-  Future<void> retrySupplierTrialBalance() => _loadTrialBalanceInitial();
+  Future<void> retrySupplierTrialBalance() =>
+      _loadTrialBalanceInitial(forceRefresh: true);
 
   Future<void> loadMoreTrialBalance() async {
     if (_isLoadingMoreTrialBalance) return;
@@ -312,16 +330,102 @@ class SupplierBalancesCubit extends Cubit<SupplierBalancesState> {
     _isLoadingMore = false;
   }
 
-  Future<void> _loadInitial() async {
+  Future<void> _loadInitial({
+    bool forceRefresh = false,
+    bool revalidateInBackground = false,
+  }) async {
     _currentPage = 1;
     _suppliers.clear();
+
+    final hasSearchQuery = _query.trim().isNotEmpty;
+    final cachedGetter = _cachedListGetter;
+    if (!forceRefresh && cachedGetter != null && !hasSearchQuery) {
+      final cached = cachedGetter();
+      if (cached != null) {
+        _currentPage = cached.meta.currentPage;
+        _lastPage = cached.meta.lastPage;
+        _totals = cached.totals;
+        _suppliers.addAll(cached.data);
+
+        if (_suppliers.isEmpty) {
+          emit(const SupplierBalancesEmpty());
+        } else {
+          emit(
+            SupplierBalancesSuccess(
+              suppliers: List.unmodifiable(_suppliers),
+              totals: _totals,
+              hasReachedMax: _currentPage >= _lastPage,
+              isLoadingMore: false,
+            ),
+          );
+        }
+
+        if (!revalidateInBackground) {
+          return;
+        }
+
+        await _fetchPage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
+        );
+        return;
+      }
+    }
+
     emit(const SupplierBalancesLoading());
     await _fetchPage(page: 1, append: false);
   }
 
-  Future<void> _loadTrialBalanceInitial() async {
+  Future<void> _loadTrialBalanceInitial({bool forceRefresh = false}) async {
     _trialBalanceCurrentPage = 1;
     _trialBalances.clear();
+
+    final hasCustomDates =
+        _trialBalanceDateFrom != null &&
+        _trialBalanceDateFrom!.isNotEmpty &&
+        _trialBalanceDateTo != null &&
+        _trialBalanceDateTo!.isNotEmpty;
+    final canUseCache =
+        !hasCustomDates && _trialBalancePeriod == defaultPeriod;
+
+    if (!forceRefresh && canUseCache) {
+      final cached = _repo.getCachedSupplierTrialBalance();
+      if (cached != null) {
+        _trialBalanceCurrentPage = cached.meta.currentPage;
+        _trialBalanceLastPage = cached.meta.lastPage;
+        _trialBalances.addAll(cached.data);
+
+        if (_trialBalances.isEmpty) {
+          emit(
+            SupplierTrialBalanceEmpty(
+              period: _trialBalancePeriod,
+              dateFrom: null,
+              dateTo: null,
+            ),
+          );
+        } else {
+          emit(
+            SupplierTrialBalanceSuccess(
+              items: List.unmodifiable(_trialBalances),
+              period: _trialBalancePeriod,
+              dateFrom: null,
+              dateTo: null,
+              hasReachedMax: _trialBalanceCurrentPage >= _trialBalanceLastPage,
+              isLoadingMore: false,
+            ),
+          );
+        }
+
+        await _fetchTrialBalancePage(
+          page: 1,
+          append: false,
+          keepCurrentOnFailure: true,
+        );
+        return;
+      }
+    }
+
     emit(const SupplierTrialBalanceLoading());
     await _fetchTrialBalancePage(page: 1, append: false);
   }
@@ -349,7 +453,11 @@ class SupplierBalancesCubit extends Cubit<SupplierBalancesState> {
     await _fetchLifecyclePage(page: 1, append: false);
   }
 
-  Future<void> _fetchPage({required int page, required bool append}) async {
+  Future<void> _fetchPage({
+    required int page,
+    required bool append,
+    bool keepCurrentOnFailure = false,
+  }) async {
     final request = _activeListRequest;
     if (request == null) return;
 
@@ -361,6 +469,11 @@ class SupplierBalancesCubit extends Cubit<SupplierBalancesState> {
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is SupplierBalancesSuccess ||
+                state is SupplierBalancesEmpty)) {
+          return;
+        }
         if (append && _suppliers.isNotEmpty) {
           emit(
             SupplierBalancesSuccess(
@@ -407,6 +520,7 @@ class SupplierBalancesCubit extends Cubit<SupplierBalancesState> {
   Future<void> _fetchTrialBalancePage({
     required int page,
     required bool append,
+    bool keepCurrentOnFailure = false,
   }) async {
     final hasCustomDates =
         _trialBalanceDateFrom != null &&
@@ -424,6 +538,11 @@ class SupplierBalancesCubit extends Cubit<SupplierBalancesState> {
 
     result.fold(
       (failure) {
+        if (keepCurrentOnFailure &&
+            (state is SupplierTrialBalanceSuccess ||
+                state is SupplierTrialBalanceEmpty)) {
+          return;
+        }
         if (append && _trialBalances.isNotEmpty) {
           emit(
             SupplierTrialBalanceSuccess(

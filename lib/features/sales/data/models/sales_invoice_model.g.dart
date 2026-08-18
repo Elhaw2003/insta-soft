@@ -2,15 +2,19 @@
 
 part of 'sales_invoice_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 SalesInvoiceModel _$SalesInvoiceModelFromJson(Map<String, dynamic> json) =>
     SalesInvoiceModel(
-      invoiceNumber: _stringFromJson(json['invoice_number']),
-      accountName: _stringFromJson(json['account_name']),
-      date: _stringFromJson(json['date']),
-      beforeTotal: _numFromJson(json['before_total']),
-      discount: _numFromJson(json['discount']),
-      tax: _numFromJson(json['tax']),
-      total: _numFromJson(json['total']),
+      invoiceNumber: stringFromJson(json['invoice_number']),
+      accountName: stringFromJson(json['account_name']),
+      date: stringFromJson(json['date']),
+      beforeTotal: numFromJson(json['before_total']),
+      discount: numFromJson(json['discount']),
+      tax: numFromJson(json['tax']),
+      total: numFromJson(json['total']),
     );
 
 Map<String, dynamic> _$SalesInvoiceModelToJson(SalesInvoiceModel instance) =>

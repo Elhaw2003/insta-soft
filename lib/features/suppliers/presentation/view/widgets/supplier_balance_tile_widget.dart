@@ -47,7 +47,7 @@ class SupplierBalanceTileWidget extends StatelessWidget {
           iconColor: AppColors.primary,
           collapsedIconColor: AppColors.secondaryText,
           title: Text(
-            '${supplier.name} || ${(supplier.address).toString()} || ${supplier.balance.toStringAsFixed(2)}',
+            '${supplier.name} || ${supplier.address} || ${supplier.balance.toStringAsFixed(2)}',
             style: AppTextStyles.subtitle.copyWith(
               color: AppColors.primaryDark,
               fontWeight: FontWeight.w700,
@@ -76,9 +76,9 @@ class SupplierBalanceTileWidget extends StatelessWidget {
               value: supplier.creditLimit.toStringAsFixed(2),
             ),
             SizedBox(height: AppSpacing.sm),
-            _InfoRow(label: AppStrings.phone, value: supplier.phone ?? '-'),
+            _InfoRow(label: AppStrings.phone, value: supplier.phone),
             SizedBox(height: AppSpacing.sm),
-            _InfoRow(label: AppStrings.address, value: supplier.address ?? '-'),
+            _InfoRow(label: AppStrings.address, value: supplier.address),
             SizedBox(height: AppSpacing.lg),
             if (onSharePressed != null) ...[
               OutlinedButton.icon(

@@ -2,16 +2,17 @@
 
 part of 'guarantors_response_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 GuarantorsResponseModel _$GuarantorsResponseModelFromJson(
   Map<String, dynamic> json,
 ) => GuarantorsResponseModel(
-  data: (json['data'] as List? ?? const [])
-      .whereType<Map>()
-      .map((item) => GuarantorModel.fromJson(Map<String, dynamic>.from(item)))
+  data: (json['data'] as List<dynamic>)
+      .map((e) => GuarantorModel.fromJson(e as Map<String, dynamic>))
       .toList(),
-  meta: GuarantorsMetaModel.fromJson(
-    Map<String, dynamic>.from(json['meta'] as Map? ?? const {}),
-  ),
+  meta: GuarantorsMetaModel.fromJson(json['meta'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$GuarantorsResponseModelToJson(
@@ -23,10 +24,10 @@ Map<String, dynamic> _$GuarantorsResponseModelToJson(
 
 GuarantorsMetaModel _$GuarantorsMetaModelFromJson(Map<String, dynamic> json) =>
     GuarantorsMetaModel(
-      currentPage: _intFromJson(json['current_page']),
-      lastPage: _intFromJson(json['last_page']),
-      perPage: _intFromJson(json['per_page']),
-      total: _intFromJson(json['total']),
+      currentPage: intFromJson(json['current_page']),
+      lastPage: intFromJson(json['last_page']),
+      perPage: intFromJson(json['per_page']),
+      total: intFromJson(json['total']),
     );
 
 Map<String, dynamic> _$GuarantorsMetaModelToJson(

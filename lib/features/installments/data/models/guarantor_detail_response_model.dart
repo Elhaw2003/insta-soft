@@ -1,14 +1,12 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:insta_soft_app/features/installments/data/models/guarantor_contract_model.dart';
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
 
 part 'guarantor_detail_response_model.g.dart';
 
 @JsonSerializable(explicitToJson: true)
 class GuarantorDetailResponseModel {
-  const GuarantorDetailResponseModel({
-    required this.data,
-    required this.meta,
-  });
+  const GuarantorDetailResponseModel({required this.data, required this.meta});
 
   final GuarantorDetailDataModel data;
   final GuarantorDetailMetaModel meta;
@@ -27,9 +25,9 @@ class GuarantorDetailDataModel {
     required this.contracts,
   });
 
-  @JsonKey(name: 'guarantor_name', fromJson: _stringFromJson)
+  @JsonKey(name: 'guarantor_name', fromJson: stringFromJson)
   final String guarantorName;
-  @JsonKey(name: 'guarantor_code', fromJson: _stringFromJson)
+  @JsonKey(name: 'guarantor_code', fromJson: stringFromJson)
   final String guarantorCode;
   @JsonKey(fromJson: _contractsFromJson)
   final List<GuarantorContractModel> contracts;
@@ -49,13 +47,13 @@ class GuarantorDetailMetaModel {
     required this.total,
   });
 
-  @JsonKey(name: 'current_page', fromJson: _intFromJson)
+  @JsonKey(name: 'current_page', fromJson: intFromJson)
   final int currentPage;
-  @JsonKey(name: 'last_page', fromJson: _intFromJson)
+  @JsonKey(name: 'last_page', fromJson: intFromJson)
   final int lastPage;
-  @JsonKey(name: 'per_page', fromJson: _intFromJson)
+  @JsonKey(name: 'per_page', fromJson: intFromJson)
   final int perPage;
-  @JsonKey(fromJson: _intFromJson)
+  @JsonKey(fromJson: intFromJson)
   final int total;
 
   factory GuarantorDetailMetaModel.fromJson(Map<String, dynamic> json) =>
@@ -73,13 +71,4 @@ List<GuarantorContractModel> _contractsFromJson(dynamic value) {
             GuarantorContractModel.fromJson(Map<String, dynamic>.from(item)),
       )
       .toList();
-}
-
-String _stringFromJson(dynamic value) => value?.toString() ?? '';
-
-int _intFromJson(dynamic value) {
-  if (value is int) return value;
-  if (value is num) return value.toInt();
-  if (value is String) return int.tryParse(value) ?? 0;
-  return 0;
 }

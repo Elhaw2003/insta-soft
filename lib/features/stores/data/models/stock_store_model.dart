@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
 
 part 'stock_store_model.g.dart';
 
@@ -6,9 +7,9 @@ part 'stock_store_model.g.dart';
 class StockStoreModel {
   const StockStoreModel({required this.code, required this.name});
 
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String code;
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String name;
 
   factory StockStoreModel.fromJson(Map<String, dynamic> json) =>
@@ -16,5 +17,3 @@ class StockStoreModel {
 
   Map<String, dynamic> toJson() => _$StockStoreModelToJson(this);
 }
-
-String _stringFromJson(dynamic value) => value?.toString() ?? '';

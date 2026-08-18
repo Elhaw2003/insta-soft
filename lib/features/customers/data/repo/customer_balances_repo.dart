@@ -17,11 +17,15 @@ abstract class CustomerBalancesRepo {
     int perPage = 25,
   });
 
+  CustomerBalancesResponseModel? getCachedCustomerBalances();
+
   Future<Either<Failure, CustomerBalancesResponseModel>> getCustomerDebtors({
     String? query,
     int page = 1,
     int perPage = 25,
   });
+
+  CustomerBalancesResponseModel? getCachedCustomerDebtors();
 
   Future<Either<Failure, CustomerBalancesResponseModel>> getCustomerCreditors({
     String? query,
@@ -29,11 +33,15 @@ abstract class CustomerBalancesRepo {
     int perPage = 25,
   });
 
+  CustomerBalancesResponseModel? getCachedCustomerCreditors();
+
   Future<Either<Failure, CustomerBalancesResponseModel>> getCustomerOverCredit({
     String? query,
     int page = 1,
     int perPage = 25,
   });
+
+  CustomerBalancesResponseModel? getCachedCustomerOverCredit();
 
   Future<Either<Failure, CustomerEarningsResponseModel>> getCustomerEarnings({
     int period = 4,
@@ -44,6 +52,8 @@ abstract class CustomerBalancesRepo {
     int perPage = 25,
   });
 
+  CustomerEarningsResponseModel? getCachedCustomerEarnings();
+
   Future<Either<Failure, CustomerStagnantResponseModel>> getCustomerStagnant({
     int period = 4,
     String? dateFrom,
@@ -51,6 +61,8 @@ abstract class CustomerBalancesRepo {
     int page = 1,
     int perPage = 25,
   });
+
+  CustomerStagnantResponseModel? getCachedCustomerStagnant();
 
   Future<Either<Failure, CustomerTrialBalanceResponseModel>>
   getCustomerTrialBalance({
@@ -60,6 +72,8 @@ abstract class CustomerBalancesRepo {
     int page = 1,
     int perPage = 25,
   });
+
+  CustomerTrialBalanceResponseModel? getCachedCustomerTrialBalance();
 
   Future<Either<Failure, CustomerAccountMovementResponseModel>>
   getCustomerAccountMovement({
@@ -111,4 +125,6 @@ abstract class CustomerBalancesRepo {
     String? dateFrom,
     String? dateTo,
   });
+
+  CustomerStatisticsModel? getCachedCustomerStatistics(String code);
 }

@@ -37,9 +37,9 @@ Map<String, dynamic> _$CustomerStatisticsModelToJson(
 CustomerStatisticsCustomerModel _$CustomerStatisticsCustomerModelFromJson(
   Map<String, dynamic> json,
 ) => CustomerStatisticsCustomerModel(
-  code: _stringFromJson(json['code']),
-  name: _stringFromJson(json['name']),
-  balance: _numFromJson(json['balance']),
+  code: stringFromJson(json['code']),
+  name: stringFromJson(json['name']),
+  balance: numFromJson(json['balance']),
 );
 
 Map<String, dynamic> _$CustomerStatisticsCustomerModelToJson(
@@ -53,12 +53,12 @@ Map<String, dynamic> _$CustomerStatisticsCustomerModelToJson(
 CustomerPeriodStatsModel _$CustomerPeriodStatsModelFromJson(
   Map<String, dynamic> json,
 ) => CustomerPeriodStatsModel(
-  sales: _numFromJson(json['sales']),
-  profit: _numFromJson(json['profit']),
-  returns: _numFromJson(json['returns']),
-  qtySold: _numFromJson(json['qty_sold']),
-  purchases: _numFromJson(json['purchases']),
-  purchaseReturns: _numFromJson(json['purchase_returns']),
+  sales: numFromJson(json['sales']),
+  profit: numFromJson(json['profit']),
+  returns: numFromJson(json['returns']),
+  qtySold: numFromJson(json['qty_sold']),
+  purchases: numFromJson(json['purchases']),
+  purchaseReturns: numFromJson(json['purchase_returns']),
 );
 
 Map<String, dynamic> _$CustomerPeriodStatsModelToJson(
@@ -74,10 +74,10 @@ Map<String, dynamic> _$CustomerPeriodStatsModelToJson(
 
 CustomerTrendsModel _$CustomerTrendsModelFromJson(Map<String, dynamic> json) =>
     CustomerTrendsModel(
-      sales: _stringFromJson(json['sales']),
-      profit: _stringFromJson(json['profit']),
-      returns: _stringFromJson(json['returns']),
-      qtySold: _stringFromJson(json['qty_sold']),
+      sales: stringFromJson(json['sales']),
+      profit: stringFromJson(json['profit']),
+      returns: stringFromJson(json['returns']),
+      qtySold: stringFromJson(json['qty_sold']),
     );
 
 Map<String, dynamic> _$CustomerTrendsModelToJson(
@@ -92,9 +92,9 @@ Map<String, dynamic> _$CustomerTrendsModelToJson(
 CustomerMonthlyStatsModel _$CustomerMonthlyStatsModelFromJson(
   Map<String, dynamic> json,
 ) => CustomerMonthlyStatsModel(
-  month: _intFromJson(json['month']),
-  sales: _numFromJson(json['sales']),
-  profit: _numFromJson(json['profit']),
+  month: intFromJson(json['month']),
+  sales: numFromJson(json['sales']),
+  profit: numFromJson(json['profit']),
 );
 
 Map<String, dynamic> _$CustomerMonthlyStatsModelToJson(

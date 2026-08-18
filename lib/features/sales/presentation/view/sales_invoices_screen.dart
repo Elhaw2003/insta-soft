@@ -159,22 +159,31 @@ class _SalesInvoicesScreenState extends State<SalesInvoicesScreen> {
                 }
 
                 if (state is SalesInvoicesEmpty) {
-                  return ListView(
-                    padding: EdgeInsets.all(AppSpacing.lg),
-                    children: [
-                      if (state.totals != null) ...[
-                        _TotalsHeader(totals: state.totals!),
-                        SizedBox(height: AppSpacing.xl),
-                      ],
-                      Center(
-                        child: Text(
-                          AppStrings.noSalesInvoices,
-                          style: AppTextStyles.subtitle.copyWith(
-                            color: AppColors.secondaryText,
+                  return RefreshIndicator(
+                    color: AppColors.primary,
+                    onRefresh: () =>
+                        context.read<SalesCubit>().retrySalesInvoices(),
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: EdgeInsets.all(AppSpacing.lg),
+                      children: [
+                        if (state.totals != null) ...[
+                          _TotalsHeader(totals: state.totals!),
+                          SizedBox(height: AppSpacing.xl),
+                        ],
+                        SizedBox(
+                          height: MediaQuery.sizeOf(context).height * 0.2,
+                        ),
+                        Center(
+                          child: Text(
+                            AppStrings.noSalesInvoices,
+                            style: AppTextStyles.subtitle.copyWith(
+                              color: AppColors.secondaryText,
+                            ),
                           ),
                         ),
-                      ),
-                    ],
+                      ],
+                    ),
                   );
                 }
 

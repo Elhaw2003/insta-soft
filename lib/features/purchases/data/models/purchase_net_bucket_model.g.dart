@@ -2,19 +2,23 @@
 
 part of 'purchase_net_bucket_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 PurchaseNetBucketModel _$PurchaseNetBucketModelFromJson(
   Map<String, dynamic> json,
 ) => PurchaseNetBucketModel(
-  bucket: _stringFromJson(json['bucket']),
-  label: _stringFromJson(json['label']),
-  invoicesCount: _intFromJson(json['invoices_count']),
-  total: _numFromJson(json['total']),
-  tax: _numFromJson(json['tax']),
-  discount: _numFromJson(json['discount']),
-  paid: _numFromJson(json['paid']),
-  residual: _numFromJson(json['residual']),
-  returnsTotal: _nullableNumFromJson(json['returns_total']),
-  netTotal: _nullableNumFromJson(json['net_total']),
+  bucket: stringFromJson(json['bucket']),
+  label: stringFromJson(json['label']),
+  invoicesCount: intFromJson(json['invoices_count']),
+  total: numFromJson(json['total']),
+  tax: numFromJson(json['tax']),
+  discount: numFromJson(json['discount']),
+  paid: numFromJson(json['paid']),
+  residual: numFromJson(json['residual']),
+  returnsTotal: nullableNumFromJson(json['returns_total']),
+  netTotal: nullableNumFromJson(json['net_total']),
 );
 
 Map<String, dynamic> _$PurchaseNetBucketModelToJson(
