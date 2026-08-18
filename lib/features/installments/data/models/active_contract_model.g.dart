@@ -2,24 +2,28 @@
 
 part of 'active_contract_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 ActiveContractModel _$ActiveContractModelFromJson(Map<String, dynamic> json) =>
     ActiveContractModel(
-      id: _intFromJson(json['id']),
-      invoiceNumber: _stringFromJson(json['invoice_number']),
-      customerName: _stringFromJson(json['customer_name']),
-      guarantorName: _stringFromJson(json['guarantor_name']),
-      notes: _stringFromJson(json['notes']),
-      finalAmount: _numFromJson(json['final_amount']),
-      downPayment: _numFromJson(json['down_payment']),
-      paidTotal: _numFromJson(json['paid_total']),
-      balanceDue: _numFromJson(json['balance_due']),
-      interestType: _intFromJson(json['interest_type']),
-      interestTypeLabel: _stringFromJson(json['interest_type_label']),
-      interestValue: _numFromJson(json['interest_value']),
-      monthlyAmount: _numFromJson(json['monthly_amount']),
-      months: _intFromJson(json['months']),
-      startDate: _stringFromJson(json['start_date']),
-      endDate: _stringFromJson(json['end_date']),
+      id: intFromJson(json['id']),
+      invoiceNumber: stringFromJson(json['invoice_number']),
+      customerName: stringFromJson(json['customer_name']),
+      guarantorName: stringFromJson(json['guarantor_name']),
+      notes: stringFromJson(json['notes']),
+      finalAmount: numFromJson(json['final_amount']),
+      downPayment: numFromJson(json['down_payment']),
+      paidTotal: numFromJson(json['paid_total']),
+      balanceDue: numFromJson(json['balance_due']),
+      interestType: intFromJson(json['interest_type']),
+      interestTypeLabel: stringFromJson(json['interest_type_label']),
+      interestValue: numFromJson(json['interest_value']),
+      monthlyAmount: numFromJson(json['monthly_amount']),
+      months: intFromJson(json['months']),
+      startDate: stringFromJson(json['start_date']),
+      endDate: stringFromJson(json['end_date']),
     );
 
 Map<String, dynamic> _$ActiveContractModelToJson(

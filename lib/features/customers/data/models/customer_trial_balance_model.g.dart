@@ -2,20 +2,18 @@
 
 part of 'customer_trial_balance_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 CustomerTrialBalanceModel _$CustomerTrialBalanceModelFromJson(
   Map<String, dynamic> json,
 ) => CustomerTrialBalanceModel(
-  code: _stringFromJson(json['code']),
-  name: _stringFromJson(json['name']),
-  opening: DebitCreditAmounts.fromJson(
-    Map<String, dynamic>.from(json['opening'] as Map? ?? const {}),
-  ),
-  period: DebitCreditAmounts.fromJson(
-    Map<String, dynamic>.from(json['period'] as Map? ?? const {}),
-  ),
-  total: DebitCreditAmounts.fromJson(
-    Map<String, dynamic>.from(json['total'] as Map? ?? const {}),
-  ),
+  code: stringFromJson(json['code']),
+  name: stringFromJson(json['name']),
+  opening: DebitCreditAmounts.fromJson(json['opening'] as Map<String, dynamic>),
+  period: DebitCreditAmounts.fromJson(json['period'] as Map<String, dynamic>),
+  total: DebitCreditAmounts.fromJson(json['total'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$CustomerTrialBalanceModelToJson(
@@ -30,12 +28,9 @@ Map<String, dynamic> _$CustomerTrialBalanceModelToJson(
 
 DebitCreditAmounts _$DebitCreditAmountsFromJson(Map<String, dynamic> json) =>
     DebitCreditAmounts(
-      debit: _numFromJson(json['debit']),
-      credit: _numFromJson(json['credit']),
+      debit: numFromJson(json['debit']),
+      credit: numFromJson(json['credit']),
     );
 
 Map<String, dynamic> _$DebitCreditAmountsToJson(DebitCreditAmounts instance) =>
-    <String, dynamic>{
-      'debit': instance.debit,
-      'credit': instance.credit,
-    };
+    <String, dynamic>{'debit': instance.debit, 'credit': instance.credit};

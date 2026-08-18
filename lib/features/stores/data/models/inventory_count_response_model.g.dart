@@ -2,18 +2,17 @@
 
 part of 'inventory_count_response_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 InventoryCountResponseModel _$InventoryCountResponseModelFromJson(
   Map<String, dynamic> json,
 ) => InventoryCountResponseModel(
-  data: (json['data'] as List? ?? const [])
-      .whereType<Map>()
-      .map(
-        (item) => InventoryItemModel.fromJson(Map<String, dynamic>.from(item)),
-      )
+  data: (json['data'] as List<dynamic>)
+      .map((e) => InventoryItemModel.fromJson(e as Map<String, dynamic>))
       .toList(),
-  meta: InventoryCountMetaModel.fromJson(
-    Map<String, dynamic>.from(json['meta'] as Map? ?? const {}),
-  ),
+  meta: InventoryCountMetaModel.fromJson(json['meta'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$InventoryCountResponseModelToJson(
@@ -26,10 +25,10 @@ Map<String, dynamic> _$InventoryCountResponseModelToJson(
 InventoryCountMetaModel _$InventoryCountMetaModelFromJson(
   Map<String, dynamic> json,
 ) => InventoryCountMetaModel(
-  currentPage: _intFromJson(json['current_page']),
-  lastPage: _intFromJson(json['last_page']),
-  perPage: _intFromJson(json['per_page']),
-  total: _intFromJson(json['total']),
+  currentPage: intFromJson(json['current_page']),
+  lastPage: intFromJson(json['last_page']),
+  perPage: intFromJson(json['per_page']),
+  total: intFromJson(json['total']),
 );
 
 Map<String, dynamic> _$InventoryCountMetaModelToJson(

@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
 
 part 'supplier_lifecycle_summary_row.g.dart';
 
@@ -19,41 +20,33 @@ class SupplierLifecycleSummaryRow {
     required this.saleTotal,
   });
 
-  @JsonKey(name: 'item_code', fromJson: _stringFromJson)
+  @JsonKey(name: 'item_code', fromJson: stringFromJson)
   final String itemCode;
-  @JsonKey(name: 'item_name', fromJson: _stringFromJson)
+  @JsonKey(name: 'item_name', fromJson: stringFromJson)
   final String itemName;
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String unit;
-  @JsonKey(name: 'purchase_qty', fromJson: _numFromJson)
+  @JsonKey(name: 'purchase_qty', fromJson: numFromJson)
   final num purchaseQty;
-  @JsonKey(name: 'purchase_return_qty', fromJson: _numFromJson)
+  @JsonKey(name: 'purchase_return_qty', fromJson: numFromJson)
   final num purchaseReturnQty;
-  @JsonKey(name: 'net_purchases', fromJson: _numFromJson)
+  @JsonKey(name: 'net_purchases', fromJson: numFromJson)
   final num netPurchases;
-  @JsonKey(name: 'sale_qty', fromJson: _numFromJson)
+  @JsonKey(name: 'sale_qty', fromJson: numFromJson)
   final num saleQty;
-  @JsonKey(name: 'sale_return_qty', fromJson: _numFromJson)
+  @JsonKey(name: 'sale_return_qty', fromJson: numFromJson)
   final num saleReturnQty;
-  @JsonKey(name: 'net_sales', fromJson: _numFromJson)
+  @JsonKey(name: 'net_sales', fromJson: numFromJson)
   final num netSales;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num remaining;
-  @JsonKey(name: 'purchase_total', fromJson: _numFromJson)
+  @JsonKey(name: 'purchase_total', fromJson: numFromJson)
   final num purchaseTotal;
-  @JsonKey(name: 'sale_total', fromJson: _numFromJson)
+  @JsonKey(name: 'sale_total', fromJson: numFromJson)
   final num saleTotal;
 
   factory SupplierLifecycleSummaryRow.fromJson(Map<String, dynamic> json) =>
       _$SupplierLifecycleSummaryRowFromJson(json);
 
   Map<String, dynamic> toJson() => _$SupplierLifecycleSummaryRowToJson(this);
-}
-
-String _stringFromJson(dynamic value) => value?.toString() ?? '';
-
-num _numFromJson(dynamic value) {
-  if (value is num) return value;
-  if (value is String) return num.tryParse(value) ?? 0;
-  return 0;
 }

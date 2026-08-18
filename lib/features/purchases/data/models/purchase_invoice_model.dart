@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
 
 part 'purchase_invoice_model.g.dart';
 
@@ -15,19 +16,19 @@ class PurchaseInvoiceModel {
     this.items = const [],
   });
 
-  @JsonKey(name: 'invoice_number', fromJson: _stringFromJson)
+  @JsonKey(name: 'invoice_number', fromJson: stringFromJson)
   final String invoiceNumber;
-  @JsonKey(name: 'account_name', fromJson: _stringFromJson)
+  @JsonKey(name: 'account_name', fromJson: stringFromJson)
   final String accountName;
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String date;
-  @JsonKey(name: 'before_total', fromJson: _numFromJson)
+  @JsonKey(name: 'before_total', fromJson: numFromJson)
   final num beforeTotal;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num discount;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num tax;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num total;
   @JsonKey(fromJson: _itemsFromJson)
   final List<PurchaseInvoiceItemModel> items;
@@ -46,11 +47,11 @@ class PurchaseInvoiceItemModel {
     required this.price,
   });
 
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String name;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num qty;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num price;
 
   num get lineTotal => qty * price;
@@ -61,22 +62,13 @@ class PurchaseInvoiceItemModel {
   Map<String, dynamic> toJson() => _$PurchaseInvoiceItemModelToJson(this);
 }
 
-String _stringFromJson(dynamic value) => value?.toString() ?? '';
-
-num _numFromJson(dynamic value) {
-  if (value is num) return value;
-  if (value is String) return num.tryParse(value) ?? 0;
-  return 0;
-}
-
 List<PurchaseInvoiceItemModel> _itemsFromJson(dynamic value) {
   if (value is! List) return const [];
   return value
       .whereType<Map>()
       .map(
-        (item) => PurchaseInvoiceItemModel.fromJson(
-          Map<String, dynamic>.from(item),
-        ),
+        (item) =>
+            PurchaseInvoiceItemModel.fromJson(Map<String, dynamic>.from(item)),
       )
       .toList();
 }

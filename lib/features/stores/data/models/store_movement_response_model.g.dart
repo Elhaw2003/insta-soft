@@ -2,20 +2,17 @@
 
 part of 'store_movement_response_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 StoreMovementResponseModel _$StoreMovementResponseModelFromJson(
   Map<String, dynamic> json,
 ) => StoreMovementResponseModel(
-  data: (json['data'] as List? ?? const [])
-      .whereType<Map>()
-      .map(
-        (item) => StoreMovementItemModel.fromJson(
-          Map<String, dynamic>.from(item),
-        ),
-      )
+  data: (json['data'] as List<dynamic>)
+      .map((e) => StoreMovementItemModel.fromJson(e as Map<String, dynamic>))
       .toList(),
-  meta: StoreMovementMetaModel.fromJson(
-    Map<String, dynamic>.from(json['meta'] as Map? ?? const {}),
-  ),
+  meta: StoreMovementMetaModel.fromJson(json['meta'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$StoreMovementResponseModelToJson(
@@ -28,10 +25,10 @@ Map<String, dynamic> _$StoreMovementResponseModelToJson(
 StoreMovementMetaModel _$StoreMovementMetaModelFromJson(
   Map<String, dynamic> json,
 ) => StoreMovementMetaModel(
-  currentPage: _intFromJson(json['current_page']),
-  lastPage: _intFromJson(json['last_page']),
-  perPage: _intFromJson(json['per_page']),
-  total: _intFromJson(json['total']),
+  currentPage: intFromJson(json['current_page']),
+  lastPage: intFromJson(json['last_page']),
+  perPage: intFromJson(json['per_page']),
+  total: intFromJson(json['total']),
 );
 
 Map<String, dynamic> _$StoreMovementMetaModelToJson(

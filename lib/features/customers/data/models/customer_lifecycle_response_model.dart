@@ -1,3 +1,4 @@
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_balances_response_model.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_lifecycle_detailed_row.dart';
 import 'package:insta_soft_app/features/customers/data/models/customer_lifecycle_mode.dart';
@@ -23,10 +24,10 @@ class CustomerLifecycleResponseModel {
     final data = Map<String, dynamic>.from(json['data'] as Map? ?? {});
     final rows = (data['rows'] as List<dynamic>? ?? const []);
     final metaMap = Map<String, dynamic>.from(json['meta'] as Map? ?? {});
-    final currentPage = _asInt(metaMap['current_page']);
-    final perPage = _asInt(metaMap['per_page']);
-    final total = _asInt(metaMap['total']);
-    var lastPage = _asInt(metaMap['last_page']);
+    final currentPage = intFromJson(metaMap['current_page']);
+    final perPage = intFromJson(metaMap['per_page']);
+    final total = intFromJson(metaMap['total']);
+    var lastPage = intFromJson(metaMap['last_page']);
     if (lastPage <= 0) {
       lastPage = perPage <= 0 ? 1 : ((total + perPage - 1) ~/ perPage);
       if (lastPage < 1) lastPage = 1;
@@ -56,11 +57,4 @@ class CustomerLifecycleResponseModel {
       ),
     );
   }
-}
-
-int _asInt(dynamic value) {
-  if (value is int) return value;
-  if (value is num) return value.toInt();
-  if (value is String) return int.tryParse(value) ?? 0;
-  return 0;
 }

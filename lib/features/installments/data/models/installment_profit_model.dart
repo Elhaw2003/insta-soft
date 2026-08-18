@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
 
 part 'installment_profit_model.g.dart';
 
@@ -15,40 +16,25 @@ class InstallmentProfitModel {
     required this.finalAmount,
   });
 
-  @JsonKey(fromJson: _intFromJson)
+  @JsonKey(fromJson: intFromJson)
   final int id;
-  @JsonKey(name: 'customer_name', fromJson: _stringFromJson)
+  @JsonKey(name: 'customer_name', fromJson: stringFromJson)
   final String customerName;
-  @JsonKey(name: 'total_amount', fromJson: _numFromJson)
+  @JsonKey(name: 'total_amount', fromJson: numFromJson)
   final num totalAmount;
-  @JsonKey(name: 'interest_type', fromJson: _intFromJson)
+  @JsonKey(name: 'interest_type', fromJson: intFromJson)
   final int interestType;
-  @JsonKey(name: 'interest_type_label', fromJson: _stringFromJson)
+  @JsonKey(name: 'interest_type_label', fromJson: stringFromJson)
   final String interestTypeLabel;
-  @JsonKey(name: 'interest_value', fromJson: _numFromJson)
+  @JsonKey(name: 'interest_value', fromJson: numFromJson)
   final num interestValue;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num profit;
-  @JsonKey(name: 'final_amount', fromJson: _numFromJson)
+  @JsonKey(name: 'final_amount', fromJson: numFromJson)
   final num finalAmount;
 
   factory InstallmentProfitModel.fromJson(Map<String, dynamic> json) =>
       _$InstallmentProfitModelFromJson(json);
 
   Map<String, dynamic> toJson() => _$InstallmentProfitModelToJson(this);
-}
-
-String _stringFromJson(dynamic value) => value?.toString() ?? '';
-
-int _intFromJson(dynamic value) {
-  if (value is int) return value;
-  if (value is num) return value.toInt();
-  if (value is String) return int.tryParse(value) ?? 0;
-  return 0;
-}
-
-num _numFromJson(dynamic value) {
-  if (value is num) return value;
-  if (value is String) return num.tryParse(value) ?? 0;
-  return 0;
 }

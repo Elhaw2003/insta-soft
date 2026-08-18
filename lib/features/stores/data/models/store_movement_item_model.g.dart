@@ -2,16 +2,20 @@
 
 part of 'store_movement_item_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 StoreMovementItemModel _$StoreMovementItemModelFromJson(
   Map<String, dynamic> json,
 ) => StoreMovementItemModel(
-  itemCode: _stringFromJson(json['item_code']),
-  name: _stringFromJson(json['name']),
-  unit: _stringFromJson(json['unit']),
-  openingQty: _numFromJson(json['opening_qty']),
-  inQty: _numFromJson(json['in_qty']),
-  outQty: _numFromJson(json['out_qty']),
-  currentQty: _numFromJson(json['current_qty']),
+  itemCode: stringFromJson(json['item_code']),
+  name: stringFromJson(json['name']),
+  unit: stringFromJson(json['unit']),
+  openingQty: numFromJson(json['opening_qty']),
+  inQty: numFromJson(json['in_qty']),
+  outQty: numFromJson(json['out_qty']),
+  currentQty: numFromJson(json['current_qty']),
 );
 
 Map<String, dynamic> _$StoreMovementItemModelToJson(

@@ -2,19 +2,17 @@
 
 part of 'item_sales_totals_response_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 ItemSalesTotalsResponseModel _$ItemSalesTotalsResponseModelFromJson(
   Map<String, dynamic> json,
 ) => ItemSalesTotalsResponseModel(
-  data: (json['data'] as List? ?? const [])
-      .whereType<Map>()
-      .map(
-        (item) =>
-            ItemSalesTotalModel.fromJson(Map<String, dynamic>.from(item)),
-      )
+  data: (json['data'] as List<dynamic>)
+      .map((e) => ItemSalesTotalModel.fromJson(e as Map<String, dynamic>))
       .toList(),
-  meta: ItemSalesTotalsMetaModel.fromJson(
-    Map<String, dynamic>.from(json['meta'] as Map? ?? const {}),
-  ),
+  meta: ItemSalesTotalsMetaModel.fromJson(json['meta'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$ItemSalesTotalsResponseModelToJson(
@@ -27,10 +25,10 @@ Map<String, dynamic> _$ItemSalesTotalsResponseModelToJson(
 ItemSalesTotalsMetaModel _$ItemSalesTotalsMetaModelFromJson(
   Map<String, dynamic> json,
 ) => ItemSalesTotalsMetaModel(
-  currentPage: _intFromJson(json['current_page']),
-  lastPage: _intFromJson(json['last_page']),
-  perPage: _intFromJson(json['per_page']),
-  total: _intFromJson(json['total']),
+  currentPage: intFromJson(json['current_page']),
+  lastPage: intFromJson(json['last_page']),
+  perPage: intFromJson(json['per_page']),
+  total: intFromJson(json['total']),
 );
 
 Map<String, dynamic> _$ItemSalesTotalsMetaModelToJson(

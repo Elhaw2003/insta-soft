@@ -2,15 +2,15 @@
 
 part of 'guarantor_detail_response_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 GuarantorDetailResponseModel _$GuarantorDetailResponseModelFromJson(
   Map<String, dynamic> json,
 ) => GuarantorDetailResponseModel(
-  data: GuarantorDetailDataModel.fromJson(
-    Map<String, dynamic>.from(json['data'] as Map? ?? const {}),
-  ),
-  meta: GuarantorDetailMetaModel.fromJson(
-    Map<String, dynamic>.from(json['meta'] as Map? ?? const {}),
-  ),
+  data: GuarantorDetailDataModel.fromJson(json['data'] as Map<String, dynamic>),
+  meta: GuarantorDetailMetaModel.fromJson(json['meta'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$GuarantorDetailResponseModelToJson(
@@ -23,8 +23,8 @@ Map<String, dynamic> _$GuarantorDetailResponseModelToJson(
 GuarantorDetailDataModel _$GuarantorDetailDataModelFromJson(
   Map<String, dynamic> json,
 ) => GuarantorDetailDataModel(
-  guarantorName: _stringFromJson(json['guarantor_name']),
-  guarantorCode: _stringFromJson(json['guarantor_code']),
+  guarantorName: stringFromJson(json['guarantor_name']),
+  guarantorCode: stringFromJson(json['guarantor_code']),
   contracts: _contractsFromJson(json['contracts']),
 );
 
@@ -39,10 +39,10 @@ Map<String, dynamic> _$GuarantorDetailDataModelToJson(
 GuarantorDetailMetaModel _$GuarantorDetailMetaModelFromJson(
   Map<String, dynamic> json,
 ) => GuarantorDetailMetaModel(
-  currentPage: _intFromJson(json['current_page']),
-  lastPage: _intFromJson(json['last_page']),
-  perPage: _intFromJson(json['per_page']),
-  total: _intFromJson(json['total']),
+  currentPage: intFromJson(json['current_page']),
+  lastPage: intFromJson(json['last_page']),
+  perPage: intFromJson(json['per_page']),
+  total: intFromJson(json['total']),
 );
 
 Map<String, dynamic> _$GuarantorDetailMetaModelToJson(

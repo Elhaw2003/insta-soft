@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
 
 part 'active_contract_model.g.dart';
 
@@ -23,56 +24,41 @@ class ActiveContractModel {
     required this.endDate,
   });
 
-  @JsonKey(fromJson: _intFromJson)
+  @JsonKey(fromJson: intFromJson)
   final int id;
-  @JsonKey(name: 'invoice_number', fromJson: _stringFromJson)
+  @JsonKey(name: 'invoice_number', fromJson: stringFromJson)
   final String invoiceNumber;
-  @JsonKey(name: 'customer_name', fromJson: _stringFromJson)
+  @JsonKey(name: 'customer_name', fromJson: stringFromJson)
   final String customerName;
-  @JsonKey(name: 'guarantor_name', fromJson: _stringFromJson)
+  @JsonKey(name: 'guarantor_name', fromJson: stringFromJson)
   final String guarantorName;
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String notes;
-  @JsonKey(name: 'final_amount', fromJson: _numFromJson)
+  @JsonKey(name: 'final_amount', fromJson: numFromJson)
   final num finalAmount;
-  @JsonKey(name: 'down_payment', fromJson: _numFromJson)
+  @JsonKey(name: 'down_payment', fromJson: numFromJson)
   final num downPayment;
-  @JsonKey(name: 'paid_total', fromJson: _numFromJson)
+  @JsonKey(name: 'paid_total', fromJson: numFromJson)
   final num paidTotal;
-  @JsonKey(name: 'balance_due', fromJson: _numFromJson)
+  @JsonKey(name: 'balance_due', fromJson: numFromJson)
   final num balanceDue;
-  @JsonKey(name: 'interest_type', fromJson: _intFromJson)
+  @JsonKey(name: 'interest_type', fromJson: intFromJson)
   final int interestType;
-  @JsonKey(name: 'interest_type_label', fromJson: _stringFromJson)
+  @JsonKey(name: 'interest_type_label', fromJson: stringFromJson)
   final String interestTypeLabel;
-  @JsonKey(name: 'interest_value', fromJson: _numFromJson)
+  @JsonKey(name: 'interest_value', fromJson: numFromJson)
   final num interestValue;
-  @JsonKey(name: 'monthly_amount', fromJson: _numFromJson)
+  @JsonKey(name: 'monthly_amount', fromJson: numFromJson)
   final num monthlyAmount;
-  @JsonKey(fromJson: _intFromJson)
+  @JsonKey(fromJson: intFromJson)
   final int months;
-  @JsonKey(name: 'start_date', fromJson: _stringFromJson)
+  @JsonKey(name: 'start_date', fromJson: stringFromJson)
   final String startDate;
-  @JsonKey(name: 'end_date', fromJson: _stringFromJson)
+  @JsonKey(name: 'end_date', fromJson: stringFromJson)
   final String endDate;
 
   factory ActiveContractModel.fromJson(Map<String, dynamic> json) =>
       _$ActiveContractModelFromJson(json);
 
   Map<String, dynamic> toJson() => _$ActiveContractModelToJson(this);
-}
-
-String _stringFromJson(dynamic value) => value?.toString() ?? '';
-
-int _intFromJson(dynamic value) {
-  if (value is int) return value;
-  if (value is num) return value.toInt();
-  if (value is String) return int.tryParse(value) ?? 0;
-  return 0;
-}
-
-num _numFromJson(dynamic value) {
-  if (value is num) return value;
-  if (value is String) return num.tryParse(value) ?? 0;
-  return 0;
 }

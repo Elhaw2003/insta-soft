@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
 
 part 'inventory_item_model.g.dart';
 
@@ -11,25 +12,17 @@ class InventoryItemModel {
     required this.qty,
   });
 
-  @JsonKey(name: 'item_code', fromJson: _stringFromJson)
+  @JsonKey(name: 'item_code', fromJson: stringFromJson)
   final String itemCode;
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String name;
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String unit;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num qty;
 
   factory InventoryItemModel.fromJson(Map<String, dynamic> json) =>
       _$InventoryItemModelFromJson(json);
 
   Map<String, dynamic> toJson() => _$InventoryItemModelToJson(this);
-}
-
-String _stringFromJson(dynamic value) => value?.toString() ?? '';
-
-num _numFromJson(dynamic value) {
-  if (value is num) return value;
-  if (value is String) return num.tryParse(value) ?? 0;
-  return 0;
 }

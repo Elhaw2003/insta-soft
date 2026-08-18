@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
 
 part 'customer_basic_model.g.dart';
 
@@ -7,29 +8,21 @@ class CustomerBasicModel {
   const CustomerBasicModel({
     required this.code,
     required this.name,
-    this.address,
-    this.phone,
+    required this.address,
+    required this.phone,
   });
 
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String code;
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String name;
-  @JsonKey(fromJson: _nullableStringFromJson)
-  final String? address;
-  @JsonKey(fromJson: _nullableStringFromJson)
-  final String? phone;
+  @JsonKey(fromJson: nullableStringFromJson)
+  final String address;
+  @JsonKey(fromJson: nullableStringFromJson)
+  final String phone;
 
   factory CustomerBasicModel.fromJson(Map<String, dynamic> json) =>
       _$CustomerBasicModelFromJson(json);
 
   Map<String, dynamic> toJson() => _$CustomerBasicModelToJson(this);
-}
-
-String _stringFromJson(dynamic value) => value?.toString() ?? '';
-
-String? _nullableStringFromJson(dynamic value) {
-  if (value == null) return null;
-  final text = value.toString().trim();
-  return text.isEmpty ? null : text;
 }

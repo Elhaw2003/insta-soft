@@ -17,8 +17,8 @@ Map<String, dynamic> _$ReportsCatalogModelToJson(
 
 ReportGroupModel _$ReportGroupModelFromJson(Map<String, dynamic> json) =>
     ReportGroupModel(
-      key: _stringFromJson(json['key']),
-      nameAr: _stringFromJson(json['name_ar']),
+      key: stringFromJson(json['key']),
+      nameAr: stringFromJson(json['name_ar']),
       reports: _reportsFromJson(json['reports']),
     );
 
@@ -31,9 +31,9 @@ Map<String, dynamic> _$ReportGroupModelToJson(ReportGroupModel instance) =>
 
 ReportItemModel _$ReportItemModelFromJson(Map<String, dynamic> json) =>
     ReportItemModel(
-      key: _stringFromJson(json['key']),
-      nameAr: _stringFromJson(json['name_ar']),
-      endpoint: _stringFromJson(json['endpoint']),
+      key: stringFromJson(json['key']),
+      nameAr: stringFromJson(json['name_ar']),
+      endpoint: stringFromJson(json['endpoint']),
       params: _stringListFromJson(json['params']),
     );
 

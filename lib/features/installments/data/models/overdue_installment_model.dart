@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
 
 part 'overdue_installment_model.g.dart';
 
@@ -14,38 +15,23 @@ class OverdueInstallmentModel {
     required this.daysOverdue,
   });
 
-  @JsonKey(name: 'contract_id', fromJson: _intFromJson)
+  @JsonKey(name: 'contract_id', fromJson: intFromJson)
   final int contractId;
-  @JsonKey(name: 'customer_name', fromJson: _stringFromJson)
+  @JsonKey(name: 'customer_name', fromJson: stringFromJson)
   final String customerName;
-  @JsonKey(name: 'installment_number', fromJson: _intFromJson)
+  @JsonKey(name: 'installment_number', fromJson: intFromJson)
   final int installmentNumber;
-  @JsonKey(name: 'due_date', fromJson: _stringFromJson)
+  @JsonKey(name: 'due_date', fromJson: stringFromJson)
   final String dueDate;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num amount;
-  @JsonKey(name: 'remaining_amount', fromJson: _numFromJson)
+  @JsonKey(name: 'remaining_amount', fromJson: numFromJson)
   final num remainingAmount;
-  @JsonKey(name: 'days_overdue', fromJson: _intFromJson)
+  @JsonKey(name: 'days_overdue', fromJson: intFromJson)
   final int daysOverdue;
 
   factory OverdueInstallmentModel.fromJson(Map<String, dynamic> json) =>
       _$OverdueInstallmentModelFromJson(json);
 
   Map<String, dynamic> toJson() => _$OverdueInstallmentModelToJson(this);
-}
-
-String _stringFromJson(dynamic value) => value?.toString() ?? '';
-
-int _intFromJson(dynamic value) {
-  if (value is int) return value;
-  if (value is num) return value.toInt();
-  if (value is String) return int.tryParse(value) ?? 0;
-  return 0;
-}
-
-num _numFromJson(dynamic value) {
-  if (value is num) return value;
-  if (value is String) return num.tryParse(value) ?? 0;
-  return 0;
 }

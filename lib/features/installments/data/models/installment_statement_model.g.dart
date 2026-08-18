@@ -2,18 +2,22 @@
 
 part of 'installment_statement_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 InstallmentStatementModel _$InstallmentStatementModelFromJson(
   Map<String, dynamic> json,
 ) => InstallmentStatementModel(
-  contractId: _intFromJson(json['contract_id']),
-  customerName: _stringFromJson(json['customer_name']),
-  status: _intFromJson(json['status']),
-  statusLabel: _stringFromJson(json['status_label']),
-  finalAmount: _numFromJson(json['final_amount']),
-  downPayment: _numFromJson(json['down_payment']),
-  remainingAmount: _numFromJson(json['remaining_amount']),
-  paidTotal: _numFromJson(json['paid_total']),
-  balanceDue: _numFromJson(json['balance_due']),
+  contractId: intFromJson(json['contract_id']),
+  customerName: stringFromJson(json['customer_name']),
+  status: intFromJson(json['status']),
+  statusLabel: stringFromJson(json['status_label']),
+  finalAmount: numFromJson(json['final_amount']),
+  downPayment: numFromJson(json['down_payment']),
+  remainingAmount: numFromJson(json['remaining_amount']),
+  paidTotal: numFromJson(json['paid_total']),
+  balanceDue: numFromJson(json['balance_due']),
 );
 
 Map<String, dynamic> _$InstallmentStatementModelToJson(

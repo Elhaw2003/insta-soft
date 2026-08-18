@@ -2,14 +2,18 @@
 
 part of 'guarantor_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 GuarantorModel _$GuarantorModelFromJson(Map<String, dynamic> json) =>
     GuarantorModel(
-      guarantorName: _stringFromJson(json['guarantor_name']),
-      guarantorCode: _stringFromJson(json['guarantor_code']),
-      contractsCount: _intFromJson(json['contracts_count']),
-      finalSum: _numFromJson(json['final_sum']),
-      paidSum: _numFromJson(json['paid_sum']),
-      balanceDueSum: _numFromJson(json['balance_due_sum']),
+      guarantorName: stringFromJson(json['guarantor_name']),
+      guarantorCode: stringFromJson(json['guarantor_code']),
+      contractsCount: intFromJson(json['contracts_count']),
+      finalSum: numFromJson(json['final_sum']),
+      paidSum: numFromJson(json['paid_sum']),
+      balanceDueSum: numFromJson(json['balance_due_sum']),
     );
 
 Map<String, dynamic> _$GuarantorModelToJson(GuarantorModel instance) =>

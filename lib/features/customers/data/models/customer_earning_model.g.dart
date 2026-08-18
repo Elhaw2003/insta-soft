@@ -9,11 +9,11 @@ part of 'customer_earning_model.dart';
 CustomerEarningModel _$CustomerEarningModelFromJson(
   Map<String, dynamic> json,
 ) => CustomerEarningModel(
-  code: _stringFromJson(json['code']),
-  name: _stringFromJson(json['name']),
-  profit: _numFromJson(json['profit']),
-  address: _nullableStringFromJson(json['address']),
-  phone: _nullableStringFromJson(json['phone']),
+  code: stringFromJson(json['code']),
+  name: stringFromJson(json['name']),
+  profit: numFromJson(json['profit']),
+  address: nullableStringFromJson(json['address']),
+  phone: nullableStringFromJson(json['phone']),
 );
 
 Map<String, dynamic> _$CustomerEarningModelToJson(

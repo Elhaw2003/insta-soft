@@ -2,12 +2,14 @@
 
 part of 'sales_session_detail_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 SalesSessionDetailResponseModel _$SalesSessionDetailResponseModelFromJson(
   Map<String, dynamic> json,
 ) => SalesSessionDetailResponseModel(
-  data: SalesSessionDetailModel.fromJson(
-    Map<String, dynamic>.from(json['data'] as Map? ?? const {}),
-  ),
+  data: SalesSessionDetailModel.fromJson(json['data'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$SalesSessionDetailResponseModelToJson(
@@ -17,20 +19,18 @@ Map<String, dynamic> _$SalesSessionDetailResponseModelToJson(
 SalesSessionDetailModel _$SalesSessionDetailModelFromJson(
   Map<String, dynamic> json,
 ) => SalesSessionDetailModel(
-  session: SalesSessionModel.fromJson(
-    Map<String, dynamic>.from(json['session'] as Map? ?? const {}),
-  ),
-  treasuries: (json['treasuries'] as List<dynamic>? ?? [])
+  session: SalesSessionModel.fromJson(json['session'] as Map<String, dynamic>),
+  treasuries: (json['treasuries'] as List<dynamic>)
       .map((e) => SalesSessionTreasuryModel.fromJson(e as Map<String, dynamic>))
       .toList(),
-  invoices: (json['invoices'] as List<dynamic>? ?? [])
+  invoices: (json['invoices'] as List<dynamic>)
       .map((e) => SalesSessionInvoiceModel.fromJson(e as Map<String, dynamic>))
       .toList(),
-  items: (json['items'] as List<dynamic>? ?? [])
+  items: (json['items'] as List<dynamic>)
       .map((e) => SalesSessionItemModel.fromJson(e as Map<String, dynamic>))
       .toList(),
   totals: SalesSessionDetailTotalsModel.fromJson(
-    Map<String, dynamic>.from(json['totals'] as Map? ?? const {}),
+    json['totals'] as Map<String, dynamic>,
   ),
 );
 
@@ -47,24 +47,21 @@ Map<String, dynamic> _$SalesSessionDetailModelToJson(
 SalesSessionTreasuryModel _$SalesSessionTreasuryModelFromJson(
   Map<String, dynamic> json,
 ) => SalesSessionTreasuryModel(
-  name: _stringFromJson(json['name']),
-  income: _numFromJson(json['income']),
+  name: stringFromJson(json['name']),
+  income: numFromJson(json['income']),
 );
 
 Map<String, dynamic> _$SalesSessionTreasuryModelToJson(
   SalesSessionTreasuryModel instance,
-) => <String, dynamic>{
-  'name': instance.name,
-  'income': instance.income,
-};
+) => <String, dynamic>{'name': instance.name, 'income': instance.income};
 
 SalesSessionInvoiceModel _$SalesSessionInvoiceModelFromJson(
   Map<String, dynamic> json,
 ) => SalesSessionInvoiceModel(
-  invoiceNumber: _stringFromJson(json['invoice_number']),
-  note: _stringFromJson(json['note']),
-  count: _intFromJson(json['count']),
-  total: _numFromJson(json['total']),
+  invoiceNumber: stringFromJson(json['invoice_number']),
+  note: stringFromJson(json['note']),
+  count: intFromJson(json['count']),
+  total: numFromJson(json['total']),
 );
 
 Map<String, dynamic> _$SalesSessionInvoiceModelToJson(
@@ -79,9 +76,9 @@ Map<String, dynamic> _$SalesSessionInvoiceModelToJson(
 SalesSessionItemModel _$SalesSessionItemModelFromJson(
   Map<String, dynamic> json,
 ) => SalesSessionItemModel(
-  name: _stringFromJson(json['name']),
-  qty: _numFromJson(json['qty']),
-  total: _numFromJson(json['total']),
+  name: stringFromJson(json['name']),
+  qty: numFromJson(json['qty']),
+  total: numFromJson(json['total']),
 );
 
 Map<String, dynamic> _$SalesSessionItemModelToJson(
@@ -95,8 +92,8 @@ Map<String, dynamic> _$SalesSessionItemModelToJson(
 SalesSessionDetailTotalsModel _$SalesSessionDetailTotalsModelFromJson(
   Map<String, dynamic> json,
 ) => SalesSessionDetailTotalsModel(
-  invoicesCount: _intFromJson(json['invoices_count']),
-  sales: _numFromJson(json['sales']),
+  invoicesCount: intFromJson(json['invoices_count']),
+  sales: numFromJson(json['sales']),
 );
 
 Map<String, dynamic> _$SalesSessionDetailTotalsModelToJson(

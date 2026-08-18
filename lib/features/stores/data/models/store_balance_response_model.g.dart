@@ -2,19 +2,17 @@
 
 part of 'store_balance_response_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 StoreBalanceResponseModel _$StoreBalanceResponseModelFromJson(
   Map<String, dynamic> json,
 ) => StoreBalanceResponseModel(
-  data: (json['data'] as List? ?? const [])
-      .whereType<Map>()
-      .map(
-        (item) =>
-            StoreBalanceItemModel.fromJson(Map<String, dynamic>.from(item)),
-      )
+  data: (json['data'] as List<dynamic>)
+      .map((e) => StoreBalanceItemModel.fromJson(e as Map<String, dynamic>))
       .toList(),
-  meta: StoreBalanceMetaModel.fromJson(
-    Map<String, dynamic>.from(json['meta'] as Map? ?? const {}),
-  ),
+  meta: StoreBalanceMetaModel.fromJson(json['meta'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$StoreBalanceResponseModelToJson(
@@ -27,10 +25,10 @@ Map<String, dynamic> _$StoreBalanceResponseModelToJson(
 StoreBalanceMetaModel _$StoreBalanceMetaModelFromJson(
   Map<String, dynamic> json,
 ) => StoreBalanceMetaModel(
-  currentPage: _intFromJson(json['current_page']),
-  lastPage: _intFromJson(json['last_page']),
-  perPage: _intFromJson(json['per_page']),
-  total: _intFromJson(json['total']),
+  currentPage: intFromJson(json['current_page']),
+  lastPage: intFromJson(json['last_page']),
+  perPage: intFromJson(json['per_page']),
+  total: intFromJson(json['total']),
 );
 
 Map<String, dynamic> _$StoreBalanceMetaModelToJson(

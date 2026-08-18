@@ -2,17 +2,21 @@
 
 part of 'installment_profit_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 InstallmentProfitModel _$InstallmentProfitModelFromJson(
   Map<String, dynamic> json,
 ) => InstallmentProfitModel(
-  id: _intFromJson(json['id']),
-  customerName: _stringFromJson(json['customer_name']),
-  totalAmount: _numFromJson(json['total_amount']),
-  interestType: _intFromJson(json['interest_type']),
-  interestTypeLabel: _stringFromJson(json['interest_type_label']),
-  interestValue: _numFromJson(json['interest_value']),
-  profit: _numFromJson(json['profit']),
-  finalAmount: _numFromJson(json['final_amount']),
+  id: intFromJson(json['id']),
+  customerName: stringFromJson(json['customer_name']),
+  totalAmount: numFromJson(json['total_amount']),
+  interestType: intFromJson(json['interest_type']),
+  interestTypeLabel: stringFromJson(json['interest_type_label']),
+  interestValue: numFromJson(json['interest_value']),
+  profit: numFromJson(json['profit']),
+  finalAmount: numFromJson(json['final_amount']),
 );
 
 Map<String, dynamic> _$InstallmentProfitModelToJson(

@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
 
 part 'guarantor_contract_model.g.dart';
 
@@ -12,34 +13,19 @@ class GuarantorContractModel {
     required this.balanceDue,
   });
 
-  @JsonKey(name: 'contract_id', fromJson: _intFromJson)
+  @JsonKey(name: 'contract_id', fromJson: intFromJson)
   final int contractId;
-  @JsonKey(name: 'customer_name', fromJson: _stringFromJson)
+  @JsonKey(name: 'customer_name', fromJson: stringFromJson)
   final String customerName;
-  @JsonKey(name: 'final_amount', fromJson: _numFromJson)
+  @JsonKey(name: 'final_amount', fromJson: numFromJson)
   final num finalAmount;
-  @JsonKey(name: 'paid_total', fromJson: _numFromJson)
+  @JsonKey(name: 'paid_total', fromJson: numFromJson)
   final num paidTotal;
-  @JsonKey(name: 'balance_due', fromJson: _numFromJson)
+  @JsonKey(name: 'balance_due', fromJson: numFromJson)
   final num balanceDue;
 
   factory GuarantorContractModel.fromJson(Map<String, dynamic> json) =>
       _$GuarantorContractModelFromJson(json);
 
   Map<String, dynamic> toJson() => _$GuarantorContractModelToJson(this);
-}
-
-String _stringFromJson(dynamic value) => value?.toString() ?? '';
-
-int _intFromJson(dynamic value) {
-  if (value is int) return value;
-  if (value is num) return value.toInt();
-  if (value is String) return int.tryParse(value) ?? 0;
-  return 0;
-}
-
-num _numFromJson(dynamic value) {
-  if (value is num) return value;
-  if (value is String) return num.tryParse(value) ?? 0;
-  return 0;
 }

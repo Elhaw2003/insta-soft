@@ -2,34 +2,30 @@
 
 part of 'tax_report_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 TaxReportResponseModel _$TaxReportResponseModelFromJson(
   Map<String, dynamic> json,
 ) => TaxReportResponseModel(
-  data: TaxReportModel.fromJson(
-    Map<String, dynamic>.from(json['data'] as Map? ?? const {}),
-  ),
+  data: TaxReportModel.fromJson(json['data'] as Map<String, dynamic>),
 );
 
 Map<String, dynamic> _$TaxReportResponseModelToJson(
   TaxReportResponseModel instance,
-) => <String, dynamic>{
-  'data': instance.data.toJson(),
-};
+) => <String, dynamic>{'data': instance.data.toJson()};
 
 TaxReportModel _$TaxReportModelFromJson(Map<String, dynamic> json) =>
     TaxReportModel(
       period: TaxReportPeriodModel.fromJson(
-        Map<String, dynamic>.from(json['period'] as Map? ?? const {}),
+        json['period'] as Map<String, dynamic>,
       ),
-      sales: TaxSectionModel.fromJson(
-        Map<String, dynamic>.from(json['sales'] as Map? ?? const {}),
-      ),
+      sales: TaxSectionModel.fromJson(json['sales'] as Map<String, dynamic>),
       purchases: TaxSectionModel.fromJson(
-        Map<String, dynamic>.from(json['purchases'] as Map? ?? const {}),
+        json['purchases'] as Map<String, dynamic>,
       ),
-      net: TaxNetModel.fromJson(
-        Map<String, dynamic>.from(json['net'] as Map? ?? const {}),
-      ),
+      net: TaxNetModel.fromJson(json['net'] as Map<String, dynamic>),
     );
 
 Map<String, dynamic> _$TaxReportModelToJson(TaxReportModel instance) =>
@@ -43,24 +39,21 @@ Map<String, dynamic> _$TaxReportModelToJson(TaxReportModel instance) =>
 TaxReportPeriodModel _$TaxReportPeriodModelFromJson(
   Map<String, dynamic> json,
 ) => TaxReportPeriodModel(
-  from: _stringFromJson(json['from']),
-  to: _stringFromJson(json['to']),
+  from: stringFromJson(json['from']),
+  to: stringFromJson(json['to']),
 );
 
 Map<String, dynamic> _$TaxReportPeriodModelToJson(
   TaxReportPeriodModel instance,
-) => <String, dynamic>{
-  'from': instance.from,
-  'to': instance.to,
-};
+) => <String, dynamic>{'from': instance.from, 'to': instance.to};
 
 TaxSectionModel _$TaxSectionModelFromJson(Map<String, dynamic> json) =>
     TaxSectionModel(
-      taxableBase: _numFromJson(json['taxable_base']),
-      nonTaxableBase: _numFromJson(json['non_taxable_base']),
-      tax: _numFromJson(json['tax']),
-      returnsTaxableBase: _numFromJson(json['returns_taxable_base']),
-      returnsTax: _numFromJson(json['returns_tax']),
+      taxableBase: numFromJson(json['taxable_base']),
+      nonTaxableBase: numFromJson(json['non_taxable_base']),
+      tax: numFromJson(json['tax']),
+      returnsTaxableBase: numFromJson(json['returns_taxable_base']),
+      returnsTax: numFromJson(json['returns_tax']),
     );
 
 Map<String, dynamic> _$TaxSectionModelToJson(TaxSectionModel instance) =>
@@ -73,9 +66,9 @@ Map<String, dynamic> _$TaxSectionModelToJson(TaxSectionModel instance) =>
     };
 
 TaxNetModel _$TaxNetModelFromJson(Map<String, dynamic> json) => TaxNetModel(
-  salesTax: _numFromJson(json['sales_tax']),
-  purchaseTax: _numFromJson(json['purchase_tax']),
-  taxPayable: _numFromJson(json['tax_payable']),
+  salesTax: numFromJson(json['sales_tax']),
+  purchaseTax: numFromJson(json['purchase_tax']),
+  taxPayable: numFromJson(json['tax_payable']),
 );
 
 Map<String, dynamic> _$TaxNetModelToJson(TaxNetModel instance) =>

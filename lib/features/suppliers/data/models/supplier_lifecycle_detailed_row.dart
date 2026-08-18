@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
 
 part 'supplier_lifecycle_detailed_row.g.dart';
 
@@ -17,37 +18,29 @@ class SupplierLifecycleDetailedRow {
     required this.total,
   });
 
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String date;
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String type;
-  @JsonKey(name: 'invoice_number', fromJson: _stringFromJson)
+  @JsonKey(name: 'invoice_number', fromJson: stringFromJson)
   final String invoiceNumber;
-  @JsonKey(name: 'account_name', fromJson: _stringFromJson)
+  @JsonKey(name: 'account_name', fromJson: stringFromJson)
   final String accountName;
-  @JsonKey(name: 'item_code', fromJson: _stringFromJson)
+  @JsonKey(name: 'item_code', fromJson: stringFromJson)
   final String itemCode;
-  @JsonKey(name: 'item_name', fromJson: _stringFromJson)
+  @JsonKey(name: 'item_name', fromJson: stringFromJson)
   final String itemName;
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String unit;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num qty;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num price;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num total;
 
   factory SupplierLifecycleDetailedRow.fromJson(Map<String, dynamic> json) =>
       _$SupplierLifecycleDetailedRowFromJson(json);
 
   Map<String, dynamic> toJson() => _$SupplierLifecycleDetailedRowToJson(this);
-}
-
-String _stringFromJson(dynamic value) => value?.toString() ?? '';
-
-num _numFromJson(dynamic value) {
-  if (value is num) return value;
-  if (value is String) return num.tryParse(value) ?? 0;
-  return 0;
 }

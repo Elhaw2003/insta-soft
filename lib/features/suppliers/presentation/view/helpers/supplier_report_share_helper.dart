@@ -49,7 +49,7 @@ class SupplierReportShareHelper {
       context: context,
       contacts: state.suppliers
           .where((s) => WhatsAppLauncher.normalizePhone(s.phone) != null)
-          .map((s) => (name: s.name, phone: s.phone!))
+          .map((s) => (name: s.name, phone: s.phone))
           .toList(),
     );
     if (phone == null || !context.mounted) return;
@@ -283,7 +283,7 @@ class SupplierReportShareHelper {
                 s.code,
                 s.balance.toStringAsFixed(2),
                 s.creditLimit.toStringAsFixed(2),
-                s.phone ?? '-',
+                s.phone,
               ],
             )
             .toList(),
@@ -315,7 +315,7 @@ class SupplierReportShareHelper {
   }
 
   static String buildSingleBalanceMessage(SupplierBalanceModel supplier) {
-    final location = (supplier.address ?? '').trim();
+    final location = supplier.address.trim();
     final supplierLine = location.isEmpty
         ? supplier.name
         : '${supplier.name} | $location';

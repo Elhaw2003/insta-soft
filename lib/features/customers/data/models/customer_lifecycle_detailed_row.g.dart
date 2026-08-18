@@ -2,24 +2,28 @@
 
 part of 'customer_lifecycle_detailed_row.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 CustomerLifecycleDetailedRow _$CustomerLifecycleDetailedRowFromJson(
   Map<String, dynamic> json,
 ) => CustomerLifecycleDetailedRow(
-  date: _stringFromJson(json['date']),
-  type: _stringFromJson(json['type']),
-  invoiceNumber: _stringFromJson(json['invoice_number']),
-  customerName: _stringFromJson(json['customer_name']),
-  itemCode: _stringFromJson(json['item_code']),
-  itemName: _stringFromJson(json['item_name']),
-  unit: _stringFromJson(json['unit']),
-  qty: _numFromJson(json['qty']),
-  price: _numFromJson(json['price']),
-  total: _numFromJson(json['total']),
-  invoiceTotal: _numFromJson(json['invoice_total']),
-  invoicePaid: _numFromJson(json['invoice_paid']),
-  invoiceResidual: _numFromJson(json['invoice_residual']),
-  paymentType: _stringFromJson(json['payment_type']),
-  stockBalanceAfter: _nullableNumFromJson(json['stock_balance_after']),
+  date: stringFromJson(json['date']),
+  type: stringFromJson(json['type']),
+  invoiceNumber: stringFromJson(json['invoice_number']),
+  customerName: stringFromJson(json['customer_name']),
+  itemCode: stringFromJson(json['item_code']),
+  itemName: stringFromJson(json['item_name']),
+  unit: stringFromJson(json['unit']),
+  qty: numFromJson(json['qty']),
+  price: numFromJson(json['price']),
+  total: numFromJson(json['total']),
+  invoiceTotal: numFromJson(json['invoice_total']),
+  invoicePaid: numFromJson(json['invoice_paid']),
+  invoiceResidual: numFromJson(json['invoice_residual']),
+  paymentType: stringFromJson(json['payment_type']),
+  stockBalanceAfter: nullableNumFromJson(json['stock_balance_after']),
 );
 
 Map<String, dynamic> _$CustomerLifecycleDetailedRowToJson(

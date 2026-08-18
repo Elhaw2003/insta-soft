@@ -2,16 +2,20 @@
 
 part of 'due_installment_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 DueInstallmentModel _$DueInstallmentModelFromJson(Map<String, dynamic> json) =>
     DueInstallmentModel(
-      contractId: _intFromJson(json['contract_id']),
-      customerName: _stringFromJson(json['customer_name']),
-      installmentNumber: _intFromJson(json['installment_number']),
-      dueDate: _stringFromJson(json['due_date']),
-      amount: _numFromJson(json['amount']),
-      remaining: _numFromJson(json['remaining']),
-      status: _intFromJson(json['status']),
-      statusLabel: _stringFromJson(json['status_label']),
+      contractId: intFromJson(json['contract_id']),
+      customerName: stringFromJson(json['customer_name']),
+      installmentNumber: intFromJson(json['installment_number']),
+      dueDate: stringFromJson(json['due_date']),
+      amount: numFromJson(json['amount']),
+      remaining: numFromJson(json['remaining']),
+      status: intFromJson(json['status']),
+      statusLabel: stringFromJson(json['status_label']),
     );
 
 Map<String, dynamic> _$DueInstallmentModelToJson(

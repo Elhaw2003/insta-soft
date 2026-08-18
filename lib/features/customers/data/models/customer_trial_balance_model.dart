@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
 
 part 'customer_trial_balance_model.g.dart';
 
@@ -12,9 +13,9 @@ class CustomerTrialBalanceModel {
     required this.total,
   });
 
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String code;
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String name;
   final DebitCreditAmounts opening;
   final DebitCreditAmounts period;
@@ -28,26 +29,15 @@ class CustomerTrialBalanceModel {
 
 @JsonSerializable()
 class DebitCreditAmounts {
-  const DebitCreditAmounts({
-    required this.debit,
-    required this.credit,
-  });
+  const DebitCreditAmounts({required this.debit, required this.credit});
 
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num debit;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num credit;
 
   factory DebitCreditAmounts.fromJson(Map<String, dynamic> json) =>
       _$DebitCreditAmountsFromJson(json);
 
   Map<String, dynamic> toJson() => _$DebitCreditAmountsToJson(this);
-}
-
-String _stringFromJson(dynamic value) => value?.toString() ?? '';
-
-num _numFromJson(dynamic value) {
-  if (value is num) return value;
-  if (value is String) return num.tryParse(value) ?? 0;
-  return 0;
 }

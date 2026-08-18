@@ -2,19 +2,23 @@
 
 part of 'supplier_item_movement_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 SupplierItemMovementModel _$SupplierItemMovementModelFromJson(
   Map<String, dynamic> json,
 ) => SupplierItemMovementModel(
-  date: _stringFromJson(json['date']),
-  statement: _stringFromJson(json['statement']),
-  docNumber: _stringFromJson(json['doc_number']),
-  itemCode: _stringFromJson(json['item_code']),
-  itemName: _stringFromJson(json['item_name']),
-  inQty: _numFromJson(json['in_qty']),
-  outQty: _numFromJson(json['out_qty']),
-  price: _numFromJson(json['price']),
-  total: _numFromJson(json['total']),
-  runningBalance: _numFromJson(json['running_balance']),
+  date: stringFromJson(json['date']),
+  statement: stringFromJson(json['statement']),
+  docNumber: stringFromJson(json['doc_number']),
+  itemCode: stringFromJson(json['item_code']),
+  itemName: stringFromJson(json['item_name']),
+  inQty: numFromJson(json['in_qty']),
+  outQty: numFromJson(json['out_qty']),
+  price: numFromJson(json['price']),
+  total: numFromJson(json['total']),
+  runningBalance: numFromJson(json['running_balance']),
 );
 
 Map<String, dynamic> _$SupplierItemMovementModelToJson(

@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
 
 part 'supplier_item_movement_model.g.dart';
 
@@ -17,37 +18,29 @@ class SupplierItemMovementModel {
     required this.runningBalance,
   });
 
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String date;
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String statement;
-  @JsonKey(name: 'doc_number', fromJson: _stringFromJson)
+  @JsonKey(name: 'doc_number', fromJson: stringFromJson)
   final String docNumber;
-  @JsonKey(name: 'item_code', fromJson: _stringFromJson)
+  @JsonKey(name: 'item_code', fromJson: stringFromJson)
   final String itemCode;
-  @JsonKey(name: 'item_name', fromJson: _stringFromJson)
+  @JsonKey(name: 'item_name', fromJson: stringFromJson)
   final String itemName;
-  @JsonKey(name: 'in_qty', fromJson: _numFromJson)
+  @JsonKey(name: 'in_qty', fromJson: numFromJson)
   final num inQty;
-  @JsonKey(name: 'out_qty', fromJson: _numFromJson)
+  @JsonKey(name: 'out_qty', fromJson: numFromJson)
   final num outQty;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num price;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num total;
-  @JsonKey(name: 'running_balance', fromJson: _numFromJson)
+  @JsonKey(name: 'running_balance', fromJson: numFromJson)
   final num runningBalance;
 
   factory SupplierItemMovementModel.fromJson(Map<String, dynamic> json) =>
       _$SupplierItemMovementModelFromJson(json);
 
   Map<String, dynamic> toJson() => _$SupplierItemMovementModelToJson(this);
-}
-
-String _stringFromJson(dynamic value) => value?.toString() ?? '';
-
-num _numFromJson(dynamic value) {
-  if (value is num) return value;
-  if (value is String) return num.tryParse(value) ?? 0;
-  return 0;
 }

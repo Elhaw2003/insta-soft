@@ -2,12 +2,16 @@
 
 part of 'inventory_item_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 InventoryItemModel _$InventoryItemModelFromJson(Map<String, dynamic> json) =>
     InventoryItemModel(
-      itemCode: _stringFromJson(json['item_code']),
-      name: _stringFromJson(json['name']),
-      unit: _stringFromJson(json['unit']),
-      qty: _numFromJson(json['qty']),
+      itemCode: stringFromJson(json['item_code']),
+      name: stringFromJson(json['name']),
+      unit: stringFromJson(json['unit']),
+      qty: numFromJson(json['qty']),
     );
 
 Map<String, dynamic> _$InventoryItemModelToJson(InventoryItemModel instance) =>

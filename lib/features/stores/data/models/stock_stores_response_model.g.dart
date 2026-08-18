@@ -2,12 +2,15 @@
 
 part of 'stock_stores_response_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 StockStoresResponseModel _$StockStoresResponseModelFromJson(
   Map<String, dynamic> json,
 ) => StockStoresResponseModel(
-  data: (json['data'] as List? ?? const [])
-      .whereType<Map>()
-      .map((item) => StockStoreModel.fromJson(Map<String, dynamic>.from(item)))
+  data: (json['data'] as List<dynamic>)
+      .map((e) => StockStoreModel.fromJson(e as Map<String, dynamic>))
       .toList(),
 );
 

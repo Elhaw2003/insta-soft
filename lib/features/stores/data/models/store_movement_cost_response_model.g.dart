@@ -2,22 +2,23 @@
 
 part of 'store_movement_cost_response_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 StoreMovementCostResponseModel _$StoreMovementCostResponseModelFromJson(
   Map<String, dynamic> json,
 ) => StoreMovementCostResponseModel(
-  data: (json['data'] as List? ?? const [])
-      .whereType<Map>()
+  data: (json['data'] as List<dynamic>)
       .map(
-        (item) => StoreMovementCostItemModel.fromJson(
-          Map<String, dynamic>.from(item),
-        ),
+        (e) => StoreMovementCostItemModel.fromJson(e as Map<String, dynamic>),
       )
       .toList(),
   meta: StoreMovementCostMetaModel.fromJson(
-    Map<String, dynamic>.from(json['meta'] as Map? ?? const {}),
+    json['meta'] as Map<String, dynamic>,
   ),
   totals: StoreMovementCostTotalsModel.fromJson(
-    Map<String, dynamic>.from(json['totals'] as Map? ?? const {}),
+    json['totals'] as Map<String, dynamic>,
   ),
 );
 
@@ -32,10 +33,10 @@ Map<String, dynamic> _$StoreMovementCostResponseModelToJson(
 StoreMovementCostMetaModel _$StoreMovementCostMetaModelFromJson(
   Map<String, dynamic> json,
 ) => StoreMovementCostMetaModel(
-  currentPage: _intFromJson(json['current_page']),
-  lastPage: _intFromJson(json['last_page']),
-  perPage: _intFromJson(json['per_page']),
-  total: _intFromJson(json['total']),
+  currentPage: intFromJson(json['current_page']),
+  lastPage: intFromJson(json['last_page']),
+  perPage: intFromJson(json['per_page']),
+  total: intFromJson(json['total']),
 );
 
 Map<String, dynamic> _$StoreMovementCostMetaModelToJson(
@@ -49,7 +50,7 @@ Map<String, dynamic> _$StoreMovementCostMetaModelToJson(
 
 StoreMovementCostTotalsModel _$StoreMovementCostTotalsModelFromJson(
   Map<String, dynamic> json,
-) => StoreMovementCostTotalsModel(costSum: _stringFromJson(json['cost_sum']));
+) => StoreMovementCostTotalsModel(costSum: stringFromJson(json['cost_sum']));
 
 Map<String, dynamic> _$StoreMovementCostTotalsModelToJson(
   StoreMovementCostTotalsModel instance,

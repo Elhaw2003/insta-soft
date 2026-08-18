@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
 
 part 'customer_lifecycle_detailed_row.g.dart';
 
@@ -22,54 +23,39 @@ class CustomerLifecycleDetailedRow {
     this.stockBalanceAfter,
   });
 
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String date;
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String type;
-  @JsonKey(name: 'invoice_number', fromJson: _stringFromJson)
+  @JsonKey(name: 'invoice_number', fromJson: stringFromJson)
   final String invoiceNumber;
-  @JsonKey(name: 'customer_name', fromJson: _stringFromJson)
+  @JsonKey(name: 'customer_name', fromJson: stringFromJson)
   final String customerName;
-  @JsonKey(name: 'item_code', fromJson: _stringFromJson)
+  @JsonKey(name: 'item_code', fromJson: stringFromJson)
   final String itemCode;
-  @JsonKey(name: 'item_name', fromJson: _stringFromJson)
+  @JsonKey(name: 'item_name', fromJson: stringFromJson)
   final String itemName;
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String unit;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num qty;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num price;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num total;
-  @JsonKey(name: 'invoice_total', fromJson: _numFromJson)
+  @JsonKey(name: 'invoice_total', fromJson: numFromJson)
   final num invoiceTotal;
-  @JsonKey(name: 'invoice_paid', fromJson: _numFromJson)
+  @JsonKey(name: 'invoice_paid', fromJson: numFromJson)
   final num invoicePaid;
-  @JsonKey(name: 'invoice_residual', fromJson: _numFromJson)
+  @JsonKey(name: 'invoice_residual', fromJson: numFromJson)
   final num invoiceResidual;
-  @JsonKey(name: 'payment_type', fromJson: _stringFromJson)
+  @JsonKey(name: 'payment_type', fromJson: stringFromJson)
   final String paymentType;
-  @JsonKey(name: 'stock_balance_after', fromJson: _nullableNumFromJson)
+  @JsonKey(name: 'stock_balance_after', fromJson: nullableNumFromJson)
   final num? stockBalanceAfter;
 
   factory CustomerLifecycleDetailedRow.fromJson(Map<String, dynamic> json) =>
       _$CustomerLifecycleDetailedRowFromJson(json);
 
   Map<String, dynamic> toJson() => _$CustomerLifecycleDetailedRowToJson(this);
-}
-
-String _stringFromJson(dynamic value) => value?.toString() ?? '';
-
-num _numFromJson(dynamic value) {
-  if (value is num) return value;
-  if (value is String) return num.tryParse(value) ?? 0;
-  return 0;
-}
-
-num? _nullableNumFromJson(dynamic value) {
-  if (value == null) return null;
-  if (value is num) return value;
-  if (value is String) return num.tryParse(value);
-  return null;
 }

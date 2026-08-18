@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
 
 part 'customer_statistics_model.g.dart';
 
@@ -32,11 +33,11 @@ class CustomerStatisticsCustomerModel {
     required this.balance,
   });
 
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String code;
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String name;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num balance;
 
   factory CustomerStatisticsCustomerModel.fromJson(Map<String, dynamic> json) =>
@@ -57,17 +58,17 @@ class CustomerPeriodStatsModel {
     required this.purchaseReturns,
   });
 
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num sales;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num profit;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num returns;
-  @JsonKey(name: 'qty_sold', fromJson: _numFromJson)
+  @JsonKey(name: 'qty_sold', fromJson: numFromJson)
   final num qtySold;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num purchases;
-  @JsonKey(name: 'purchase_returns', fromJson: _numFromJson)
+  @JsonKey(name: 'purchase_returns', fromJson: numFromJson)
   final num purchaseReturns;
 
   factory CustomerPeriodStatsModel.fromJson(Map<String, dynamic> json) =>
@@ -85,13 +86,13 @@ class CustomerTrendsModel {
     required this.qtySold,
   });
 
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String sales;
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String profit;
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String returns;
-  @JsonKey(name: 'qty_sold', fromJson: _stringFromJson)
+  @JsonKey(name: 'qty_sold', fromJson: stringFromJson)
   final String qtySold;
 
   factory CustomerTrendsModel.fromJson(Map<String, dynamic> json) =>
@@ -108,30 +109,15 @@ class CustomerMonthlyStatsModel {
     required this.profit,
   });
 
-  @JsonKey(fromJson: _intFromJson)
+  @JsonKey(fromJson: intFromJson)
   final int month;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num sales;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num profit;
 
   factory CustomerMonthlyStatsModel.fromJson(Map<String, dynamic> json) =>
       _$CustomerMonthlyStatsModelFromJson(json);
 
   Map<String, dynamic> toJson() => _$CustomerMonthlyStatsModelToJson(this);
-}
-
-String _stringFromJson(dynamic value) => value?.toString() ?? '';
-
-int _intFromJson(dynamic value) {
-  if (value is int) return value;
-  if (value is num) return value.toInt();
-  if (value is String) return int.tryParse(value) ?? 0;
-  return 0;
-}
-
-num _numFromJson(dynamic value) {
-  if (value is num) return value;
-  if (value is String) return num.tryParse(value) ?? 0;
-  return 0;
 }

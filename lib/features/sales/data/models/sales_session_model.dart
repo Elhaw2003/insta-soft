@@ -1,4 +1,5 @@
 import 'package:json_annotation/json_annotation.dart';
+import 'package:insta_soft_app/core/helpers/json_helpers.dart';
 
 part 'sales_session_model.g.dart';
 
@@ -16,35 +17,27 @@ class SalesSessionModel {
     required this.pay,
   });
 
-  @JsonKey(name: 'num', fromJson: _stringFromJson)
+  @JsonKey(name: 'num', fromJson: stringFromJson)
   final String sessionNum;
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String date;
-  @JsonKey(name: 'time_in', fromJson: _stringFromJson)
+  @JsonKey(name: 'time_in', fromJson: stringFromJson)
   final String timeIn;
-  @JsonKey(name: 'time_out', fromJson: _stringFromJson)
+  @JsonKey(name: 'time_out', fromJson: stringFromJson)
   final String timeOut;
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String user;
-  @JsonKey(fromJson: _stringFromJson)
+  @JsonKey(fromJson: stringFromJson)
   final String name;
-  @JsonKey(name: 'opening_balance', fromJson: _numFromJson)
+  @JsonKey(name: 'opening_balance', fromJson: numFromJson)
   final num openingBalance;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num total;
-  @JsonKey(fromJson: _numFromJson)
+  @JsonKey(fromJson: numFromJson)
   final num pay;
 
   factory SalesSessionModel.fromJson(Map<String, dynamic> json) =>
       _$SalesSessionModelFromJson(json);
 
   Map<String, dynamic> toJson() => _$SalesSessionModelToJson(this);
-}
-
-String _stringFromJson(dynamic value) => value?.toString() ?? '';
-
-num _numFromJson(dynamic value) {
-  if (value is num) return value;
-  if (value is String) return num.tryParse(value) ?? 0;
-  return 0;
 }

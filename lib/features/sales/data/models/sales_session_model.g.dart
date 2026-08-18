@@ -2,17 +2,21 @@
 
 part of 'sales_session_model.dart';
 
+// **************************************************************************
+// JsonSerializableGenerator
+// **************************************************************************
+
 SalesSessionModel _$SalesSessionModelFromJson(Map<String, dynamic> json) =>
     SalesSessionModel(
-      sessionNum: _stringFromJson(json['num']),
-      date: _stringFromJson(json['date']),
-      timeIn: _stringFromJson(json['time_in']),
-      timeOut: _stringFromJson(json['time_out']),
-      user: _stringFromJson(json['user']),
-      name: _stringFromJson(json['name']),
-      openingBalance: _numFromJson(json['opening_balance']),
-      total: _numFromJson(json['total']),
-      pay: _numFromJson(json['pay']),
+      sessionNum: stringFromJson(json['num']),
+      date: stringFromJson(json['date']),
+      timeIn: stringFromJson(json['time_in']),
+      timeOut: stringFromJson(json['time_out']),
+      user: stringFromJson(json['user']),
+      name: stringFromJson(json['name']),
+      openingBalance: numFromJson(json['opening_balance']),
+      total: numFromJson(json['total']),
+      pay: numFromJson(json['pay']),
     );
 
 Map<String, dynamic> _$SalesSessionModelToJson(SalesSessionModel instance) =>

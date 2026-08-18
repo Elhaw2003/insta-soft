@@ -31,10 +31,10 @@ Map<String, dynamic> _$CustomerBalancesResponseModelToJson(
 CustomerBalancesMetaModel _$CustomerBalancesMetaModelFromJson(
   Map<String, dynamic> json,
 ) => CustomerBalancesMetaModel(
-  currentPage: _intFromJson(json['current_page']),
-  lastPage: _intFromJson(json['last_page']),
-  perPage: _intFromJson(json['per_page']),
-  total: _intFromJson(json['total']),
+  currentPage: intFromJson(json['current_page']),
+  lastPage: intFromJson(json['last_page']),
+  perPage: intFromJson(json['per_page']),
+  total: intFromJson(json['total']),
 );
 
 Map<String, dynamic> _$CustomerBalancesMetaModelToJson(
@@ -49,8 +49,8 @@ Map<String, dynamic> _$CustomerBalancesMetaModelToJson(
 CustomerBalancesTotalsModel _$CustomerBalancesTotalsModelFromJson(
   Map<String, dynamic> json,
 ) => CustomerBalancesTotalsModel(
-  count: _intFromJson(json['count']),
-  balanceSum: _numFromJson(json['balance_sum']),
+  count: intFromJson(json['count']),
+  balanceSum: numFromJson(json['balance_sum']),
 );
 
 Map<String, dynamic> _$CustomerBalancesTotalsModelToJson(

@@ -60,9 +60,9 @@ class CustomerBasicTileWidget extends StatelessWidget {
             ),
           ),
           children: [
-            _InfoRow(label: AppStrings.phone, value: customer.phone ?? '-'),
+            _InfoRow(label: AppStrings.phone, value: customer.phone),
             SizedBox(height: AppSpacing.sm),
-            _InfoRow(label: AppStrings.address, value: customer.address ?? '-'),
+            _InfoRow(label: AppStrings.address, value: customer.address),
             SizedBox(height: AppSpacing.lg),
             CustomButtonWidget(
               title: AppStrings.customerProfile,
